@@ -61,6 +61,7 @@ def components(source, route, cfg, book, read):
     for key,t in [('RATE',rate(v['coco'])),('MODELS',models(p,bool(route))),('SALE',sales(p,route)),
                   ('END',p['discountEnd']),('PERIOD',p['discountStart'].replace('-','.')+'~'+p['discountEnd'].replace('-','.')),
                   ('TRIO',money(v['fami']['regular']+v['coco']['regular'])),
+                  ('FOUR',money(2*v['fami']['regular'])),('FOUR_SALE',money(2*v['fami']['discount'])),
                   ('TRIO_SALE',money(v['fami']['discount']+v['coco']['discount'])),
                   ('REGULAR_COCO',money(v['coco']['regular'])),('REGULAR_FAMI',money(v['fami']['regular']))]:
         source=source.replace('{{'+key+'}}',t)

@@ -7,7 +7,9 @@
     document.querySelectorAll('[data-closure]').forEach(row=>{row.hidden=row.dataset.closure<day;});
   }
   openingDays();
-  document.addEventListener('visibilitychange',openingDays);
+  window.addEventListener('pageshow',openingDays);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden)openingDays(); });
+  window.setInterval(()=>{ if(!document.hidden)openingDays(); },60000);
   const allowed = new Set(['booking_click','vehicle_detail_click','map_click','guide_click','inquiry_click','language_guide_click','content_click']);
   document.addEventListener('click', e => {
     const link = e.target.closest('a[data-event]'); if(!link || !allowed.has(link.dataset.event)) return;

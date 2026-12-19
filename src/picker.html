@@ -18,7 +18,7 @@
       <label><input type="radio" name="model" value="coco"><span>코코<small>각자 한 대</small></span></label>
     </div>
   </fieldset>
-  <div class="quick-terms"><b>전원 만 21~64세</b><span>운전자 2종 보통 이상</span><span>막배 1시간 전 반납</span></div>
+  <div class="quick-terms"><b>운전자 만 21~64세</b><span>2종 보통 이상 면허</span><span>막배 1시간 전 반납</span></div>
   <div role="status" aria-atomic="true">
     <p id="day-error" hidden></p>
     <div id="estimate">
@@ -30,4 +30,5 @@
 </div>
 <noscript><p>정상가 기준 코코는 1대 {{REGULAR_COCO}}, 파미와 오픈카는 각각 1대 {{REGULAR_FAMI}}입니다. 차종별 좌석과 할인 요금은 아래 가격표에서 확인하세요.</p></noscript>
 {{PICKER_BOOK}}
+<textarea hidden readonly id="manual-quote" rows="7" aria-label="공유할 대여 요금" aria-describedby="copy-result"></textarea>
 <p class="fine">네이버에서 날짜와 차종을 다시 선택하고, 남은 수량과 결제 금액을 확인해 주세요.</p>

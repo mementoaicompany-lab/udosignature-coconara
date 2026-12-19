@@ -9,18 +9,19 @@
     <button type="button" class="motion-toggle" aria-pressed="false" hidden>움직임 멈추기</button>
   </div>
   <div class="picker" id="selection">
-    <div class="picker-head"><h2>대여 요금 계산</h2><span>1일 기준</span></div>
+    <div class="picker-head"><h2>종일 대여 요금</h2><button type="button" id="copy-quote" hidden aria-describedby="copy-result"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>요금 복사</button></div>
+    <p id="copy-result" role="status" aria-atomic="true"></p>
     {{PICKER}}
   </div>
 </section>
 <div class="wrap essentials">
-  <div>{{LICENSE}}<span>운전자</span><b>2종 보통 이상 면허</b></div>
-  <div>{{PASSENGER}}<span>모든 탑승자</span><b>만 21~64세</b></div>
+  <div>{{LICENSE}}<span>운전면허</span><b>2종 보통 이상</b></div>
+  <div>{{PASSENGER}}<span>운전자 나이</span><b>만 21~64세</b></div>
   <div>{{CLOCK}}<span>반납 마감</span><b>당일 마지막 배 1시간 전</b></div>
 </div>
 <section class="wrap section show-floor" id="vehicles">
   <h2>어떤 차로 둘러볼까요?</h2>
-  <p>코코는 한 명씩, 파미와 오픈카는 두 명이 함께 탈 수 있어요.</p>
+  <p>코코는 한 명씩, 파미와 오픈카는 두 명이 함께 탈 수 있어요. 동승자의 나이와 신체 기준은 예약 전에 매장에 확인해 주세요.</p>
   {{MODELS}}
   {{SALE}}
 </section>

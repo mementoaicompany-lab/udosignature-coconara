@@ -1,4 +1,4 @@
-/* A quote is only a planning aid. No date, party or vehicle is sent to a server. */
+/* Quotes stay in this tab. Explicit copies can include the selection in a URL fragment. */
 (() => {
   'use strict';
   const kstDate = (ms = Date.now()) => new Date(ms + 9*3600000).toISOString().slice(0,10);
@@ -13,6 +13,17 @@
     sale.querySelector('strong').textContent = '코코의 시즌 할인 기간이 끝났습니다.';
     sale.querySelector('p').textContent = '현재 가격과 예약 가능 여부는 네이버 상품에서 확인해 주세요.';
   }
+  // Re-evaluate dated labels on detail pages and open calculators across Korean midnight.
+  let lastDay = kstDate();
+  const syncDay = () => {
+    if (document.hidden || lastDay===kstDate()) return;
+    lastDay=kstDate();
+    if (el('rental-calculator')) refresh();
+    else checkSale();
+  };
+  document.addEventListener('visibilitychange',syncDay);
+  window.addEventListener('pageshow',syncDay);
+  window.setInterval?.(syncDay,60000);
   checkSale();
   const input = el('question');
   if (input) {
@@ -20,10 +31,14 @@
     const normalize = value => value.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
       .replace(/([한두세네])(?:명|분|사람)/g,(_,n)=>String('한두세네'.indexOf(n)+1)+'인')
       .replace(/([1-4])(?:인승|인용|명|사람)/g,'$1인')
-      .replace(/(?:오토바이|바이크)/g,'스쿠터').replace(/요금|비용/g,'가격');
+      .replace(/(?:오토바이|바이크)/g,'스쿠터').replace(/요금|비용/g,'가격')
+      .replace(/동반자|동행자|동반탑승자/g,'동승자').replace(/연령/g,'나이').replace(/어린이|아이동반|유아동반/g,'유아')
+      .replace(/종일권|하루대여/g,'종일').replace(/렌트/g,'대여');
     const search = () => {
       let count = 0;
-      const query = input.value.replace(/([한두세네1-4])\s+(명|분|사람|인)/g,'$1$2').trim().split(/\s+/).map(normalize);
+      const words = input.value.replace(/([한두세네1-4])\s+(명|분|사람|인)/g,'$1$2').trim().split(/\s+/).map(normalize);
+      const query = words.some(word=>/^[1-4]인(?:가족)?$/.test(word))
+        ? words.filter(word=>word!=='가족').map(word=>word.replace(/^([1-4])인가족$/,'$1인')) : words;
       for (const section of document.querySelectorAll('.faq-group')) {
         let matches = 0;
         section.querySelectorAll('details').forEach(row => {
@@ -73,7 +88,56 @@
       product:document.querySelector('[data-placement="picker"]').href
     };
   }
+  // Only explicit, strictly typed fragments are accepted. The fragment isn't sent to
+  // the web server. Do not append this data to the Smart Store or inquiry URLs.
+  const share = el('copy-quote');
+  const feedback = el('copy-result');
+  const manual = el('manual-quote');
+  let lastQuote = '', activeQuote = null;
+  function publishQuote(q) {
+    if (!share) return;
+    const key=q ? [q.day,q.guests,q.vehicles[0].id].join('~') : '';
+    if (lastQuote!==key) {
+      manual.hidden = true;
+      manual.value = '';
+      feedback.textContent = '';
+    }
+    lastQuote=key;
+    activeQuote=q;
+    share.hidden=false;
+    share.disabled=!q;
+  }
+  function asText(q) {
+    const prices=['정상가 합계 '+money(q.regular)];
+    if (q.limitedIfAvailable!=null) prices.push((q.discountModels.length<q.vehicles.length ? q.discountModels[0]+'만 할인 시 ' : '한정 할인 적용 시 ')+money(q.limitedIfAvailable)+' (잔여 옵션에 따라 달라요)');
+    return ['코코나라 · 우도 종일 대여 예상 요금',q.day+' · '+q.guests+'명',
+      q.vehicles.map(v=>v.name+' '+v.count+'대').join(' + ')+' · 운전자 '+q.drivers+'명 필요',
+      ...prices, '하우목동항 도보 1분 · 마지막 배 1시간 전 반납',
+      '예약 전 견적이에요. 탑승 조건과 네이버 최종 가격을 확인해 주세요.',
+      'https://coconara.udosignature.com/#selection~'+[q.day,q.guests,q.vehicles[0].id].join('~')
+    ].join('\n');
+  }
+  share?.addEventListener('click',async ()=>{
+    if (!activeQuote) return;
+    if (!validDay(activeQuote.day)) {refresh();return;}
+    const key=lastQuote, text=asText(activeQuote);
+    try {
+      await navigator.clipboard.writeText(text);
+      if (key===lastQuote) {
+        manual.hidden=true;
+        feedback.textContent='요금과 다시 볼 링크를 복사했어요. 일행에게 붙여넣어 주세요.';
+      }
+    } catch {
+      if (key!==lastQuote) return;
+      manual.value=text;
+      manual.hidden=false;
+      feedback.textContent='아래 내용을 선택해서 복사해 주세요.';
+      manual.focus();
+      manual.select();
+    }
+  });
   function paint(q) {
+    publishQuote(q);
     el('day-error').hidden = true;
     el('estimate').hidden = false;
     el('cars').textContent = q.vehicles.map(v => v.name+' '+v.count+'대').join(' + ');
@@ -109,6 +173,7 @@
     const invalidDay = closed(date.value) || !validDay(date.value);
     date.setAttribute('aria-invalid',String(invalidDay));
     if (invalidDay) {
+      publishQuote(null);
       el('day-error').hidden = false;
       el('day-error').textContent = closed(date.value) ? '네이버 플레이스에 휴무로 표시된 날이에요. 다른 날짜를 골라 주세요.' : '이용일은 오늘부터 선택할 수 있어요.';
       el('estimate').hidden = true;
@@ -116,12 +181,43 @@
     }
     paint(quote({guests:party(),model:ride(),day:date.value}));
   }
+  const fragment = () => /^#selection~(\d{4}-\d{2}-\d{2})(?:~([1-4])~(coco|open|fami))?$/.exec(window.location?.hash || '');
+  function readSelection() {
+    const match=fragment();
+    if (!match || !Number.isFinite(Date.parse(match[1])) || new Date(match[1]).toISOString().slice(0,10)!==match[1]) return false;
+    date.value=match[1];
+    if (match[2]) {
+      calculator.querySelector('[name="guests"][value="'+match[2]+'"]').checked=true;
+      calculator.querySelector('[name="model"][value="'+match[3]+'"]').checked=true;
+      delete calculator.dataset.lastModel;
+    }
+    return true;
+  }
+  const shared=readSelection();
   if (!date.value) {
     let day=Date.now()+86400000;
     while (closed(kstDate(day))) day+=86400000;
     date.value=kstDate(day);
   }
   calculator.hidden = false;
+  const reveal = ()=>{
+    const picker=el('selection');
+    const panel=picker.closest('.first-stop');
+    // Show both the vehicle and the quote when they fit above the mobile reservation bar.
+    const space=window.innerHeight-104;
+    if (panel && panel.offsetHeight>0 && panel.offsetHeight<=space) {
+      if (panel.getBoundingClientRect().top<0 || panel.getBoundingClientRect().bottom>space) panel.scrollIntoView({block:'start'});
+    } else picker.scrollIntoView({block:'start'});
+  };
+  if (shared) window.addEventListener('load',reveal,{once:true});
+  window.addEventListener('hashchange',()=>{if (readSelection()) {refresh();reveal();}});
+  // Keep a link received from a friend in sync if the recipient edits a valid quote.
+  function syncFragment() {
+    if (!fragment()) return;
+    const next=activeQuote ? '#selection~'+lastQuote : validDay(date.value) ? '#selection~'+date.value : '#selection';
+    if (window.location.hash!==next) history.replaceState(null,'',next);
+  }
+  date.addEventListener('change',()=>{ refresh(); syncFragment(); });
   calculator.addEventListener('input', event=>{
     if (event.target.name==='guests' && party()===1) calculator.dataset.lastModel=ride();
     if (event.target.name==='guests' && party()>1 && calculator.dataset.lastModel) {
@@ -129,6 +225,7 @@
       delete calculator.dataset.lastModel;
     }
     refresh();
+    syncFragment();
   });
   window.addEventListener('pageshow', refresh);
   document.addEventListener('visibilitychange',()=>{ if (!document.hidden) refresh(); });
@@ -148,6 +245,7 @@
       delete calculator.dataset.lastModel;
       date.value=args.day;
       refresh();
+      syncFragment();
       return result;
     }
   });
