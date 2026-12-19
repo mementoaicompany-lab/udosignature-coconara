@@ -12,6 +12,12 @@
 
 네이버 스마트스토어의 사용자정의 채널에서 `nt_source=coconara`, `nt_medium=website`와 고정 위치명 `nt_detail`로 유입을 구분합니다. 검색어나 선택한 날짜, 인원, 식별자는 전달하지 않습니다. 상품 유입과 실제 결제는 구분해서 확인합니다. 가격이나 기간을 변경한 뒤에는 본문, 계산 결과, 검색 설명과 구조화 데이터도 대조하세요.
 
+### 공유 카드와 제목 글꼴
+
+공유 카드 `assets/share-*.jpg` 5장은 매장 보유 자료를 1280×720으로 배치한 미리보기입니다. 홈은 파미와 코코, 전기차는 파미와 오픈카, 스쿠터는 해안도로 주행 그림입니다. 제휴 혜택은 달콤아재의 두 컵 사진, 오시는 길은 매장 입구와 카운터 사진을 사용합니다. 기한이 있는 가격과 날짜는 이미지에 넣지 않습니다. 검색용 대표 이미지와 소셜 카드 경로는 `build.py`에서 함께 지정합니다.
+
+검은고딕 원본은 보존하고 실제 제목은 SIL OFL 1.1에 따라 일부 글자를 추려 이름을 바꾼 CocoTitle로 표시합니다. 새 한글 문구를 추가하면 원본으로 다시 만들 수 있습니다. 글꼴 갱신용 환경에 `fonttools[woff]`를 설치한 뒤 `python3 build.py`, `python3 scripts/subset-title.py`, `python3 build.py` 순으로 실행합니다. 일반 배포에는 글꼴 도구가 필요 없습니다. 본문은 SUIT 기반의 IslandText를 사용합니다.
+
 ## 업데이트
 
 1. src/의 정적 콘텐츠, assets/, site.config.json을 수정합니다.
@@ -70,7 +76,7 @@
 - 1280px 이상, 높이 650px 이상 PC 화면 양옆에 네이버 예약과 고객 안내 바로가기를 배치합니다. 모바일·좁은 화면은 기존 상단 메뉴와 하단 예약 CTA를 사용합니다. 전체 화면 고객 안내에는 사이드 장식을 넣지 않습니다.
 - 스쿠터·전기차 요금표 아래의 3단계 예약 설명은 삭제했습니다. 요금·이용시간·할인 조건·예약 버튼은 유지합니다.
 - 로고는 사용자 제공 분홍색 굵은 기울임 글자 참고에 맞췄고, 스쿠터·바다 모티프의 SVG 심볼과 파비콘을 추가했습니다. 기존 캐릭터 자료를 양옆 장식에 재사용했습니다.
-- 제목 서체: Black Han Sans. 원본 출처 https://github.com/google/fonts/tree/main/ofl/blackhansans . SIL OFL 1.1 사본을 `assets/fonts/OFL-BlackHanSans.txt`에 포함합니다. 원본 TTF를 전체 글리프 WOFF2(약 186KiB)로 변환해 자체 호스팅하며 외부 폰트 요청은 없습니다. 본문은 기존 시스템 서체를 유지합니다.
+- 제목 서체: Black Han Sans. 원본 출처 https://github.com/google/fonts/tree/main/ofl/blackhansans . SIL OFL 1.1 사본을 `assets/fonts/OFL-BlackHanSans.txt`에 포함합니다. 글꼴 파일은 사이트에서 직접 제공합니다.
 
 
 ## 2026-09-23 검색 최적화

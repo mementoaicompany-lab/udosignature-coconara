@@ -84,11 +84,6 @@
       }
       if (expanded) expanded.open=false;
       expanded = matches.length===1 ? matches[0].row : null;
-      if (!party) {
-        const topic = ['면허','반납','환불','후기','나이'].find(w=>terms.includes(w));
-        const direct = topic && matches.filter(q=>q.title.includes(topic));
-        if (direct?.length) matches = direct;
-      }
       if (expanded) expanded.open=true;
       for (const q of questions) q.row.hidden=!matches.includes(q);
       for (const section of groups) section.hidden=!section.querySelector('details:not([hidden])');

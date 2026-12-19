@@ -24,6 +24,15 @@ for route,p in P.items():
  g=json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',s)[1])['@graph']
  web=next(x for x in g if x['@type']=='WebPage');assert web['url']==C['baseUrl']+route
  assert web['name']==p['title'] and web['description']==p['description'],route+' snippet/schema drift'
+ preview=web['primaryImageOfPage']
+ assert preview['url'].startswith(C['baseUrl']+'assets/share-')
+ image=R/'docs'/preview['url'].removeprefix(C['baseUrl'])
+ assert image.read_bytes()[:3] == bytes.fromhex('ffd8ff')
+ assert (preview['width'],preview['height'])==(1280,720)
+ for name,value in [('og:image',preview['url']),('og:image:alt',preview['caption']),('og:image:type','image/jpeg'),('og:image:width','1280'),('og:image:height','720')]:
+  assert s.count(f'property="{name}" content="{value}"')==1,(route,name)
+ assert f'name="twitter:image" content="{preview["url"]}"' in s
+ assert 'CocoTitle-Regular.woff2' in s and 'BlackHanSans-Regular.woff2' not in s
  for q,a in E.get(route,{}).get('faq',[]):assert q in visible and a in visible,route+' hidden FAQ'
  for x in g:
   if x['@type']=='FAQPage':
