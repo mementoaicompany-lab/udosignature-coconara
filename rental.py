@@ -36,8 +36,8 @@ def sales(prices,route):
     <p>{escape(prices['discountTerms'])} 날짜별 재고와 최종 요금은 네이버 상품에서 확인해 주세요.</p>
     <small>1대 기준 · {prices["checkedAt"]} {prices["source"]}</small></aside>'''
 def rate(v):
-    return f'''<div class="rate"><span>정상가 <b>{money(v["regular"])}</b></span>
-      <span class="limited">한정 할인가 <b>{money(v["discount"])}</b></span></div>'''
+    return f'''<div class="rate"><span>1대 정상가 <b>{money(v["regular"])}</b></span>
+      <span class="limited">1대 한정 할인가 <b>{money(v["discount"])}</b></span></div>'''
 def models(prices, detail):
     def model(key):
         v=prices['vehicles'][key]
@@ -60,6 +60,7 @@ def components(source, route, cfg, book, read):
         source=source.replace('{{'+name.upper()+'}}',icon(name))
     for key,t in [('RATE',rate(v['coco'])),('MODELS',models(p,bool(route))),('SALE',sales(p,route)),
                   ('END',p['discountEnd']),('PERIOD',p['discountStart'].replace('-','.')+'~'+p['discountEnd'].replace('-','.')),
+                  ('TWO_COCO',money(2*v['coco']['regular'])),('TWO_COCO_SALE',money(2*v['coco']['discount'])),
                   ('TRIO',money(v['fami']['regular']+v['coco']['regular'])),
                   ('FOUR',money(2*v['fami']['regular'])),('FOUR_SALE',money(2*v['fami']['discount'])),
                   ('TRIO_SALE',money(v['fami']['discount']+v['coco']['discount'])),

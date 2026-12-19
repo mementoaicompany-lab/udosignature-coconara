@@ -1,6 +1,14 @@
 <section class="wrap page-intro"><h1>대여와 예약에 관한 질문</h1>
 <div class="searchbox" hidden><label for="question">궁금한 점을 찾아보세요</label>
-<input id="question" type="search" placeholder="면허, 나이, 환불, 할인 등" autocomplete="off" maxlength="60"><p id="found" role="status"></p></div></section>
+<input id="question" type="search" placeholder="예) 3인승, 4인 가족, 면허, 환불" autocomplete="off" maxlength="60">
+<div class="quick-questions" role="group" aria-label="자주 찾는 질문">
+  <button type="button" aria-pressed="false">3인승</button>
+  <button type="button" aria-pressed="false">4인승</button>
+  <button type="button" aria-pressed="false">면허</button>
+  <button type="button" aria-pressed="false">반납</button>
+  <button type="button" aria-pressed="false">환불</button>
+</div>
+<p id="found" role="status"></p></div></section>
 {{FAQ}}
 <section class="section wrap contact-panel"><h2>상황에 맞는 안내가 필요하신가요?</h2>
 <p>이용할 날짜와 차종을 알려주시면 더 정확하게 안내해 드립니다.</p>

@@ -232,7 +232,12 @@ li{margin:6px 0}
 .searchbox{margin-top:28px}
 .searchbox label{display:block;font-weight:800}
 .searchbox input{width:min(100%,640px);border:1px solid #84787c;padding:12px 15px;border-radius:10px;margin:10px 0;font-size:17px}
-.searchbox p{font-size:15px;color:var(--muted)}
+#found{margin:12px 0 0;font-size:15px;color:var(--muted)}
+.quick-questions{display:flex;gap:clamp(4px,1vw,8px);flex-wrap:wrap}
+.quick-questions button{font-size:15px;font-weight:800;min-height:44px;min-width:44px;padding-inline:clamp(6px,calc(5vw - 10px),16px);color:var(--pink);border:1px solid #daa9bb;border-radius:14px}
+.quick-questions button:hover{background:var(--blush)}
+.quick-questions [aria-pressed=true],.quick-questions [aria-pressed=true]:hover{color:white;background:var(--pink);border-color:var(--pink)}
+.page-intro:has(.searchbox){padding-bottom:8px}
 .faq-group{padding-block:20px}
 .faq-group .faq{display:grid;grid-template-columns:27% 1fr;align-items:baseline}
 .faq h2{font-size:26px;padding:17px 8px 10px 0}
@@ -423,4 +428,41 @@ li{margin:6px 0}
 }
 @media(max-width:370px){
   .quick-terms{font-size:13px;gap:2px 8px}
+}
+
+/* Capacity and full-price totals come before the model gallery for direct search arrivals. */
+.fleet{display:grid;grid-template-columns:1fr minmax(365px,.94fr);column-gap:clamp(28px,5vw,74px);padding-top:clamp(32px,4vw,65px);align-items:center}
+.fleet .page-intro{min-width:0;padding:0}
+.fleet h1{font-size:clamp(36px,4.15vw,56px)}
+.fleet .seat-title,.fleet .line-up{grid-column:1/-1}
+.fleet .seat-title{margin-top:clamp(34px,4.5vw,66px)}
+.fleet .line-up{margin-top:20px}
+.party-rate{min-width:0}
+.party-rate table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.party-rate caption{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.party-rate :is(th,td){white-space:normal;vertical-align:middle;text-align:left;padding:12px 5px;border-bottom:1px solid #dbcfc7}
+.party-rate thead th{background:var(--teal);font-weight:800;color:white;font-size:15px}
+.party-rate tr>:first-child{text-align:center;width:15%}
+.party-rate tr>:last-child{text-align:right;white-space:nowrap;padding-right:14px}
+.party-rate td:last-child{font-size:20px;font-weight:800;color:var(--pink)}
+.party-rate thead th:first-child{border-radius:12px 0 0 0}
+.party-rate thead th:last-child{border-radius:0 12px 0 0}
+.party-rate p{color:var(--muted);font-size:15px;margin-top:11px}
+@media(max-width:910px){
+  .fleet{grid-template-columns:minmax(0,1fr)}
+  .party-rate{margin-top:20px}
+}
+@media(max-width:560px){
+  .fleet{padding-top:28px}
+  .fleet h1{font-size:clamp(29px,8.4vw,39px)}
+  .fleet .distance{font-size:16px;margin-top:10px}
+  .party-rate :is(th,td){font-size:15px;padding:11px 3px}
+  .party-rate tr>:last-child{padding-right:7px}
+  .party-rate td:last-child{font-size:17px}
+  .party-rate p{font-size:14px}
+  .fleet .seat-title{font-size:26px}
+}
+@media(max-width:359px){
+  .party-rate :is(th,td){font-size:14px}
+  .party-rate td:last-child{font-size:16px}
 }

@@ -16,6 +16,7 @@ D.mkdir(exist_ok=True)
 # Rebuild only this project's generated assets; removed source images must not survive deployment.
 if (D/'assets').exists():shutil.rmtree(D/'assets')
 shutil.copytree(ROOT/'assets',D/'assets')
+shutil.copyfile(ROOT/'favicon.ico',D/'favicon.ico')
 def esc(s):return html.escape(str(s),quote=True)
 def url(p=''):return PATH+p.lstrip('/')
 def link(p):return url(p)

@@ -1,12 +1,29 @@
 <section class="wrap fleet" id="selection">
-  <div class="page-intro" id="two-travelers"><h1>우도 전기차 2인승<br><em>앞뒤로, 아니면 나란히?</em></h1><p class="distance">하우목동항에서 걸어서 약 1분</p>
-  <p>파미에는 지붕과 가림막이 있고, 오픈카는 옆자리에 앉아 같은 풍경을 볼 수 있어요. 두 차종 모두 <strong>한 대에 정상가 {{REGULAR_FAMI}}</strong>입니다.</p></div>
+  <div class="page-intro" id="two-travelers">
+    <h1>우도 전기차 2인승<br><em>몇 대가 필요할까요?</em></h1>
+    <p class="distance">하우목동항에서 걸어서 약 1분 · 종일 대여</p>
+    <p>코코나라 전기차는 한 대에 두 분까지 탈 수 있어요. 3인승·4인승 차량은 없어 세 분부터는 운전자가 최소 두 명 필요해요.</p>
+  </div>
+  <div id="three-travelers" class="party-rate">
+    <table>
+      <caption>인원별 추천 조합과 정상가 합계</caption>
+      <thead><tr><th scope="col">인원</th><th scope="col">차량 조합</th><th scope="col">정상가 합계</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">2명</th><td>전기차 1대</td><td>{{REGULAR_FAMI}}</td></tr>
+        <tr><th scope="row">3명</th><td>전기차 1대 + 코코 1대</td><td>{{TRIO}}</td></tr>
+        <tr><th scope="row">4명</th><td>전기차 2대</td><td>{{FOUR}}</td></tr>
+      </tbody>
+    </table>
+    <p>코코는 혼자 타는 전기스쿠터예요. 각 차량의 운전자는 만 21~64세로 2종 보통 이상 면허가 필요해요.</p>
+  </div>
+  <h2 class="seat-title">앞뒤로, 아니면 나란히?</h2>
   {{MODELS}}
 </section>
-<section class="wrap section prices" id="booking"><h2>전기차 종일 대여 가격</h2>{{SALE}}
-<p>오전이나 오후 언제 빌려도 이용 당일 마지막 배 출항 1시간 전까지 반납해 주세요. 단축 운항 시에는 반납 시간도 앞당겨질 수 있어요.</p>
-<div class="actions">{{BOOKING}}<a href="#conditions">면허와 이용 조건</a></div></section>
-<section class="party" id="three-travelers"><div class="wrap split"><h2>세 명이서<br>여행한다면?</h2><div><p>코코나라에는 3인승 전기차가 없어요. 두 분은 파미나 오픈카, 한 분은 <a href="/udo-scooter/">1인승 코코</a>를 타면 두 대로 이동할 수 있어요.</p>
-<p>운전자 두 명 모두 면허가 필요해요. 두 대 합계는 정상가 {{TRIO}}입니다.<span data-offer="{{END}}"> 코코 할인 기간({{PERIOD}})에 두 차종 모두 할인 옵션이 남아 있으면 합계 {{TRIO_SALE}}입니다.</span></p>
-<p>네 분은 2인승 두 대에 나눠 타세요. 운전자는 두 명이 필요해요. 두 대 정상가는 합계 {{FOUR}}이고, 두 대 모두 할인이 적용되면 {{FOUR_SALE}}입니다.</p></div></div></section>
+<section class="wrap section prices" id="booking"><h2>전기차 종일 대여 가격</h2>
+  {{SALE}}
+  <p data-offer="{{END}}">세 분이 전기차와 코코를 한 대씩 빌리고 두 대 모두 할인이 적용되면 합계 <b>{{TRIO_SALE}}</b>입니다. 코코 할인은 {{PERIOD}} 이용일 기준이에요.</p>
+  <p>네 분이 전기차 두 대를 빌리고 두 대 모두 할인이 적용되면 합계 <b>{{FOUR_SALE}}</b>입니다.</p>
+  <p>이용 당일 마지막 배 출항 1시간 전까지 반납해 주세요. 단축 운항 시에는 반납 시간도 앞당겨질 수 있어요.</p>
+  <div class="actions">{{BOOKING}}<a href="#conditions">면허와 이용 조건</a></div>
+</section>
 {{CONDITIONS}}

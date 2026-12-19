@@ -19,6 +19,7 @@ for route,m in meta.items():
  s=path.read_text();p=files[path];redirect=m.get('redirect');canonical=redirect or BASE+route
  check(len(re.findall(r'<h1(?:\s[^>]*)?>',s))==1,route+': H1')
  check('{{' not in s,route+': unresolved template');check(len(p.ids)==len(set(p.ids)),route+': duplicate ID')
+ check(sum(t=='title' for t,a in p.tags)==1,route+': duplicate title element')
  titles.append(re.search(r'<title>(.*?)</title>',s).group(1))
  desc=[a['content'] for t,a in p.tags if t=='meta' and a.get('name')=='description'];check(len(desc)==1,route+': description');descs+=desc if not redirect else []
  can=[a.get('href') for t,a in p.tags if t=='link' and a.get('rel')=='canonical'];check(can==[canonical],route+': canonical')

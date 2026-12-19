@@ -27,29 +27,78 @@
   checkSale();
   const input = el('question');
   if (input) {
-    input.closest('.searchbox').hidden = false;
-    const normalize = value => value.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
+    const box = input.closest('.searchbox');
+    box.hidden = false;
+    const chips = [...box.querySelectorAll('button')];
+    const normalize = value => value.normalize('NFKC').toLowerCase().replace(/[\s,·.?!]/g,'')
       .replace(/([한두세네])(?:명|분|사람)/g,(_,n)=>String('한두세네'.indexOf(n)+1)+'인')
       .replace(/([1-4])(?:인승|인용|명|사람)/g,'$1인')
-      .replace(/(?:오토바이|바이크)/g,'스쿠터').replace(/요금|비용/g,'가격')
-      .replace(/동반자|동행자|동반탑승자/g,'동승자').replace(/연령/g,'나이').replace(/어린이|아이동반|유아동반/g,'유아')
-      .replace(/종일권|하루대여/g,'종일').replace(/렌트/g,'대여');
-    const search = () => {
-      let count = 0;
-      const words = input.value.replace(/([한두세네1-4])\s+(명|분|사람|인)/g,'$1$2').trim().split(/\s+/).map(normalize);
-      const query = words.some(word=>/^[1-4]인(?:가족)?$/.test(word))
-        ? words.filter(word=>word!=='가족').map(word=>word.replace(/^([1-4])인가족$/,'$1인')) : words;
-      for (const section of document.querySelectorAll('.faq-group')) {
-        let matches = 0;
-        section.querySelectorAll('details').forEach(row => {
-          const answer = normalize(row.textContent);
-          row.hidden = !query.every(word=>answer.includes(word));
-          if (!row.hidden) { count++; matches++; }
-        });
-        section.hidden = !matches;
+      .replace(/([1-9])만원/g,(_,n)=>n+'0000원')
+      .replace(/전기스쿠터|전동스쿠터|오토바이|바이크/g,'스쿠터')
+      .replace(/전동차/g,'전기차').replace(/요금|비용|정상가(?!격)/g,'가격')
+      .replace(/동반탑승자|동반자|동행자/g,'동승자').replace(/전연령|연령/g,'나이')
+      .replace(/무면허|운전면허/g,'면허').replace(/어린이|아이동반|유아동반/g,'유아')
+      .replace(/종일권|하루대여/g,'종일').replace(/렌트|렌탈/g,'대여')
+      .replace(/리뷰|내돈내산|솔직후기/g,'후기');
+    const groups = [...document.querySelectorAll('.faq-group')];
+    const questions = [...document.querySelectorAll('.faq-group details')].map(row=>{
+      const title = row.querySelector('summary').textContent;
+      return {row,title,answer:normalize(row.textContent)};
+    });
+    let expanded;
+    function search() {
+      const raw = input.value.trim();
+      const words = [...new Set(raw.normalize('NFKC')
+        .replace(/([한두세네1-4])\s+(명|분|사람|인)/g,'$1$2')
+        .replace(/전\s+연령/g,'전연령')
+        .replace(/(내돈내산|솔직후기|후기|리뷰|친절)/g,' $1 ')
+        .replace(/([1-9])\s*만\s*원/g,'$1만원')
+        .replace(/(제주도?|우도|코코나라|전기스쿠터|전동스쿠터|스쿠터|오토바이|바이크|전동차|전기차|[1-4]인[용승]?|[한두세네1-4](?:명|분|사람)|가격|요금|대여|렌트|예약|운전면허|무면허|면허|환불|동승자)/g,' $1 ')
+        .trim().split(/\s+/).map(normalize).filter(Boolean))];
+      const query = words.filter(w=>!['제주','제주도','우도','코코나라'].includes(w));
+      const party = query.find(w=>/^[1-4]인$/.test(w));
+      const usual = ['대여','예약','가족','종일'];
+      const terms = query.filter(w=>!party || !usual.includes(w));
+      let matches = questions.filter(q=>terms.every(w=>q.answer.includes(w)));
+      // Broader topics such as returns apply to every model.
+      if (!matches.length && terms.some(w=>['면허','환불','반납','후기','친절','나이'].includes(w))) {
+        const general=terms.filter(w=>!['스쿠터','전기차','대여','예약'].includes(w));
+        matches=questions.filter(q=>general.every(w=>q.answer.includes(w)));
       }
-      el('found').textContent = count ? '질문 '+ count + '개' : '해당하는 질문이 없어요. 다른 단어로 찾아보세요.';
-    };
+      // Prefer the actual seating question over answers mentioning several capacities.
+      if (party) {
+        const direct = matches.filter(q=>q.title.includes(party));
+        if (direct.length) matches = direct;
+        const vehicle = terms.find(w=>w==='전기차' || w==='스쿠터');
+        const specific = vehicle && matches.filter(q=>q.title.includes(vehicle));
+        if (specific?.length) matches = specific;
+      }
+      if (/(바이크|오토바이)/.test(raw) && !party) {
+        const bikes = matches.filter(q=>q.title.includes('오토바이'));
+        if (bikes.length) matches = bikes;
+      }
+      if (!party) {
+        const topic = ['면허','반납','환불','후기','나이'].find(w=>terms.includes(w));
+        const direct = topic && matches.filter(q=>q.title.includes(topic));
+        if (direct?.length) matches = direct;
+      }
+      if (expanded) expanded.open=false;
+      expanded = matches.length===1 ? matches[0].row : null;
+      if (!party) {
+        const topic = ['면허','반납','환불','후기','나이'].find(w=>terms.includes(w));
+        const direct = topic && matches.filter(q=>q.title.includes(topic));
+        if (direct?.length) matches = direct;
+      }
+      if (expanded) expanded.open=true;
+      for (const q of questions) q.row.hidden=!matches.includes(q);
+      for (const section of groups) section.hidden=!section.querySelector('details:not([hidden])');
+      for (const chip of chips) chip.setAttribute('aria-pressed',String(chip.textContent===raw));
+      el('found').textContent=matches.length ? '질문 '+matches.length+'개' : '해당하는 질문이 없어요. 다른 단어로 찾아보세요.';
+    }
+    for (const chip of chips) chip.addEventListener('click',()=>{
+      input.value = input.value.trim()===chip.textContent ? '' : chip.textContent;
+      search();
+    });
     input.addEventListener('input', search);
     search();
   }
