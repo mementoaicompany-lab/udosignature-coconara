@@ -1,6 +1,7 @@
 <div class="picker-head"><h2>종일 대여 요금</h2><button type="button" id="copy-quote" hidden aria-describedby="copy-result"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>요금 복사</button></div>
 <p id="copy-result" role="status" aria-atomic="true"></p>
-<div id="rental-calculator" hidden>
+<fieldset id="rental-calculator" disabled>
+  <legend class="sr-only">인원과 차종에 따른 대여 요금</legend>
   <div class="picker-inputs">
     <fieldset><legend>탑승 인원</legend>
       <div class="choices">
@@ -24,12 +25,12 @@
   <div role="status" aria-atomic="true">
     <p id="day-error" hidden></p>
     <div id="estimate">
-      <p class="combination"><strong id="cars"></strong><span id="drivers"></span></p>
-      <div class="sum"><span id="amount-label"></span><strong id="amount"></strong></div>
-      <p id="regular"></p>
+      <p class="combination"><strong id="cars">{{BASE_CARS}}</strong><span id="drivers">운전자 {{BASE_COUNT}}명 필요</span></p>
+      <div class="sum"><span id="amount-label">정상가 합계</span><strong id="amount">{{BASE_TOTAL}}</strong></div>
+      <p id="regular">할인 옵션은 네이버에서 확인해 주세요.</p>
     </div>
   </div>
-</div>
+</fieldset>
 <noscript><p>정상가 기준 코코는 1대 {{REGULAR_COCO}}, 파미와 오픈카는 각각 1대 {{REGULAR_FAMI}}입니다. 차종별 좌석과 할인 요금은 아래 가격표에서 확인하세요.</p></noscript>
 {{PICKER_BOOK}}
 <textarea hidden readonly id="manual-quote" rows="7" aria-label="공유할 대여 요금" aria-describedby="copy-result"></textarea>

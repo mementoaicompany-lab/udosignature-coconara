@@ -73,7 +73,11 @@ def render(route,p):
  if '{{TRAVEL_MAP}}' in body:body=body.replace('{{TRAVEL_MAP}}',render_map(PATH))
  body=components(body,route,C,booking,read)
  if route in ('','udo-electric-car/','udo-scooter/','location/'):
-  body=''.join(f'<p class="closure" data-closure="{cl["date"]}" hidden>{cl["date"].replace("-",".")} 코코나라 휴무 · <a href="{cl["source"]}">네이버 영업일 확인</a></p>' for cl in C.get('closures',[]))+body
+  closures=''.join(f'<p class="closure" data-closure="{cl["date"]}" hidden>{cl["date"].replace("-",".")} 코코나라 휴무 · <a href="{cl["source"]}">네이버 영업일 확인</a></p>' for cl in C.get('closures',[]))
+  if closures:
+   # Resolve the banner before parsing the main content, then let site.js maintain it at midnight.
+   body=closures+('<script>(()=>{const day=new Date(Date.now()+32400000).toISOString().slice(0,10);'
+       'document.querySelectorAll("[data-closure]").forEach(row=>{row.hidden=row.dataset.closure<day})})()</script>')+body
  replacements={'BASE':PATH,'BOOKING':booking(),'GUIDE':C['guideUrl'],'CONDITIONS':read('conditions'),'COUPLE':couple_photo(False),'REFUND':read('refund.fragment'),'FAQ':faq_content(),'INQUIRY':C['inquiryUrl']}
  for k,v in replacements.items():body=body.replace('{{'+k+'}}',v)
  verification=f'<meta name="naver-site-verification" content="{esc(C["naverVerification"])}">' if C['naverVerification'] else ''

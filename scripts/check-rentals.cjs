@@ -13,7 +13,10 @@ for (const [slug,model] of [['udo-scooter','coco'],['udo-electric-car','fami']])
   const payload=JSON.parse(page.match(/<script[^>]+id="rental-data"[^>]*>([^<]+)<\/script>/)[1]);
   assert.deepEqual(payload,{...config,quoteUrl:config.quoteUrl+slug+'/'});
   assert.equal(page.match(/id="rental-calculator"/g)?.length,1);
-  assert.match(page,/<details[^>]*id="quote" hidden>/);
+  assert.match(page,/<details[^>]*id="quote">/);
+  assert.ok(page.includes('<fieldset id="rental-calculator" disabled>'));
+  const total=config.vehicles[model].regular*(model==='coco'?2:1);
+  assert.ok(page.includes('id="amount">'+total.toLocaleString('ko-KR')+'원<'));
   assert.ok(page.includes('name="model" value="'+model+'" checked'));
   assert.ok(page.includes('nt_detail='+slug+'.picker"'));
 }
@@ -39,6 +42,7 @@ class Day extends Date {static now(){return Date.parse('2026-12-19T03:00:00Z')}}
 vm.runInNewContext(source,{window:win,Date:Day,Image:class {},document:{getElementById:get,querySelector:lookup,addEventListener(){}}});
 (async()=>{
   assert.equal(tool.name,'compare_udo_rentals');
+  assert.equal(get('rental-calculator').disabled,false);
   const {coco}=config.vehicles;
   const nextDay=new Date(Date.parse(config.discountEnd)+86400000).toISOString().slice(0,10);
   let cases=0;

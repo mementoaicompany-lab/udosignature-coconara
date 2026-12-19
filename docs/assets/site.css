@@ -100,7 +100,11 @@ summary::-webkit-details-marker{display:none}
 /* Quote */
 .picker{padding:clamp(25px,3vw,43px);align-self:center;min-width:0}
 .picker-head,.combination,.sum,.rate,.rate span{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
-.picker-head{margin-bottom:19px}
+.picker-head{margin-bottom:19px;min-height:44px}
+#rental-calculator{width:100%;min-width:0}
+#rental-calculator:disabled :is(label,input){cursor:default}
+#rental-calculator:disabled .choices input:checked+span{color:var(--teal)}
+@media(scripting:none){#rental-calculator{display:none}}
 .picker-head h2{font-size:30px}
 #copy-quote{display:inline-flex;gap:6px;align-items:center;justify-content:center;font-weight:800;min-height:44px;padding:0 5px;color:var(--teal);font-size:14px}
 #copy-quote:hover{color:var(--pink);text-decoration:underline;text-underline-offset:3px}

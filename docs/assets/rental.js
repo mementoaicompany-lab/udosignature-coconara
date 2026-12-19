@@ -271,7 +271,6 @@
     while (closed(kstDate(day))) day+=86400000;
     date.value=kstDate(day);
   }
-  calculator.hidden = false;
   // The mobile bar is the only visible booking button next to a quote. Attribute
   // it to this calculator only while the visitor can see the estimated total.
   const dock = document.querySelector('.mobile-cta [data-event="booking_click"]');
@@ -286,7 +285,6 @@
   }
   // Keep the price table and shop photos useful before the visitor opens the calculator.
   if (panel) {
-    panel.hidden = false;
     panel.addEventListener('toggle', () => {
       if (!panel.open) { companion.hidden = true; return; }
       refresh();
@@ -334,6 +332,7 @@
   window.addEventListener('pageshow', refresh);
   document.addEventListener('visibilitychange',()=>{ if (!document.hidden) refresh(); });
   refresh();
+  calculator.disabled = false;
   window.islandTool?.({
     name:'compare_udo_rentals',
     description:'Calculate and display an indicative day rental in KRW at Coconara, Udo. 1 uses one Coco. For 2–4 guests choose one scooter each or two-seat pairs with an extra scooter for 3. No availability check or reservation.',

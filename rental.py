@@ -54,8 +54,13 @@ def components(source, route, cfg, book, read):
         picker=read('picker')
         scooter=route=='udo-scooter/'
         picker=picker.replace('{{DEFAULT_COCO}}',' checked' if scooter else '').replace('{{DEFAULT_FAMI}}','' if scooter else ' checked')
+        # Show the regular total for the default pair before live controls are enabled.
+        base='coco' if scooter else 'fami'
+        count=2 if scooter else 1
+        picker=picker.replace('{{BASE_CARS}}',v[base]['name']+' '+str(count)+'대').replace('{{BASE_COUNT}}',str(count))
+        picker=picker.replace('{{BASE_TOTAL}}',money(count*v[base]['regular']))
         if route:
-            picker=f'''<details class="quick-quote" id="quote" hidden>
+            picker=f'''<details class="quick-quote" id="quote">
               <summary><svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.2M12 12h.2M16 12h.2M8 16h.2M12 16h.2M16 16h.2"/></svg>인원·날짜별 요금 계산</summary>
               <div class="picker">{picker}</div></details>'''
             source=source.replace('{{DETAIL_QUOTE}}',picker)
