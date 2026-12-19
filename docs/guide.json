@@ -55,7 +55,8 @@
   "store": {
     "address": "제주특별자치도 제주시 우도면 우목길 105",
     "phone": "0507-1373-2359",
-    "openingHours": "09:00~18:00 · 월별 마지막 배와 임시 휴무에 따라 변동"
+    "openingHours": "09:00~18:00 · 월별 마지막 배와 임시 휴무에 따라 변동",
+    "postalCode": "63365"
   },
   "booking": {
     "product": "https://smartstore.naver.com/udorent/products/5482331427?nt_source=coconara&nt_medium=website&nt_detail=home.guide",

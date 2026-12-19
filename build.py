@@ -53,7 +53,8 @@ def render(route,p):
  nav+=f'<details class="nav-guide" data-active="{str(active).lower()}"><summary>이용 안내<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-guide-menu">{guide_links}</div></details>'
  nav+=''.join(navlink(r,label) for r,label in [('location/','오시는 길')])
  b=C['business']
- business=''.join(f'<div><dt>{label}</dt><dd>{esc(b.get(k) or "확인 중")}</dd></div>' for k,label in [('name','상호'),('representative','대표자'),('registrationNumber','사업자등록번호'),('address','사업장 주소'),('mailOrderNumber','통신판매업 신고번호')])
+ details={**b,'address':b['address']+' ('+b['addressStructured']['postalCode']+')'}
+ business=''.join(f'<div><dt>{label}</dt><dd>{esc(details.get(k) or "확인 중")}</dd></div>' for k,label in [('name','상호'),('representative','대표자'),('registrationNumber','사업자등록번호'),('address','사업장 주소'),('mailOrderNumber','통신판매업 신고번호')])
  contacts=[(b.get('phone'),'대표 문의'),(b.get('secondaryPhone'),'추가 연락처')]
  business+='<div class="business-phones"><dt>문의 연락처</dt><dd>'+''.join(f'<a href="tel:{esc(number)}" data-event="inquiry_click" data-placement="business">{esc(number)} <small>{label}</small></a>' for number,label in contacts if number)+'</dd></div>'
  schema=[{'@type':'Organization','@id':BASE+'#organization','name':'코코나라','url':BASE,'sameAs':C['sameAs']},{'@type':'WebSite','@id':BASE+'#website','name':'코코나라 우도 전기차·스쿠터','url':BASE,'inLanguage':'ko-KR','publisher':{'@id':BASE+'#organization'}},{'@type':'WebPage','@id':canonical+'#webpage','url':canonical,'name':p['title'],'description':p['description'],'inLanguage':'ko-KR','isPartOf':{'@id':BASE+'#website'},'dateModified':p['updatedAt'],'publisher':{'@id':BASE+'#organization'}}]
@@ -114,6 +115,7 @@ facts={'name':C['name'],'url':BASE,'language':'ko','lastUpdated':PAGES['']['upda
  'booking':{'product':tagged('','guide'),'notice':'이용일과 차종을 선택한 다음 네이버에서 금액과 수량을 확인해 주세요. 실시간 재고 제공 및 자동 예약은 지원하지 않습니다.'},
  'pages':{p['label']:BASE+r for r,p in PAGES.items() if not p.get('noindex')},
  'ferry':'https://ferry.udosignature.com/','partners':BASE+'partners/','map':C['mapUrl'],'talk':C['inquiryUrl']}
+facts['store']['postalCode']=C['business']['addressStructured']['postalCode']
 (D/'guide.json').write_text(json.dumps(facts,ensure_ascii=False,indent=2)+'\n')
 urls=[(BASE+r,p['updatedAt']) for r,p in PAGES.items() if not p.get('noindex')]
 (D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+esc(u)+'</loc><lastmod>'+date+'</lastmod></url>' for u,date in urls)+'</urlset>\n')

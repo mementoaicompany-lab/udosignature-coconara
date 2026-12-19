@@ -6,7 +6,10 @@ def enrich(graph, config, route, page):
     webpage=next(x for x in graph if x['@type']=='WebPage')
     webpage['dateModified']=page.get('updatedAt',webpage['dateModified'])
     business=graph[0]
-    business.update({'@type':'LocalBusiness','alternateName':'우도 코코나라',
+    # Per vehicle, per day, excluding limited and seasonal reductions.
+    regular=[m['regular'] for m in config['pricing']['vehicles'].values()]
+    business.update({'priceRange':f'₩{min(regular):,}–₩{max(regular):,}',
+        '@type':'LocalBusiness','alternateName':'우도 코코나라',
         'logo':base+'assets/coconara-symbol.svg','image':base+'assets/store.webp',
         'hasMap':config['mapUrl']})
     webpage['about']={'@id':base+'#organization'}
