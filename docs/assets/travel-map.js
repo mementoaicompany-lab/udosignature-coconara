@@ -3,12 +3,28 @@
  const root=document.querySelector('[data-travel-map]');if(!root)return;
  const cards=[...root.querySelectorAll('[data-spot-card]')],links=[...root.querySelectorAll('[data-spot]')];
  function select(id,focus=false){
-  cards.forEach(card=>card.hidden=card.id!==id);
-  links.forEach(a=>a.setAttribute('aria-current',String(a.dataset.spot===id)));
-  if(focus)root.querySelector('#'+CSS.escape(id)+' h3')?.focus({preventScroll:true});
+  const selected=cards.find(card=>card.id===id) || cards[0];
+  cards.forEach(card=>card.hidden=card!==selected);
+  links.forEach(a=>a.setAttribute('aria-current',String(a.dataset.spot===selected.id)));
+  if(!focus)return;
+  selected.querySelector('h2').focus({preventScroll:true});
+  const bounds=selected.getBoundingClientRect();
+  if(bounds.top<12 || bounds.bottom>window.innerHeight-86) {
+   selected.scrollIntoView({block:'center',behavior:'instant'});
+  }
  }
- links.forEach(a=>a.addEventListener('click',e=>{e.preventDefault();select(a.dataset.spot,true);}));
- select(cards[0].id);
+ links.forEach(a=>a.addEventListener('click',e=>{
+  if(e.button>0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();
+  history.replaceState(null,'','#'+a.dataset.spot);
+  select(a.dataset.spot,true);
+ }));
+ function restore(){
+  const id=location.hash.slice(1);
+  select(id,cards.some(card=>card.id===id));
+ }
+ restore();
+ window.addEventListener('hashchange',restore);
  const button=root.querySelector('[data-location]'),message=root.querySelector('[data-location-message]');
  if(!navigator.geolocation){message.textContent='현재 브라우저에서는 위치 기능을 사용할 수 없습니다.';return;}
  button.hidden=false;
@@ -18,7 +34,7 @@
    const svg=root.querySelector('svg'),x=(coords.longitude-Number(svg.dataset.lon0))*Number(svg.dataset.scaleX)+Number(svg.dataset.offsetX),y=(Number(svg.dataset.lat1)-coords.latitude)*Number(svg.dataset.scaleY)+Number(svg.dataset.offsetY);
    let marker=svg.querySelector('[data-user-position]');
    if(x<0||x>700||y<0||y>620){message.textContent='현재 위치가 우도 지도 범위 밖입니다.';if(marker)marker.remove();}
-   else{if(!marker){marker=document.createElementNS('http://www.w3.org/2000/svg','circle');marker.setAttribute('data-user-position','');marker.setAttribute('r','8');marker.setAttribute('class','user-position');svg.append(marker);}marker.setAttribute('cx',x);marker.setAttribute('cy',y);message.textContent=`내 위치를 표시했습니다. 위치 오차 약 ${Math.round(coords.accuracy)}m · 서버에 저장하지 않습니다.`;}
+   else{if(!marker){marker=document.createElementNS('http://www.w3.org/2000/svg','circle');marker.setAttribute('data-user-position','');marker.setAttribute('r','13');marker.setAttribute('class','user-position');svg.append(marker);}marker.setAttribute('cx',x);marker.setAttribute('cy',y);message.textContent=`내 위치를 표시했습니다. 위치 오차 약 ${Math.round(coords.accuracy)}m · 서버에 저장하지 않습니다.`;}
    button.disabled=false;
   },()=>{message.textContent='위치를 확인하지 못했습니다. 장소 목록에서 위치를 확인해 주세요.';button.disabled=false;},{enableHighAccuracy:false,timeout:10000,maximumAge:30000});
  });

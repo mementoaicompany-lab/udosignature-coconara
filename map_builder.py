@@ -30,7 +30,37 @@ def render_map(prefix):
  pins='';tabs='';cards=''
  for i,p in enumerate(d['places'],1):
   x,y=xy([p['lon'],p['lat']]);key='spot-'+p['id'];name=escape(p['name'])
-  pins+=f'<a href="#{key}" data-spot="{key}" aria-label="{name} 안내 보기"><circle class="map-pin" cx="{x:.2f}" cy="{y:.2f}" r="17"/><text class="map-number" x="{x:.2f}" y="{y+5:.2f}" text-anchor="middle">{i}</text></a>'
+  label=escape(p['mapLabel'])
+  spoken=label+' · '+name if name!=label and not name.startswith(label+'·') and not name.startswith(label+' ') else name
+  side=-1 if p['id'] in {'coconara','hagosudong','seobin'} else 1
+  anchor='end' if side<0 else 'start'
+  pins+=f'''<a href="#{key}" data-spot="{key}" aria-label="{i} {spoken} 안내 보기" transform="translate({x:.2f} {y:.2f})">
+    <circle r="42" fill="transparent"/><circle class="map-pin" r="31"/>
+    <text class="map-number" y="11" text-anchor="middle">{i}</text>
+    <text class="map-label" x="{side*41}" y="10" text-anchor="{anchor}">{label}</text>
+  </a>'''
   tabs+=f'<a href="#{key}" data-spot="{key}"><span>{i:02}</span> {name}</a>'
-  cards+=f'<article id="{key}" data-spot-card><img src="{prefix}assets/{p["image"]}" alt="{name} 위치 또는 풍경 안내" loading="lazy" width="{p["width"]}" height="{p["height"]}"><div><p class="eyebrow">STOP {i:02}</p><h3 tabindex="-1">{name}</h3><p>{escape(p["description"])}</p></div></article>'
- return f'''<section class="section wrap" id="map"><div class="section-head"><div><p class="eyebrow">PICK YOUR STOPS</p><h2>지도에서 골라보는 우도 한 바퀴.</h2><p>번호나 장소 이름을 누르면 사진과 안내를 볼 수 있어요.</p></div></div><div data-travel-map><div class="travel-map-layout"><div class="map-panel"><svg viewBox="0 0 700 620" role="group" aria-label="우도 해안도로와 주요 여행지 지도" aria-describedby="map-desc" data-lon0="{lon0}" data-lat1="{lat1}" data-scale-x="{sx}" data-scale-y="{sy}" data-offset-x="{ox}" data-offset-y="{oy}"><desc id="map-desc">하우목동항 코코나라에서 출발해 해안도로를 따라 여행지를 둘러보는 참고 지도입니다.</desc>{paths}{pins}<text x="35" y="45" class="map-north">N ↑</text></svg><div class="map-tools"><button class="btn secondary" data-location hidden>내 위치 표시</button><span data-location-message>위치는 내 기기에만 표시하며 저장하지 않습니다.</span></div><p class="credits">지도 데이터: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap 기여자</a> · {d['sourceDate']} 자료. 위치 참고용이며 실시간 길안내가 아닙니다.</p></div><div class="map-content"><nav class="spot-tabs" aria-label="지도 장소 선택">{tabs}</nav><div class="spot-cards">{cards}</div></div></div></div><p class="fine">해안도로로만 운행해 주세요. 내비게이션이 마을 안쪽을 안내하더라도 매장에서 안내받은 운행 범위를 우선합니다.</p></section>'''
+  cards+=f'''<article id="{key}" data-spot-card>
+    <img src="{prefix}assets/{p["image"]}" alt="{escape(p["alt"])}" loading="lazy" width="{p["width"]}" height="{p["height"]}">
+    <div><h2 tabindex="-1"><span>{i:02}</span> {name}</h2><p>{escape(p["description"])}</p></div>
+  </article>'''
+ return f'''<section class="wrap udo-map" id="map" aria-label="우도 여행 지도">
+  <div data-travel-map class="travel-map-layout">
+    <div class="map-panel">
+      <svg viewBox="0 0 700 620" role="group" aria-label="우도 해안도로와 주요 여행지 지도" aria-describedby="map-desc" data-lon0="{lon0}" data-lat1="{lat1}" data-scale-x="{sx}" data-scale-y="{sy}" data-offset-x="{ox}" data-offset-y="{oy}">
+        <desc id="map-desc">하우목동항 코코나라에서 출발해 해안도로를 따라 여행지를 둘러보는 참고 지도입니다.</desc>
+        {paths}{pins}<text x="35" y="49" class="map-north" aria-hidden="true">N ↑</text>
+      </svg>
+      <div class="map-tools">
+        <button class="btn secondary" data-location hidden>내 위치 표시</button>
+        <span data-location-message role="status">내 기기에서만 표시하며 위치를 저장하지 않습니다.</span>
+      </div>
+      <p class="credits">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap 기여자</a> · {d['sourceDate']} 자료</p>
+    </div>
+    <div class="map-content">
+      <div class="spot-cards">{cards}</div>
+      <nav class="spot-tabs" aria-label="지도 장소 선택">{tabs}</nav>
+    </div>
+  </div>
+  <p class="fine">위치 참고용 지도입니다. 운전 중에는 화면을 보지 마세요. 코코나라 차량은 매장에서 안내한 해안도로에서만 운행해 주세요.</p>
+ </section>'''

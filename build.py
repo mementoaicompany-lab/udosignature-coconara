@@ -72,7 +72,7 @@ def render(route,p):
  body=(ROOT/'src'/p['file']).read_text().replace('{{REFUND}}',(ROOT/'src/refund.fragment.html').read_text())
  if '{{TRAVEL_MAP}}' in body:body=body.replace('{{TRAVEL_MAP}}',render_map(PATH))
  body=components(body,route,C,booking,read)
- if route in ('','udo-electric-car/','udo-scooter/','location/'):
+ if route in ('','udo-electric-car/','udo-scooter/','location/','udo-ferry/'):
   closures=''.join(f'<p class="closure" data-closure="{cl["date"]}" hidden>{cl["date"].replace("-",".")} 코코나라 휴무 · <a href="{cl["source"]}">네이버 영업일 확인</a></p>' for cl in C.get('closures',[]))
   if closures:
    # Resolve the banner before parsing the main content, then let site.js maintain it at midnight.
