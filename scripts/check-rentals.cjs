@@ -7,6 +7,16 @@ const vm=require('node:vm');
 const html=fs.readFileSync('docs/index.html','utf8');
 const source=fs.readFileSync('docs/assets/rental.js','utf8');
 const config=JSON.parse(html.match(/<script[^>]+id="rental-data"[^>]*>([^<]+)<\/script>/)[1]);
+assert.equal(config.quoteUrl,'https://coconara.udosignature.com/');
+for (const [slug,model] of [['udo-scooter','coco'],['udo-electric-car','fami']]) {
+  const page=fs.readFileSync('docs/'+slug+'/index.html','utf8');
+  const payload=JSON.parse(page.match(/<script[^>]+id="rental-data"[^>]*>([^<]+)<\/script>/)[1]);
+  assert.deepEqual(payload,{...config,quoteUrl:config.quoteUrl+slug+'/'});
+  assert.equal(page.match(/id="rental-calculator"/g)?.length,1);
+  assert.match(page,/<details[^>]*id="quote" hidden>/);
+  assert.ok(page.includes('name="model" value="'+model+'" checked'));
+  assert.ok(page.includes('nt_detail='+slug+'.picker"'));
+}
 const values=new Map();
 const get=id=>values.get(id);
 function node(props={}) {
@@ -40,6 +50,7 @@ vm.runInNewContext(source,{window:win,Date:Day,Image:class {},document:{getEleme
       const result=await tool.execute({guests,model,day});
       const regular=pairs*car.regular+solos*coco.regular;
       const lower=pairs*car.discount+solos*(day===nextDay?coco.regular:coco.discount);
+      assert.equal(result.link,config.quoteUrl+'#selection~'+[day,guests,guests===1?'coco':model].join('~'));
       assert.equal(result.drivers,pairs+solos);
       assert.equal(result.regular,regular);
       assert.equal(result.limitedIfAvailable,lower<regular?lower:null);

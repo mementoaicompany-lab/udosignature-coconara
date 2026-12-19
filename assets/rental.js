@@ -99,6 +99,9 @@
   }
   if (!el('rental-calculator')) return;
   const config = JSON.parse(el('rental-data').textContent);
+  const panel = el('quote');
+  const product = document.querySelector('[data-placement="picker"]').href;
+  const companion = el('quote-fleet');
   const closed = day => config.closures.some(item=>item.date===day);
   const validDay = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
     && value >= kstDate() && Number.isFinite(Date.parse(value))
@@ -129,7 +132,8 @@
       limitedIfAvailable:discountModels.length ? lower : null, discountModels, cocoDiscountPeriod:[config.discountStart,config.discountEnd], terms:config.discountTerms,
       pricingDate:config.checkedAt, conditions:config.conditions,
       nextStep:'네이버 상품에서 날짜와 차량을 직접 선택하고 적용 가격과 수량을 확인하세요. 예약 전이며 실시간 재고 정보는 제공하지 않습니다.',
-      product:document.querySelector('[data-placement="picker"]').href
+      product,
+      link:config.quoteUrl+'#selection~'+[day,guests,selected[0].id].join('~')
     };
   }
   // Only explicit, strictly typed fragments are accepted. The fragment isn't sent to
@@ -158,7 +162,7 @@
       q.vehicles.map(v=>v.name+' '+v.count+'대').join(' + ')+' · 운전자 '+q.drivers+'명 필요',
       ...prices, '하우목동항 도보 1분 · 마지막 배 1시간 전 반납',
       '예약 전 견적이에요. 탑승 조건과 네이버 최종 가격을 확인해 주세요.',
-      'https://coconara.udosignature.com/#selection~'+[q.day,q.guests,q.vehicles[0].id].join('~')
+      q.link
     ].join('\n');
   }
   share?.addEventListener('click',async ()=>{
@@ -180,6 +184,33 @@
       manual.select();
     }
   });
+  function vehicleImage(v, lazy) {
+    const [file,w,h] = config.art[v.id];
+    const img = new Image(w,h);
+    if (lazy) img.loading='lazy';
+    img.src='/assets/'+file+'.webp';
+    img.alt=v.name+' '+v.style+' 일러스트';
+    return img;
+  }
+  function showFleet(q) {
+    if (!companion || !panel.open) return;
+    companion.hidden = !q;
+    if (!q) return;
+    const key = q.vehicles.map(v => v.id+v.count).join('+');
+    if (companion.dataset.key === key) return;
+    companion.dataset.key = key;
+    const options = q.vehicles.map(v=>{
+      const row=document.createElement('div'), picture=vehicleImage(v, true);
+      const name=document.createElement('b'), info=document.createElement('span');
+      name.textContent=v.name+' '+v.count+'대';
+      info.textContent=v.limit;
+      row.append(picture,name,info);
+      return row;
+    });
+    const note=document.createElement('p');
+    note.textContent='차량 일러스트 · 동승자 조건은 예약 전에 매장에 확인해 주세요.';
+    companion.replaceChildren(...options,note);
+  }
   function paint(q) {
     publishQuote(q);
     el('day-error').hidden = true;
@@ -192,18 +223,13 @@
     el('regular').textContent = discounted
       ? '정상가 합계 ' + money(q.regular) + ' · 선착순 한정 수량'
       : '비수기 한정 할인 기간 외 · 예약 옵션 확인';
+    showFleet(q);
     const stage = el('scene-car');
+    if (!stage) return;
     const ids = q.vehicles.map(v=>v.id).join('+');
     if (stage.dataset.ids === ids) return;
     stage.dataset.ids = ids;
-    const images = q.vehicles.map(v=>{
-      const [file,w,h] = config.art[v.id];
-      const img = new Image(w,h);
-      img.src='/assets/'+file+'.webp';
-      img.alt=v.name+' '+v.style+' 일러스트';
-      return img;
-    });
-    stage.replaceChildren(...images);
+    stage.replaceChildren(...q.vehicles.map(v=>vehicleImage(v)));
   }
   const calculator = el('rental-calculator');
   function refresh() {
@@ -218,6 +244,7 @@
     date.setAttribute('aria-invalid',String(invalidDay));
     if (invalidDay) {
       publishQuote(null);
+      showFleet(null);
       el('day-error').hidden = false;
       el('day-error').textContent = closed(date.value) ? '네이버 플레이스에 휴무로 표시된 날이에요. 다른 날짜를 골라 주세요.' : '이용일은 오늘부터 선택할 수 있어요.';
       el('estimate').hidden = true;
@@ -238,26 +265,59 @@
     return true;
   }
   const shared=readSelection();
+  let followingShare=shared;
   if (!date.value) {
     let day=Date.now()+86400000;
     while (closed(kstDate(day))) day+=86400000;
     date.value=kstDate(day);
   }
   calculator.hidden = false;
+  // The mobile bar is the only visible booking button next to a quote. Attribute
+  // it to this calculator only while the visitor can see the estimated total.
+  const dock = document.querySelector('.mobile-cta [data-event="booking_click"]');
+  if (dock && window.IntersectionObserver) {
+    const defaultLink = dock.href;
+    const visibleTotal = new IntersectionObserver(([entry])=>{
+      const viewing = entry.intersectionRatio >= .5 && activeQuote && (!panel || panel.open);
+      dock.href = viewing ? product : defaultLink;
+      dock.dataset.placement = viewing ? 'picker' : 'mobile';
+    },{rootMargin:'0px 0px -84px 0px',threshold:[0,.5]});
+    visibleTotal.observe(el('amount'));
+  }
+  // Keep the price table and shop photos useful before the visitor opens the calculator.
+  if (panel) {
+    panel.hidden = false;
+    panel.addEventListener('toggle', () => {
+      if (!panel.open) { companion.hidden = true; return; }
+      refresh();
+      const rect = panel.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight - 84) panel.scrollIntoView({block:'start'});
+    });
+  }
+  function openQuote() {
+    panel.open = true;
+    showFleet(activeQuote);
+    panel.scrollIntoView({block:'start'});
+  }
   const reveal = ()=>{
+    if (panel) {openQuote();return;}
     const picker=el('selection');
-    const panel=picker.closest('.first-stop');
+    const stage=picker.closest('.first-stop');
     // Show both the vehicle and the quote when they fit above the mobile reservation bar.
     const space=window.innerHeight-104;
-    if (panel && panel.offsetHeight>0 && panel.offsetHeight<=space) {
-      if (panel.getBoundingClientRect().top<0 || panel.getBoundingClientRect().bottom>space) panel.scrollIntoView({block:'start'});
+    if (stage && stage.offsetHeight>0 && stage.offsetHeight<=space) {
+      if (stage.getBoundingClientRect().top<0 || stage.getBoundingClientRect().bottom>space) stage.scrollIntoView({block:'start'});
     } else picker.scrollIntoView({block:'start'});
   };
-  if (shared) window.addEventListener('load',reveal,{once:true});
-  window.addEventListener('hashchange',()=>{if (readSelection()) {refresh();reveal();}});
+  if (shared || (panel && window.location.hash==='#quote')) window.addEventListener('load',reveal,{once:true});
+  window.addEventListener('hashchange',()=>{
+    followingShare=readSelection();
+    if (followingShare) {refresh();reveal();}
+    else if (panel && window.location.hash==='#quote') openQuote();
+  });
   // Keep a link received from a friend in sync if the recipient edits a valid quote.
   function syncFragment() {
-    if (!fragment()) return;
+    if (!followingShare) return;
     const next=activeQuote ? '#selection~'+lastQuote : validDay(date.value) ? '#selection~'+date.value : '#selection';
     if (window.location.hash!==next) history.replaceState(null,'',next);
   }
@@ -290,6 +350,7 @@
       date.value=args.day;
       refresh();
       syncFragment();
+      if (panel) openQuote();
       return result;
     }
   });

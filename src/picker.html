@@ -1,3 +1,5 @@
+<div class="picker-head"><h2>종일 대여 요금</h2><button type="button" id="copy-quote" hidden aria-describedby="copy-result"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>요금 복사</button></div>
+<p id="copy-result" role="status" aria-atomic="true"></p>
 <div id="rental-calculator" hidden>
   <div class="picker-inputs">
     <fieldset><legend>탑승 인원</legend>
@@ -13,9 +15,9 @@
   <fieldset class="styles">
     <legend>타고 싶은 차</legend>
     <div class="choices">
-      <label><input type="radio" name="model" value="fami" checked><span>파미<small>앞뒤로</small></span></label>
+      <label><input type="radio" name="model" value="fami"{{DEFAULT_FAMI}}><span>파미<small>앞뒤로</small></span></label>
       <label><input type="radio" name="model" value="open"><span>오픈카<small>나란히</small></span></label>
-      <label><input type="radio" name="model" value="coco"><span>코코<small>각자 한 대</small></span></label>
+      <label><input type="radio" name="model" value="coco"{{DEFAULT_COCO}}><span>코코<small>각자 한 대</small></span></label>
     </div>
   </fieldset>
   <div class="quick-terms"><b>운전자 만 21~64세</b><span>2종 보통 이상 면허</span><span>막배 1시간 전 반납</span></div>

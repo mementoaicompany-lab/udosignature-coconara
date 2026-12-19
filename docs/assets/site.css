@@ -466,3 +466,83 @@ li{margin:6px 0}
   .party-rate :is(th,td){font-size:14px}
   .party-rate td:last-child{font-size:16px}
 }
+
+/* Let visitors from search plan a rental without leaving the model page. */
+.quick-quote{margin-top:11px;min-width:0;scroll-margin-top:3px;border:1px solid #9ab3a7;border-radius:12px;background:white}
+.quick-quote summary{display:flex;align-items:center;gap:9px;min-height:50px;padding:10px 15px;list-style:none;font-weight:800;color:var(--teal);cursor:pointer}
+.quick-quote summary::-webkit-details-marker{display:none}
+.quick-quote summary .ui-icon{font-size:21px}
+.quick-quote summary:after{content:"";width:8px;height:8px;transform:rotate(45deg);margin:-4px 4px 0 auto;border:2px solid currentColor;border-width:0 2px 2px 0}
+.quick-quote summary:hover{color:var(--pink)}
+.quick-quote[open] summary:after{transform:rotate(225deg);margin-top:4px}
+.quick-quote[open] summary{border-bottom:1px solid var(--line)}
+.quick-quote .picker{padding:14px clamp(15px,2vw,24px) 18px;scroll-margin-top:0}
+.quick-quote .picker-head{margin-bottom:10px}
+.quick-quote .picker-head h2{font-size:24px}
+.quick-quote .picker p{margin:0}
+.quick-quote .picker .fine{margin-top:9px}
+.quick-quote .picker #regular{font-size:14px}
+.quick-quote .picker .sum{margin:5px 0 3px}
+.quick-quote .picker .combination{font-size:17px}
+.quick-quote #manual-quote{scroll-margin-bottom:100px}
+.quick-quote .picker #estimate,.quick-quote .picker #day-error{margin:16px 0;padding-top:14px}
+.quick-quote .picker-inputs{gap:9px;grid-template-columns:minmax(136px,1.25fr) minmax(150px,1fr)}
+.quick-quote .styles .choices span{min-height:57px}
+.quick-quote .picker .book{font-size:16px;padding-inline:5px}
+.solo .quick-quote[open]+.actions .book{display:none}
+.solo:has(.quick-quote[open]) .page-intro{min-width:0}
+@media(min-width:761px) and (max-width:940px){
+ .solo .quick-quote .picker-inputs{grid-template-columns:minmax(0,1fr)}
+ .solo .quick-quote .pick-date{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px}
+ .solo .quick-quote #ride-day{margin:0}
+ .solo .quick-quote .choices small{font-size:12px}
+}
+@media(max-width:760px){
+ .quick-quote summary{min-height:48px;font-size:16px;padding-inline:13px}
+ .quick-quote .picker{padding:12px 15px 14px}
+ .quick-quote .picker .picker-head{margin:-4px 0 4px}
+ .quick-quote .picker .picker-head h2{font-size:22px}
+ .quick-quote .picker-inputs{grid-template-columns:minmax(0,1fr) 147px;gap:7px}
+ .quick-quote .picker #estimate,.quick-quote .picker #day-error{margin:0;padding-top:10px}
+ .quick-quote .picker .fine{font-size:13px}
+ .quick-quote .picker .combination{font-size:16px}
+ .quick-quote #ride-day{font-size:16px}
+}
+@media(max-width:374px){
+ .quick-quote .picker-inputs{grid-template-columns:minmax(0,1fr)}
+ .quick-quote .pick-date{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px}
+ .quick-quote #ride-day{margin:0}
+ .quick-quote .picker .picker-head h2{font-size:20px}
+ .quick-quote .picker{padding-inline:11px}
+}
+
+.quote-companion{display:none}
+@media(min-width:761px){
+  .quick-quote .quick-terms{display:flex;gap:3px 10px;flex-wrap:wrap;font-size:14px;font-weight:750;color:var(--teal);margin-top:15px}
+  .quick-quote .picker #estimate,.quick-quote .picker #day-error{margin-top:10px}
+  .solo-visual{min-width:0}
+  .solo:has(.quick-quote[open]) .solo-visual{align-self:start;position:sticky;top:24px}
+  .solo .quote-companion{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:11px;margin-top:15px}
+  .solo .quote-companion>div:only-of-type{grid-column:1/-1;display:grid;grid-template-columns:40% 1fr;align-items:end;align-content:center;column-gap:14px}
+  .solo .quote-companion>div:only-of-type img{grid-row:1/3}
+  .solo .quote-companion>div:only-of-type span{align-self:start}
+  .quote-companion>div{min-width:0;line-height:1.48}
+  .quote-companion img{width:100%;height:clamp(135px,12vw,170px);object-fit:contain;object-position:center bottom}
+  .quote-companion :is(span,b){display:block}
+  .quote-companion b{font-weight:800;font-size:18px;color:var(--teal)}
+  .quote-companion span{font-size:15px}
+  .quote-companion p{font-size:14px;line-height:1.5;color:var(--muted);grid-column:1/-1;margin-top:15px;border-top:1px solid var(--line);padding-top:12px}
+}
+@media(min-width:911px){
+  .fleet:has(.quick-quote[open]) .page-intro{align-self:start;position:sticky;top:-134px}
+  .fleet .quote-companion{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px;margin-top:10px}
+  .fleet .quote-companion>div:only-of-type{grid-column:1/-1}
+  .fleet .quote-companion img{height:clamp(185px,21vw,250px)}
+  .fleet .quote-companion>div:only-of-type img{height:clamp(218px,23vw,294px)}
+}
+@media(max-width:760px){
+ .solo .quick-quote+.actions .book{display:none}
+ .solo .quick-quote+.actions{margin-top:6px}
+ .solo .quick-quote+.actions a:not(.book){font-size:15px}
+ .party-rate .quick-quote{margin-top:10px}
+}

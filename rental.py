@@ -50,11 +50,21 @@ def models(prices, detail):
 def components(source, route, cfg, book, read):
     p=cfg['pricing']
     v=p['vehicles']
-    if not route:
-        source=source.replace('{{PICKER}}',read('picker'))
-        source=source.replace('{{STAGE}}','<div class="scene-car" id="scene-car">'+art('fami',True)+'</div>')
+    if not route or route in ('udo-electric-car/','udo-scooter/'):
+        picker=read('picker')
+        scooter=route=='udo-scooter/'
+        picker=picker.replace('{{DEFAULT_COCO}}',' checked' if scooter else '').replace('{{DEFAULT_FAMI}}','' if scooter else ' checked')
+        if route:
+            picker=f'''<details class="quick-quote" id="quote" hidden>
+              <summary><svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.2M12 12h.2M16 12h.2M8 16h.2M12 16h.2M16 16h.2"/></svg>인원·날짜별 요금 계산</summary>
+              <div class="picker">{picker}</div></details>'''
+            source=source.replace('{{DETAIL_QUOTE}}',picker)
+        else:
+            source=source.replace('{{PICKER}}',picker)
+            source=source.replace('{{STAGE}}','<div class="scene-car" id="scene-car">'+art('fami',True)+'</div>')
         source=source.replace('{{PICKER_BOOK}}',book('네이버에서 날짜·차량 선택','picker'))
-        data={**p,'closures':cfg['closures'],'conditions':cfg['rules'],'art':{k:list(ART[k]) for k in ART}}
+        data={**p,'closures':cfg['closures'],'conditions':cfg['rules'],'quoteUrl':cfg['baseUrl']+route}
+        data['art']={k:list(ART[k]) for k in ART}
         source+='<script type="application/json" id="rental-data">'+dumps(data,ensure_ascii=False).replace('<','\\u003c')+'</script>'
     for name in LINES:
         source=source.replace('{{'+name.upper()+'}}',icon(name))
