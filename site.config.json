@@ -6,7 +6,7 @@
   "guideUrl": "https://guide.udosignature.com/",
   "bookingUrl": "https://smartstore.naver.com/udorent/products/5482331427",
   "inquiryUrl": "https://talk.naver.com/ct/w4zolf?frm=mnmb#nafullscreen",
-  "mapUrl": "https://map.naver.com/p/search/%EC%9A%B0%EB%8F%84%20%EC%BD%94%EC%BD%94%EB%82%98%EB%9D%BC",
+  "mapUrl": "https://map.naver.com/p/entry/place/1159900207",
   "business": {
     "name": "코코나라",
     "representative": "김경택 (공동사업자 김지원)",
@@ -14,7 +14,7 @@
     "address": "제주특별자치도 제주시 우도면 우목길 105",
     "phone": "0507-1373-2359",
     "mailOrderNumber": "제2020-제주우도-0011호",
-    "openingHours": "09:00~18:00 · 연중무휴 (종료시간은 월별 마지막 배에 따라 변동)",
+    "openingHours": "09:00~18:00 · 월별 마지막 배와 임시 휴무에 따라 변동",
     "secondaryPhone": "010-4428-2349",
     "addressStructured": {
       "@type": "PostalAddress",
@@ -29,7 +29,7 @@
     "https://map.naver.com/p/entry/place/1159900207"
   ],
   "naverVerification": "260aa2aa15e1ff47e56bce2d6a76613da4a0f63b",
-  "contentCheckedAt": "2026-09-20",
+  "contentCheckedAt": "2026-12-19",
   "analytics": {
     "namespace": "udosignature_coconara",
     "provider": null,
@@ -37,34 +37,42 @@
   },
   "ferrySource": "https://coconara-52bc4-default-rtdb.firebaseio.com/ferryStatus.json",
   "pricing": {
-    "checkedAt": "2026-09-20",
-    "source": "운영자 직접 확인",
-    "rentalPeriod": "이용 당일 마지막 배 출항 1시간 전까지 시간 제한 없이 이용",
-    "discountTerms": "파미 한정 수량 조기예약 할인. 해당 할인 옵션이 남아 있는 경우에만 적용됩니다.",
+    "checkedAt": "2026-12-19",
+    "source": "코코나라 네이버 플레이스·상품 상세 안내",
+    "rentalPeriod": "이용 당일 마지막 배 출항 1시간 전까지 종일 대여",
+    "discountTerms": "코코 할인은 표시한 이용 기간에만 적용됩니다. 각 차종은 할인 옵션이 남아 있을 때만 선착순으로 할인이 적용되며 일반권과 차량, 이용 시간, 혜택이 같습니다.",
     "vehicles": {
       "coco": {
         "name": "코코",
         "seats": 1,
         "regular": 30000,
-        "discount": null
+        "discount": 20000,
+        "limit": "85kg 이상 이용 제한",
+        "style": "1인승 전기스쿠터"
       },
       "fami": {
         "name": "파미",
         "seats": 2,
         "regular": 40000,
-        "discount": 30000
+        "discount": 30000,
+        "limit": "85kg 이상이면서 키 180cm 이상인 경우 이용 제한",
+        "style": "앞뒤로 앉는 2인승 전기차"
       },
       "open": {
         "name": "오픈카",
         "seats": 2,
         "regular": 40000,
-        "discount": null
+        "discount": 30000,
+        "limit": "100kg 이상 이용 제한",
+        "style": "나란히 앉는 2인승 오픈카"
       }
-    }
+    },
+    "discountStart": "2026-11-01",
+    "discountEnd": "2027-02-28"
   },
   "indexNowKey": "6fa6eef13bf6f98dfca7350855de54f4",
   "customDomain": "coconara.udosignature.com",
-  "designUpdatedAt": "2026-09-23",
+  "designUpdatedAt": "2026-12-19",
   "googleVerification": "AedKNPnwqrZI4KSU5c2gBuaA5LTw18pU-zRB1LiMn2k",
   "alternateName": [
     "우도 코코나라",
@@ -75,5 +83,19 @@
     "startedAt": "2026-10-24",
     "timezone": "Asia/Seoul",
     "counting": "browser-per-day"
-  }
+  },
+  "rules": {
+    "age": "운전자와 동승자 모두 만 21~64세",
+    "license": "운전자마다 2종 보통 이상 운전면허 필요",
+    "collection": "하우목동항에서 도보 약 1분, 코코나라 매장에서 수령·반납",
+    "return": "당일 마지막 배 출항 1시간 전까지 반납합니다. 단축 운항 시 마감이 앞당겨질 수 있습니다.",
+    "verify": "동승자에게 적용되는 신체 기준과 그 밖의 이용 제한은 결제 전에 매장에 문의해 주세요."
+  },
+  "closures": [
+    {
+      "date": "2026-12-20",
+      "source": "https://m.place.naver.com/place/1159900207/home",
+      "checkedAt": "2026-12-19"
+    }
+  ]
 }

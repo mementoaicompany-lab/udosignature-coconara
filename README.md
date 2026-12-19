@@ -2,8 +2,15 @@
 
 공개 주소: https://coconara.udosignature.com/
 저장소: https://github.com/mementoaicompany-lab/udosignature-coconara
-로컬 폴더: /Users/kimjiwon/Documents/Codex/2026-09-20/seo-udosignature-1-https-mementoaicompany-lab/outputs/udosignature-coconara
 배포: GitHub Pages, main 브랜치 /docs 폴더. docs/CNAME은 이 브랜드 도메인만 가리킵니다.
+
+## 2026-12-19 여행 안내와 예약 경로
+
+`site.config.json`의 `pricing`과 영업 예외일, `src/`의 차량 설명과 이용 조건을 함께 점검합니다. 특히 1인용 할인은 이용일 기준 2027-02-28까지로 공지된 한정 행사입니다. `compare_udo_rentals`는 한 명부터 네 명까지의 차량 조합, 필요한 운전자 수와 예상 금액을 보여줍니다. 결제 금액, 잔여 수량과 영업일은 네이버 상품에서 확정됩니다.
+
+빌드하면 공개 본문과 함께 `/guide.json`이 갱신됩니다. 원본 자료, 검토일, 화면에 표시된 조건과 링크를 함께 확인합니다. WebMCP를 지원하는 브라우저에서는 같은 화면의 도구를 읽을 수 있습니다. 도구를 호출해도 고객 예약, 결제 또는 정보 전송은 실행하지 않습니다.
+
+네이버 스마트스토어의 사용자정의 채널에서 `nt_source=coconara`, `nt_medium=website`와 고정 위치명 `nt_detail`로 유입을 구분합니다. 검색어나 선택한 날짜, 인원, 식별자는 전달하지 않습니다. 상품 유입과 실제 결제는 구분해서 확인합니다. 가격이나 기간을 변경한 뒤에는 본문, 계산 결과, 검색 설명과 구조화 데이터도 대조하세요.
 
 ## 업데이트
 
@@ -24,8 +31,6 @@
 - 기존 Sites 안내: https://coconara-udo-guide.mementoaicompany.chatgpt.site/ (변경하지 않음)
 
 이 프로젝트는 각자의 Git 이력과 원격 저장소를 사용합니다. 다른 브랜드 변경이 자동으로 배포되지 않습니다.
-기존 안내 소스 참고 위치: /Users/kimjiwon/Documents/Codex/2026-09-07/new-chat/work/coconara-reset/
-기존 Sites 프로젝트: /Users/kimjiwon/Documents/Codex/2026-09-07/new-chat/work/coconara/site/
 
 ## SEO와 데이터
 
@@ -71,7 +76,7 @@
 ## 2026-09-23 검색 최적화
 
 - `site.config.json`의 공개 소유확인 태그는 네이버·Google 검색 관리에 사용합니다. 비밀번호나 API 인증정보가 아닙니다.
-- `seo.content.json`에서 관리하는 Q&A는 정적 HTML과 구조화 데이터에 함께 반영합니다. 준비중 브랜드에는 실제 운영 매장·판매 상품 정보를 만들지 않습니다.
+- `content/faq.json`에서 관리하는 Q&A는 정적 HTML과 구조화 데이터에 함께 반영합니다. 준비중 브랜드에는 실제 운영 매장·판매 상품 정보를 만들지 않습니다.
 - `python3 build.py` → `python3 scripts/check.py`로 검수합니다. `docs/`는 생성물이며 원본 콘텐츠를 수정한 뒤 다시 빌드해야 합니다.
 - 배포 후 `python3 scripts/indexnow.py --submit`으로 이 프로젝트의 검색 허용 URL만 네이버에 알릴 수 있습니다. 공개 페이지가 로컬 빌드와 동일한지 먼저 검사하며 수집·상위노출을 보장하지 않습니다.
 - Google Search Console은 각 사이트의 sitemap.xml을 제출합니다. 일반 웹페이지에 Google Indexing API를 사용하지 않습니다.

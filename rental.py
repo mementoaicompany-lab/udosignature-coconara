@@ -1,0 +1,67 @@
+"""Build customer-facing prices, dated terms and vehicle illustrations from one price list."""
+from html import escape
+from datetime import date
+from json import dumps
+
+ART={'coco':('pink-coco',1536,1024),'fami':('fami-pink',1536,1024),'open':('open-pink',1362,1155)}
+LINKS={'coco':'/udo-scooter/','fami':'/udo-electric-car/#fami','open':'/udo-electric-car/#open'}
+TITLE={'coco':'코코','fami':'파미','open':'오픈카'}
+PROSE={
+ 'coco':'혼자서 가볍게, 친구와 한 대씩. 자전거로 균형 잡는 데 익숙한 분께 추천해요.',
+ 'fami':'운전자는 앞에, 동승자는 뒤에 앉아요. 지붕과 가림막이 바람을 줄여줘요. 비나 강풍이 있는 날에는 운행 여부를 먼저 물어보세요.',
+ 'open':'두 분이 나란히 앉을 수 있어요. 옆이 트여 있고, 스쿠터를 운전해 본 분께 추천해요.'
+}
+LINES={
+ 'license':'M3 5h18v14H3z M7 10a1.7 1.7 0 1 0 3.4 0A1.7 1.7 0 1 0 7 10 M6 15q3-4 6 0 M15 10h3m-3 4h3',
+ 'passenger':'M6 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0 M2 19a7 6 0 0 1 14 0M16 5a3 3 0 0 1 0 6 M18 14q4 1 4 5',
+ 'clock':'M3 12a9 9 0 1 0 18 0A9 9 0 1 0 3 12 M12 7v5l3 2'
+}
+def icon(name):
+    return f'<svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="{LINES[name]}"/></svg>'
+def money(value):
+    return f'{value:,}원'
+def art(key, stage=False):
+    name,w,h=ART[key]
+    alt={'coco':'1인승 코코 전기스쿠터','fami':'앞뒤 좌석이 있는 파미','open':'두 좌석이 나란한 오픈카'}[key]
+    load='fetchpriority="high"' if stage else 'loading="lazy"'
+    return f'<img src="/assets/{name}.webp" width="{w}" height="{h}" alt="{alt} 일러스트" {load}>'
+def sales(prices,route):
+    start,end=[date.fromisoformat(prices[k]).strftime('%Y.%m.%d') for k in ('discountStart','discountEnd')]
+    if route=='udo-electric-car/':
+        return f'''<aside class="terms"><strong>파미와 오픈카 모두 선착순 한정 수량</strong>
+        <p>선택한 날짜에 할인 옵션이 남아 있을 때만 할인이 적용됩니다. 일반권과 차량, 이용 시간, 혜택이 같아요. 최종 가격은 네이버 예약 상품에서 확인하세요.</p>
+        <small>1대 기준 · {prices['checkedAt']} {prices['source']}</small></aside>'''
+    return f'''<aside class="terms" data-through="{prices['discountEnd']}">
+    <strong>코코 할인 이용일 {start} – {end}</strong>
+    <p>{escape(prices['discountTerms'])} 날짜별 재고와 최종 요금은 네이버 상품에서 확인해 주세요.</p>
+    <small>1대 기준 · {prices["checkedAt"]} {prices["source"]}</small></aside>'''
+def rate(v):
+    return f'''<div class="rate"><span>정상가 <b>{money(v["regular"])}</b></span>
+      <span class="limited">한정 할인가 <b>{money(v["discount"])}</b></span></div>'''
+def models(prices, detail):
+    def model(key):
+        v=prices['vehicles'][key]
+        show = f'<p>{PROSE[key]}</p>' if detail else ''
+        link = '' if detail else f'<a class="detail-link" href="{LINKS[key]}" data-event="vehicle_detail_click" data-vehicle="{key}">{v["name"]} 이용 조건</a>'
+        return f'''<article id="{key}">
+          <figure>{art(key)}</figure><div class="model-title"><h{3 if not detail else 2}>{v["name"]}</h{3 if not detail else 2}><span>{v["style"]}</span></div>
+          {show}{rate(v)}<p class="limit">{v["limit"]}</p>{link}</article>'''
+    return '<div class="line-up">'+''.join(model(k) for k in (['fami','open'] if detail else ['coco','fami','open']))+'</div><p class="fine illustration">차량 일러스트입니다. 실제 외형과 배정 색상은 다를 수 있어요.</p>'
+def components(source, route, cfg, book, read):
+    p=cfg['pricing']
+    v=p['vehicles']
+    if not route:
+        source=source.replace('{{PICKER}}',read('picker'))
+        source=source.replace('{{STAGE}}','<div class="scene-car" id="scene-car">'+art('fami',True)+'</div>')
+        source=source.replace('{{PICKER_BOOK}}',book('네이버에서 날짜·차량 선택','picker'))
+        data={**p,'closures':cfg['closures'],'conditions':cfg['rules'],'art':{k:list(ART[k]) for k in ART}}
+        source+='<script type="application/json" id="rental-data">'+dumps(data,ensure_ascii=False).replace('<','\\u003c')+'</script>'
+    for name in LINES:
+        source=source.replace('{{'+name.upper()+'}}',icon(name))
+    for key,t in [('RATE',rate(v['coco'])),('MODELS',models(p,bool(route))),('SALE',sales(p,route)),
+                  ('END',p['discountEnd']),('PERIOD',p['discountStart'].replace('-','.')+'~'+p['discountEnd'].replace('-','.')),
+                  ('TRIO',money(v['fami']['regular']+v['coco']['regular'])),
+                  ('TRIO_SALE',money(v['fami']['discount']+v['coco']['discount'])),
+                  ('REGULAR_COCO',money(v['coco']['regular'])),('REGULAR_FAMI',money(v['fami']['regular']))]:
+        source=source.replace('{{'+key+'}}',t)
+    return source

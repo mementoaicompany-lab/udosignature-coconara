@@ -2,6 +2,12 @@
   'use strict';
   // Independent, memory-only events. No provider, cookies, identifiers, network or legacy counter.
   window.udosignatureEvents = [];
+  function openingDays(){
+    const day=new Date(Date.now()+32400000).toISOString().slice(0,10);
+    document.querySelectorAll('[data-closure]').forEach(row=>{row.hidden=row.dataset.closure<day;});
+  }
+  openingDays();
+  document.addEventListener('visibilitychange',openingDays);
   const allowed = new Set(['booking_click','vehicle_detail_click','map_click','guide_click','inquiry_click','language_guide_click','content_click']);
   document.addEventListener('click', e => {
     const link = e.target.closest('a[data-event]'); if(!link || !allowed.has(link.dataset.event)) return;
