@@ -230,6 +230,11 @@
     if (stage.dataset.ids === ids) return;
     stage.dataset.ids = ids;
     stage.replaceChildren(...q.vehicles.map(v=>vehicleImage(v)));
+    const caption = el('model-caption');
+    if (caption) caption.textContent = q.vehicles.length > 1
+      ? q.vehicles.map(v=>v.name+' '+v.count+'대').join(' + ')
+      : q.vehicles[0].name+' · '+q.vehicles[0].style;
+    window.islandReveal?.(stage,'ride');
   }
   const calculator = el('rental-calculator');
   function refresh() {
@@ -242,8 +247,18 @@
     if (solo) calculator.querySelector('[value="coco"]').checked = true;
     const invalidDay = closed(date.value) || !validDay(date.value);
     date.setAttribute('aria-invalid',String(invalidDay));
+    const label = el('picker-label');
+    if (label) label.textContent = invalidDay ? '네이버에서 다른 날짜 보기' : '네이버에서 예약하기';
     if (invalidDay) {
       publishQuote(null);
+      const scene = el('scene-car');
+      if (scene) {
+        const current = config.vehicles[ride()];
+        scene.dataset.ids = ride();
+        scene.replaceChildren(vehicleImage({id:ride(), ...current}));
+        const caption = el('model-caption');
+        if (caption) caption.textContent = current.name+' · '+current.style;
+      }
       showFleet(null);
       el('day-error').hidden = false;
       el('day-error').textContent = closed(date.value) ? '네이버 플레이스에 휴무로 표시된 날이에요. 다른 날짜를 골라 주세요.' : '이용일은 오늘부터 선택할 수 있어요.';
@@ -270,18 +285,6 @@
     let day=Date.now()+86400000;
     while (closed(kstDate(day))) day+=86400000;
     date.value=kstDate(day);
-  }
-  // The mobile bar is the only visible booking button next to a quote. Attribute
-  // it to this calculator only while the visitor can see the estimated total.
-  const dock = document.querySelector('.mobile-cta [data-event="booking_click"]');
-  if (dock && window.IntersectionObserver) {
-    const defaultLink = dock.href;
-    const visibleTotal = new IntersectionObserver(([entry])=>{
-      const viewing = entry.intersectionRatio >= .5 && activeQuote && (!panel || panel.open);
-      dock.href = viewing ? product : defaultLink;
-      dock.dataset.placement = viewing ? 'picker' : 'mobile';
-    },{rootMargin:'0px 0px -84px 0px',threshold:[0,.5]});
-    visibleTotal.observe(el('amount'));
   }
   // Keep the price table and shop photos useful before the visitor opens the calculator.
   if (panel) {

@@ -41,12 +41,17 @@ def rate(v):
 def models(prices, detail):
     def model(key):
         v=prices['vehicles'][key]
+        photo,w,h,alt={
+            'coco':('coco-side-two-scooters',1000,692,'우도에서 코코를 한 대씩 타는 두 사람'),
+            'fami':('fami-white-front-side',1000,799,'출입문을 연 흰색과 노란색 파미의 앞쪽과 옆쪽'),
+            'open':('open-pink-front-side',1000,750,'두 자리가 나란히 놓인 분홍색 오픈카')
+        }[key]
         show = f'<p>{PROSE[key]}</p>' if detail else ''
         link = '' if detail else f'<a class="detail-link" href="{LINKS[key]}" data-event="vehicle_detail_click" data-vehicle="{key}">{v["name"]} 이용 조건</a>'
         return f'''<article id="{key}">
-          <figure>{art(key)}</figure><div class="model-title"><h{3 if not detail else 2}>{v["name"]}</h{3 if not detail else 2}><span>{v["style"]}</span></div>
+          <figure data-reveal="photo"><img src="/assets/{photo}.webp" width="{w}" height="{h}" alt="{alt}" loading="lazy"></figure><div class="model-title"><h{3 if not detail else 2}>{v["name"]}</h{3 if not detail else 2}><span>{v["style"]}</span></div>
           {show}{rate(v)}<p class="limit">{v["limit"]}</p>{link}</article>'''
-    return '<div class="line-up">'+''.join(model(k) for k in (['fami','open'] if detail else ['coco','fami','open']))+'</div><p class="fine illustration">차량 일러스트입니다. 실제 외형과 배정 색상은 다를 수 있어요.</p>'
+    return '<div class="line-up">'+''.join(model(k) for k in (['fami','open'] if detail else ['coco','fami','open']))+'</div><p class="fine illustration">코코나라 차량 사진입니다. 배정되는 차량의 색상은 달라질 수 있어요.</p>'
 def components(source, route, cfg, book, read):
     p=cfg['pricing']
     v=p['vehicles']
@@ -65,9 +70,9 @@ def components(source, route, cfg, book, read):
               <div class="picker">{picker}</div></details>'''
             source=source.replace('{{DETAIL_QUOTE}}',picker)
         else:
-            source=source.replace('{{PICKER}}',picker)
-            source=source.replace('{{STAGE}}','<div class="scene-car" id="scene-car">'+art('fami',True)+'</div>')
-        source=source.replace('{{PICKER_BOOK}}',book('네이버에서 날짜·차량 선택','picker'))
+            source=source.replace('{{PICKER}}',picker).replace('{{COAST}}',read('coast'))
+            source=source.replace('{{STAGE}}','<div class="scene-car" id="scene-car" data-ids="fami">'+art('fami',True)+'</div>')
+        source=source.replace('{{PICKER_BOOK}}',book('네이버에서 예약하기','picker'))
         data={**p,'closures':cfg['closures'],'conditions':cfg['rules'],'quoteUrl':cfg['baseUrl']+route}
         data['art']={k:list(ART[k]) for k in ART}
         source+='<script type="application/json" id="rental-data">'+dumps(data,ensure_ascii=False).replace('<','\\u003c')+'</script>'

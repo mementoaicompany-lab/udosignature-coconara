@@ -24,6 +24,7 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const scenes = [...document.querySelectorAll('[data-motion]')];
   function update(scene) { scene.dataset.running = String(scene.dataset.visible === 'true' && scene.dataset.paused !== 'true' && !document.hidden && !reduced.matches); }
+  if (!scenes.length || !("IntersectionObserver" in window)) return;
   const observer = new IntersectionObserver(entries => entries.forEach(({target,isIntersecting}) => { target.dataset.visible=String(isIntersecting); update(target); }), {threshold:.08});
   scenes.forEach(scene => {
     const button=scene.querySelector('.motion-toggle'); button.hidden=false;
@@ -42,6 +43,33 @@
  const summary=guide.querySelector('summary');
  window.addEventListener('pageshow',()=>{guide.open=false;});
  document.addEventListener('click',event=>{if(guide.open&&!guide.contains(event.target))guide.open=false;});
- document.addEventListener('keydown',event=>{if(event.key==='Escape'&&guide.open){guide.open=false;summary.focus();}});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&guide.open){event.preventDefault();guide.open=false;summary.focus();}});
  guide.addEventListener('focusout',()=>{setTimeout(()=>{if(!guide.contains(document.activeElement))guide.open=false;},0);});
+})();
+
+// Keep a single primary booking action in view on mobile. The dock appears after the calculator.
+(() => {
+  const dock = document.querySelector('.mobile-cta');
+  if (!dock || !('IntersectionObserver' in window)) return;
+  const form = document.querySelector('.first-stop .picker');
+  const buttons = [...document.querySelectorAll('header .book, main .book, footer')];
+  const menu = document.querySelector('.mast');
+  let y = 0;
+  function update() {
+    y=0;
+    const height = window.innerHeight;
+    const isNear = node=>{
+      const r=node.getBoundingClientRect();
+      return r.height>0 && r.bottom>0 && r.top<height-24;
+    };
+    dock.hidden = (form && form.getBoundingClientRect().bottom>0) || buttons.some(isNear) ||
+      menu?.classList.contains('is-open') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+  }
+  function queue() {
+    if (!y) y=requestAnimationFrame(update);
+  }
+  const observer = new IntersectionObserver(queue);
+  for (const el of [...buttons,form,menu].filter(Boolean)) observer.observe(el);
+  for (const event of ['pageshow','resize','scroll','focusin','focusout','click']) window.addEventListener(event,queue,{passive:true});
+  update();
 })();

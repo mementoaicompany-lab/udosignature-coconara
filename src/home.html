@@ -1,42 +1,54 @@
-<section class="wrap first-stop" aria-labelledby="opening">
-  <div class="postcard" data-motion>
-    <div class="postcard-copy">
-      <h1 id="opening">우도 전기차·스쿠터 대여<br><em>몇 명이 함께 타세요?</em></h1>
+<section class="first-stop" aria-labelledby="opening">
+  <div class="wrap garage">
+    <div class="gallery">
+      <div class="drive-copy">
+        <a class="harbor-link" href="/location/">[[icon:map-pin]] 하우목동항에서 도보 1분</a>
+        <h1 id="opening">우도 전기차<span>·</span>스쿠터 대여</h1>
+      </div>
+      <div class="illustrated-coast">
+        {{COAST}}
+        {{STAGE}}
+        <span class="gallery-caption" id="model-caption">파미 · 앞뒤로 앉는 2인승 전기차</span>
+      </div>
     </div>
-    <div class="sea-breeze" aria-hidden="true"><i></i><i></i><i></i></div>
-    {{STAGE}}
-    <p class="art-note">하우목동항 도보 1분 · 일러스트</p>
-    <button type="button" class="motion-toggle" aria-pressed="false" hidden>움직임 멈추기</button>
-  </div>
-  <div class="picker" id="selection">
-    {{PICKER}}
+    <div class="picker" id="selection">{{PICKER}}</div>
   </div>
 </section>
 <div class="wrap essentials">
   <div>{{LICENSE}}<span>운전면허</span><b>2종 보통 이상</b></div>
   <div>{{PASSENGER}}<span>운전자 나이</span><b>만 21~64세</b></div>
-  <div>{{CLOCK}}<span>반납 마감</span><b>당일 마지막 배 1시간 전</b></div>
+  <div>{{CLOCK}}<span>반납 마감</span><b>마지막 배 1시간 전</b></div>
+  <a href="/location/">[[icon:map-pin]] 매장 위치</a>
 </div>
 <section class="wrap section show-floor" id="vehicles">
-  <h2>어떤 차로 둘러볼까요?</h2>
-  <p>코코는 한 명씩, 파미와 오픈카는 두 명이 함께 탈 수 있어요. 동승자의 나이와 신체 기준은 예약 전에 매장에 확인해 주세요.</p>
+  <h2>한 대씩 탈까요, 같이 탈까요?</h2>
+  <p>코코는 한 명씩, 파미와 오픈카는 두 명이 함께 타요. 차종별 신체 조건과 동승자 적용 기준을 예약 전에 확인해 주세요.</p>
   {{MODELS}}
   {{SALE}}
 </section>
+<section class="wrap seat-plans" id="party">
+  <div><h2>세 명, 네 명이라면?</h2><p>코코나라는 1인승과 2인승만 대여해요. 세 분 이상이면 운전할 수 있는 분이 최소 두 명 필요해요.</p></div>
+  <div class="party-options">
+    <div><strong>3명</strong><span>전기차 1대 + 코코 1대</span><b>{{TRIO}}</b></div>
+    <div><strong>4명</strong><span>2인승 전기차 2대</span><b>{{FOUR}}</b></div>
+    <p class="fine">종일 정상가 합계 · 할인 옵션은 날짜별로 달라요.</p>
+  </div>
+</section>
 <section class="ticket-block">
   <div class="wrap treat">
-    <figure><img src="/assets/desserts.webp" width="968" height="786" alt="하고수동 바다 앞 달콤아재 우도땅콩과 한라봉 아이스크림" loading="lazy"></figure>
-    <div>    <h2>하고수동에서 쉬어가세요.<br>달콤아재 <em>전 품목 20% 할인</em></h2>
-    <p>코코나라 예약 고객은 차를 받으실 때 카운터에서 종이 쿠폰을 챙기세요. 달콤아재에서 주문 전에 내시면 일행과 함께 할인받을 수 있어요.</p>
-    <a href="/partners/#dalkom">쿠폰 사용법과 제휴 매장</a></div>
+    <figure data-reveal><img src="/assets/desserts.webp" width="968" height="786" alt="달콤아재 우도땅콩과 한라봉 아이스크림" loading="lazy"></figure>
+    <div><p class="minor">[[icon:ticket-percent]] 코코나라 예약 혜택</p>
+    <h2>달콤아재 전 품목 <em>20% 할인</em></h2>
+    <p>하고수동에서 땅콩 아이스크림 한 컵이 6,500원에서 5,200원으로. 차를 받으실 때 카운터에서 종이 쿠폰을 챙겨 달콤아재에서 주문 전에 내주세요. 일행도 함께 할인받을 수 있어요.</p>
+    <a class="text-link" href="/partners/#dalkom">쿠폰 사용법과 제휴 매장 [[icon:arrow-right]]</a></div>
   </div>
 </section>
 <section class="wrap section meet" id="arrival"><div>
-  <h2>배를 타실 땐<br><em>하우목동항</em>으로</h2>
-  <p>우도에는 배가 닿는 항구가 두 곳이에요. 성산항에서 승선 전에 하우목동항행인지 물어보세요. 코코나라는 배에서 내려 걸어서 약 1분 거리에 있습니다.</p>
+  <h2>도착은 <em>하우목동항</em>으로</h2>
+  <p>성산항에서 배에 오르기 전, 하우목동항행인지 물어보세요. 코코나라는 배에서 내려 걸어서 약 1분 거리에 있어요.</p>
   <p class="address"><b>제주시 우도면 우목길 105</b><br>수령과 반납은 같은 매장에서 해요.</p>
-  <div class="actions"><a href="https://map.naver.com/p/entry/place/1159900207" data-event="map_click">네이버 지도</a><a href="https://ferry.udosignature.com/">우도 배시간표</a></div>
+  <div class="actions"><a class="btn secondary" href="https://map.naver.com/p/entry/place/1159900207" data-event="map_click">[[icon:map]] 네이버 지도</a><a href="https://ferry.udosignature.com/">[[icon:ship]] 우도 배시간표</a></div>
 </div><figure><img src="/assets/store.webp" width="540" height="960" alt="우목길에 있는 코코나라 매장 간판과 입구" loading="lazy"></figure></section>
-<section class="wrap review-line" id="customer-reviews"><h2>다녀온 분들의 이야기</h2><div class="actions">
-<a href="https://m.place.naver.com/place/1159900207/review/visitor" rel="noopener noreferrer" target="_blank">네이버 방문자 리뷰</a>
-<a href="https://smartstore.naver.com/udorent/products/5482331427#REVIEW" rel="noopener noreferrer" target="_blank">상품 구매 리뷰</a></div></section>
+<section class="wrap review-line" id="customer-reviews"><h2>다녀온 분들의 후기</h2><div class="actions">
+<a href="https://m.place.naver.com/place/1159900207/review/visitor" rel="noopener noreferrer" target="_blank">네이버 방문자 리뷰 [[icon:arrow-up-right]]</a>
+<a href="https://smartstore.naver.com/udorent/products/5482331427#REVIEW" rel="noopener noreferrer" target="_blank">상품 구매 리뷰 [[icon:arrow-up-right]]</a></div></section>

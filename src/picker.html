@@ -14,11 +14,11 @@
     <label class="pick-date">이용일<input type="date" id="ride-day" aria-describedby="day-error" required></label>
   </div>
   <fieldset class="styles">
-    <legend>타고 싶은 차</legend>
+    <legend>차종</legend>
     <div class="choices">
-      <label><input type="radio" name="model" value="fami"{{DEFAULT_FAMI}}><span>파미<small>앞뒤로</small></span></label>
-      <label><input type="radio" name="model" value="open"><span>오픈카<small>나란히</small></span></label>
-      <label><input type="radio" name="model" value="coco"{{DEFAULT_COCO}}><span>코코<small>각자 한 대</small></span></label>
+      <label><input type="radio" name="model" value="fami"{{DEFAULT_FAMI}}><span>파미<small>2인 · 앞뒤로</small></span></label>
+      <label><input type="radio" name="model" value="open"><span>오픈카<small>2인 · 나란히</small></span></label>
+      <label><input type="radio" name="model" value="coco"{{DEFAULT_COCO}}><span>코코<small>1인 · 스쿠터</small></span></label>
     </div>
   </fieldset>
   <div class="quick-terms"><b>운전자 만 21~64세</b><span>2종 보통 이상 면허</span><span>막배 1시간 전 반납</span></div>
@@ -34,4 +34,4 @@
 <noscript><p>정상가 기준 코코는 1대 {{REGULAR_COCO}}, 파미와 오픈카는 각각 1대 {{REGULAR_FAMI}}입니다. 차종별 좌석과 할인 요금은 아래 가격표에서 확인하세요.</p></noscript>
 {{PICKER_BOOK}}
 <textarea hidden readonly id="manual-quote" rows="7" aria-label="공유할 대여 요금" aria-describedby="copy-result"></textarea>
-<p class="fine">네이버에서 날짜와 차종을 다시 선택하고, 남은 수량과 결제 금액을 확인해 주세요.</p>
+<p class="fine">네이버에서 날짜와 차종을 다시 선택해 주세요.</p>

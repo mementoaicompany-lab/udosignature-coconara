@@ -1,5 +1,6 @@
 """Dependency-free static build. Edit src/, site.config.json and assets/, then python3 build.py."""
 from pathlib import Path
+from symbols import symbols
 from visitor_widget import widget
 import json,html,shutil,hashlib
 from channel import product_link
@@ -26,8 +27,9 @@ def read(name):
 def tagged(route,placement):
  return product_link(C['bookingUrl'],'coconara',(route.strip('/') or 'home')+'.'+placement)
 def book_link(route,label,placement):
+ text=f'<span id="picker-label">{esc(label)}</span>' if placement=='picker' else esc(label)
  return (f'<a class="btn book" href="{esc(tagged(route,placement))}" target="_blank" rel="noopener noreferrer" '
-         f'data-event="booking_click" data-placement="{placement}">{esc(label)}<svg class="ui-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5 M6 5h13v13"/></svg></a>')
+         f'data-event="booking_click" data-placement="{placement}">{text}<svg class="ui-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5 M6 5h13v13"/></svg></a>')
 
 def couple_photo(lazy=True):
  return f'<img src="{url("assets/couple-coast-1280.webp")}" srcset="{url("assets/couple-coast-640.webp")} 640w, {url("assets/couple-coast-1280.webp")} 1280w" sizes="(max-width:760px) calc(100vw - 36px), 640px" width="1280" height="853" alt="우도 바닷가에서 헬멧을 쓰고 각자 전기스쿠터를 타는 코코나라 캐릭터 일러스트" loading="{"lazy" if lazy else "eager"}" {"fetchpriority=high" if not lazy else ""}>'
@@ -72,6 +74,12 @@ def render(route,p):
  body=(ROOT/'src'/p['file']).read_text().replace('{{REFUND}}',(ROOT/'src/refund.fragment.html').read_text())
  if '{{TRAVEL_MAP}}' in body:body=body.replace('{{TRAVEL_MAP}}',render_map(PATH))
  body=components(body,route,C,booking,read)
+ if route in ('udo-scooter/','udo-electric-car/'):
+  faq=json.loads((ROOT/'content/faq.json').read_text())
+  indices=[(1,2),(3,0),(1,8)] if route=='udo-scooter/' else [(1,3),(1,4),(1,5)]
+  questions=[faq[i][1][j] for i,j in indices]
+  body+='<section id="questions" class="wrap section model-questions"><h2>예약 전 자주 묻는 질문</h2><div>'+''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q,a in questions)+'</div></section>'
+  schema.append({'@type':'FAQPage','@id':canonical+'#questions','isPartOf':{'@id':canonical+'#webpage'},'mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for q,a in questions]})
  if route in ('','udo-electric-car/','udo-scooter/','location/','udo-ferry/'):
   closures=''.join(f'<p class="closure" data-closure="{cl["date"]}" hidden>{cl["date"].replace("-",".")} 코코나라 휴무 · <a href="{cl["source"]}">네이버 영업일 확인</a></p>' for cl in C.get('closures',[]))
   if closures:
@@ -90,15 +98,19 @@ def render(route,p):
   extras+=f'<link rel="stylesheet" href="{asset_url("assets/travel.css")}">'
  if route in ('','faq/','udo-scooter/','udo-electric-car/'):
   extras+=f'<script src="{asset_url("assets/rental.js")}" defer></script>'
- header=read('header').replace('{{COUNTER}}',widget(C['visitorCounter']['site'],PATH,route=='404.html')).replace('{{NAV}}',nav).replace('{{HEADBOOK}}',booking("네이버 예약","header"))
- rails=(f'<aside class="ticket-rail" aria-label="바로가기">'
-    f'<a href="{esc(tagged(route,"rail"))}" target="_blank" rel="noopener noreferrer" data-placement="rail" data-event="booking_click"><img src="/assets/coco-illustration.webp" width="985" height="900" alt="코코" loading="lazy">네이버 예약</a>'
-    f'<a href="/customer-guide/" data-event="guide_click"><img src="/assets/fami-illustration.webp" width="1200" height="800" alt="파미" loading="lazy">예약 고객 안내</a></aside>') if route!='customer-guide/' else ''
- footer=read('footer').replace('{{BUSINESS}}',business).replace('{{HOURS}}',esc(b["openingHours"])).replace('{{INQUIRY}}',C['inquiryUrl']).replace('{{MOBILEBOOK}}',booking('네이버 예약','mobile'))
+ extras+=f'<script src="{asset_url("assets/navigation.js")}" defer></script><script src="{asset_url("assets/reveal.js")}" defer></script>'
+ if route: nav+=navlink('customer-guide/','예약 고객 안내')
+ headlink=booking("네이버 예약","header") if route else '<a class="head-map" href="/customer-guide/" data-event="guide_click">[[icon:ticket-percent]] 예약 고객 안내</a>'
+ header=read('header').replace('{{NAV}}',nav).replace('{{HEADBOOK}}',headlink)
+ footer=read('footer').replace('{{COUNTER}}',widget(C['visitorCounter']['site'],PATH,route=='404.html')).replace('{{BUSINESS}}',business).replace('{{HOURS}}',esc(b["openingHours"])).replace('{{INQUIRY}}',C['inquiryUrl']).replace('{{MOBILEBOOK}}',booking('네이버 예약','mobile'))
  if not p.get('noindex'):
   body+=(f'<div class="wrap editorial-source"><p>코코나라 매장 안내 · <time datetime="{p["updatedAt"]}">{p["updatedAt"]}</time> 수정</p>'
          f'<p><a href="{C["inquiryUrl"]}" data-event="inquiry_click">톡톡 문의</a> <a href="tel:{b["phone"]}">{b["phone"]}</a></p></div>')
- if route=='customer-guide/':footer=''
+ if route=='customer-guide/':
+  footer=''
+  header+=f'<div hidden>{widget(C["visitorCounter"]["site"],PATH)}</div>'
+ header,body,footer=map(symbols,(header,body,footer))
+ assert '[[icon:' not in header+body+footer
  # The same card describes the page in previews and the WebPage node.
  card,alt={
   'partners/':('partners','달콤아재의 한라봉과 우도땅콩 아이스크림'),
@@ -111,7 +123,7 @@ def render(route,p):
  extras+='<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">'
  schema[2]['inLanguage']='ko-KR'
  extras+=f'<link rel="alternate" type="application/json" title="코코나라 대여 안내 데이터" href="/guide.json"><meta property="og:image:alt" content="{alt}"><meta name="twitter:image" content="{image}"><meta name="twitter:image:alt" content="{alt}">'
- return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>{esc(p['title'])}</title><meta name="description" content="{esc(p['description'])}"><meta name="robots" content="{'noindex, follow' if p.get('noindex') else 'index, follow, max-image-preview:large'}"><link rel="canonical" href="{canonical}"><meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="코코나라"><meta property="og:title" content="{esc(p['title'])}"><meta property="og:description" content="{esc(p['description'])}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(p['title'])}"><meta name="twitter:description" content="{esc(p['description'])}"><meta name="theme-color" content="#fffaf4">{verification}<link rel="icon" href="{asset_url('assets/favicon.svg')}" type="image/svg+xml"><link rel="preload" href="{url('assets/fonts/CocoTitle-Regular.woff2')}" as="font" type="font/woff2" crossorigin><script src="{asset_url('assets/site.js')}" defer></script><script src="{asset_url('assets/island.js')}" defer></script>{extras}<link rel="stylesheet" href="{asset_url('assets/site.css')}"><script type="application/ld+json">{json.dumps({'@context':'https://schema.org','@graph':schema},ensure_ascii=False).replace('<',chr(92)+'u003c')}</script></head><body data-page="{route or 'home'}"><a class="skip" href="#main">본문 바로가기</a>{header}<main id="main" tabindex="-1">{body}</main>{rails}{footer}</body></html>'''
+ return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>{esc(p['title'])}</title><meta name="description" content="{esc(p['description'])}"><meta name="robots" content="{'noindex, follow' if p.get('noindex') else 'index, follow, max-image-preview:large'}"><link rel="canonical" href="{canonical}"><meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="코코나라"><meta property="og:title" content="{esc(p['title'])}"><meta property="og:description" content="{esc(p['description'])}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(p['title'])}"><meta name="twitter:description" content="{esc(p['description'])}"><meta name="theme-color" content="#ffffff">{verification}<link rel="icon" href="{asset_url('assets/favicon.svg')}" type="image/svg+xml"><link rel="preload" href="{url('assets/fonts/CocoTitle-Regular.woff2')}" as="font" type="font/woff2" crossorigin><script src="{asset_url('assets/site.js')}" defer></script><script src="{asset_url('assets/island.js')}" defer></script>{extras}<link rel="stylesheet" href="{asset_url('assets/site.css')}"><script type="application/ld+json">{json.dumps({'@context':'https://schema.org','@graph':schema},ensure_ascii=False).replace('<',chr(92)+'u003c')}</script></head><body data-page="{route or 'home'}"><a class="skip" href="#main">본문 바로가기</a>{header}<main id="main" tabindex="-1">{body}</main>{footer}</body></html>'''
 for route,p in PAGES.items():
  target=D/route if route.endswith('.html') else D/route/'index.html';target.parent.mkdir(parents=True,exist_ok=True);target.write_text(render(route,p))
 facts={'name':C['name'],'url':BASE,'language':'ko','lastUpdated':PAGES['']['updatedAt'],'currency':'KRW',
