@@ -12,6 +12,9 @@ def enrich(graph, config, route, page):
         '@type':'LocalBusiness','alternateName':'우도 코코나라',
         'logo':base+'assets/coconara-symbol.svg','image':base+'assets/store.webp',
         'hasMap':config['mapUrl']})
+    business['specialOpeningHoursSpecification']=[{'@type':'OpeningHoursSpecification',
+        'validFrom':e['date'],'validThrough':e['date'],'opens':'00:00','closes':'00:00'}
+        for e in config['closures']]
     webpage['about']={'@id':base+'#organization'}
     for entity in graph:
         if entity['@type']=='Service':

@@ -38,7 +38,7 @@
   },
   "ferrySource": "https://coconara-52bc4-default-rtdb.firebaseio.com/ferryStatus.json",
   "pricing": {
-    "checkedAt": "2026-12-19",
+    "checkedAt": "2026-12-26",
     "source": "코코나라 네이버 플레이스·상품 상세 안내",
     "rentalPeriod": "이용 당일 마지막 배 출항 1시간 전까지 종일 대여",
     "discountTerms": "코코 할인은 표시한 이용 기간에만 적용됩니다. 각 차종은 할인 옵션이 남아 있을 때만 선착순으로 할인이 적용되며 일반권과 차량, 이용 시간, 혜택이 같습니다.",
@@ -97,6 +97,11 @@
       "date": "2026-12-20",
       "source": "https://m.place.naver.com/place/1159900207/home",
       "checkedAt": "2026-12-19"
+    },
+    {
+      "date": "2026-12-26",
+      "source": "https://m.place.naver.com/place/1159900207/home",
+      "checkedAt": "2026-12-26"
     }
   ]
 }
