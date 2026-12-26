@@ -227,13 +227,14 @@
     const stage = el('scene-car');
     if (!stage) return;
     const ids = q.vehicles.map(v=>v.id).join('+');
+    const caption = el('model-caption');
+    const first=q.vehicles[0];
+    if (caption) caption.textContent = q.vehicles.length > 1
+      ? el('cars').textContent
+      : (first.count>1 ? el('cars').textContent : first.name)+' · '+first.style;
     if (stage.dataset.ids === ids) return;
     stage.dataset.ids = ids;
     stage.replaceChildren(...q.vehicles.map(v=>vehicleImage(v)));
-    const caption = el('model-caption');
-    if (caption) caption.textContent = q.vehicles.length > 1
-      ? q.vehicles.map(v=>v.name+' '+v.count+'대').join(' + ')
-      : q.vehicles[0].name+' · '+q.vehicles[0].style;
     window.islandReveal?.(stage,'ride');
   }
   const calculator = el('rental-calculator');
@@ -247,6 +248,10 @@
     if (solo) calculator.querySelector('[value="coco"]').checked = true;
     const invalidDay = closed(date.value) || !validDay(date.value);
     date.setAttribute('aria-invalid',String(invalidDay));
+    const hint = el('picker-hint');
+    if (hint) hint.textContent = invalidDay ? '네이버에서 예약 가능한 날짜를 확인해 주세요.' :
+      party()>2 || (party()>1 && ride()==='coco') ? '네이버에서 날짜와 차종별 대수를 선택해 주세요.' :
+      '네이버에서 날짜와 차종을 다시 선택해 주세요.';
     const label = el('picker-label');
     if (label) label.textContent = invalidDay ? '네이버에서 다른 날짜 보기' : '네이버에서 예약하기';
     if (invalidDay) {
