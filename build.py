@@ -113,6 +113,8 @@ def render(route,p):
  assert '[[icon:' not in header+body+footer
  # The same card describes the page in previews and the WebPage node.
  card,alt={
+  "faq/":("faq","바닷가의 핑크색 파미와 질문 말풍선 그림"),
+  "refund/":("refund","우도행 여객선과 예약 변경 달력 그림"),
   'partners/':('partners','달콤아재의 한라봉과 우도땅콩 아이스크림'),
   'location/':('location','하우목동항 앞 코코나라 매장 입구와 차량 수령대'),
   'udo-electric-car/':('car','우도 해안도로 위 2인승 파미와 오픈카 일러스트'),

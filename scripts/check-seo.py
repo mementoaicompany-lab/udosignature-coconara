@@ -62,3 +62,17 @@ assert guide['url']==C['baseUrl'] and guide['language']=='ko'
 assert '하우목동항행 배 탑승시각' in guide['booking']['notice']
 for route in ('','udo-electric-car','udo-scooter','faq'):
  assert '하우목동항행 배 탑승시각' in (R/'docs'/route/'index.html').read_text()
+
+# Check that different customer questions no longer share one preview.
+previews=set()
+for route,meta in P.items():
+ if meta.get('noindex') or meta.get('redirect'):continue
+ source=(R/'docs'/route/'index.html').read_text()
+ link=re.findall(r'<meta property="og:image" content="([^"]+)">',source)
+ assert len(link)==1 and link[0] not in previews,route+' needs its own preview'
+ previews.add(link[0])
+ filename=R/'docs'/link[0].removeprefix(C['baseUrl'])
+ assert filename.stat().st_size>5000 and filename.suffix in {'.webp','.jpg'}
+ mime='image/webp' if filename.suffix=='.webp' else 'image/jpeg'
+ assert f'property="og:image:type" content="{mime}"' in source
+ assert f'name="twitter:image" content="{link[0]}"' in source
