@@ -55,6 +55,7 @@ vm.runInNewContext(source,{window:win,Date:Day,Image:class {},document:{getEleme
       const regular=pairs*car.regular+solos*coco.regular;
       const lower=pairs*car.discount+solos*(day===nextDay?coco.regular:coco.discount);
       assert.equal(result.link,config.quoteUrl+'#selection~'+[day,guests,guests===1?'coco':model].join('~'));
+      assert.match(result.nextStep,/하우목동항행 배 탑승시각.*이용일.*차종/);
       assert.equal(result.drivers,pairs+solos);
       assert.equal(result.regular,regular);
       assert.equal(result.limitedIfAvailable,lower<regular?lower:null);

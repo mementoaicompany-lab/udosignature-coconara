@@ -39,6 +39,7 @@
       .replace(/동반탑승자|동반자|동행자/g,'동승자').replace(/전연령|연령/g,'나이')
       .replace(/무면허|운전면허/g,'면허').replace(/어린이|아이동반|유아동반/g,'유아')
       .replace(/종일권|하루대여/g,'종일').replace(/렌트|렌탈/g,'대여')
+      .replace(/네이버에서|네이버로/g,'네이버')
       .replace(/리뷰|내돈내산|솔직후기/g,'후기');
     const groups = [...document.querySelectorAll('.faq-group')];
     const questions = [...document.querySelectorAll('.faq-group details')].map(row=>{
@@ -51,6 +52,9 @@
       const words = [...new Set(raw.normalize('NFKC')
         .replace(/([한두세네1-4])\s+(명|분|사람|인)/g,'$1$2')
         .replace(/전\s+연령/g,'전연령')
+        .replace(/날짜\s*선택(?:이)?\s*(?:안\s*(?:됨|돼요|되요)|불가)/g,'날짜선택')
+        .replace(/(배\s*)?탑승\s*시(?:간|각)|배\s*타는\s*시간|승선\s*시(?:간|각)/g,' 탑승시각 ')
+        .replace(/(쿠폰|품절|추가옵션)/g,' $1 ')
         .replace(/(내돈내산|솔직후기|후기|리뷰|친절)/g,' $1 ')
         .replace(/([1-9])\s*만\s*원/g,'$1만원')
         .replace(/(제주도?|우도|코코나라|전기스쿠터|전동스쿠터|스쿠터|오토바이|바이크|전동차|전기차|[1-4]인[용승]?|[한두세네1-4](?:명|분|사람)|가격|요금|대여|렌트|예약|운전면허|무면허|면허|환불|동승자)/g,' $1 ')
@@ -131,7 +135,7 @@
       drivers:selected.reduce((n,v)=>n+v.count,0), currency:'KRW', regular:total('regular'),
       limitedIfAvailable:discountModels.length ? lower : null, discountModels, cocoDiscountPeriod:[config.discountStart,config.discountEnd], terms:config.discountTerms,
       pricingDate:config.checkedAt, conditions:config.conditions,
-      nextStep:'네이버 상품에서 날짜와 차량을 직접 선택하고 적용 가격과 수량을 확인하세요. 예약 전이며 실시간 재고 정보는 제공하지 않습니다.',
+      nextStep:'네이버에서 하우목동항행 배 탑승시각을 먼저 입력한 뒤 이용일과 차종, 대수를 선택하세요. 배표는 별도입니다. 예약 전이며 실시간 재고 정보는 제공하지 않습니다.',
       product,
       link:config.quoteUrl+'#selection~'+[day,guests,selected[0].id].join('~')
     };
@@ -162,6 +166,7 @@
       q.vehicles.map(v=>v.name+' '+v.count+'대').join(' + ')+' · 운전자 '+q.drivers+'명 필요',
       ...prices, '하우목동항 도보 1분 · 마지막 배 1시간 전 반납',
       '예약 전 견적이에요. 탑승 조건과 네이버 최종 가격을 확인해 주세요.',
+      '네이버에서 하우목동항행 배 탑승시각을 먼저 입력하세요. 배표는 별도예요.',
       q.link
     ].join('\n');
   }
@@ -250,8 +255,8 @@
     date.setAttribute('aria-invalid',String(invalidDay));
     const hint = el('picker-hint');
     if (hint) hint.textContent = invalidDay ? '네이버에서 예약 가능한 날짜를 확인해 주세요.' :
-      party()>2 || (party()>1 && ride()==='coco') ? '네이버에서 날짜와 차종별 대수를 선택해 주세요.' :
-      '네이버에서 날짜와 차종을 다시 선택해 주세요.';
+      party()>2 || (party()>1 && ride()==='coco') ? '하우목동항행 배 탑승시각을 먼저 입력하고 날짜와 차종별 대수를 선택해 주세요.' :
+      '하우목동항행 배 탑승시각을 먼저 입력하고 날짜와 차종을 선택해 주세요.';
     const label = el('picker-label');
     if (label) label.textContent = invalidDay ? '네이버에서 다른 날짜 보기' : '네이버에서 예약하기';
     if (invalidDay) {
@@ -308,6 +313,7 @@
   const reveal = ()=>{
     if (panel) {openQuote();return;}
     const picker=el('selection');
+    if (!picker) return;
     const stage=picker.closest('.first-stop');
     // Show both the vehicle and the quote when they fit above the mobile reservation bar.
     const space=window.innerHeight-104;
@@ -357,7 +363,7 @@
       date.value=args.day;
       refresh();
       syncFragment();
-      if (panel) openQuote();
+      reveal();
       return result;
     }
   });

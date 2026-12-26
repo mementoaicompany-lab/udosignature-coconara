@@ -59,3 +59,6 @@ print(f'SEO verification: {count} pages, visible FAQ parity, canonical graph, 2 
 # Parse the exact discovery payload, including its file terminator, before publishing.
 guide=json.loads((R/'docs/guide.json').read_text())
 assert guide['url']==C['baseUrl'] and guide['language']=='ko'
+assert '하우목동항행 배 탑승시각' in guide['booking']['notice']
+for route in ('','udo-electric-car','udo-scooter','faq'):
+ assert '하우목동항행 배 탑승시각' in (R/'docs'/route/'index.html').read_text()

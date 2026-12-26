@@ -128,7 +128,7 @@ for route,p in PAGES.items():
  target=D/route if route.endswith('.html') else D/route/'index.html';target.parent.mkdir(parents=True,exist_ok=True);target.write_text(render(route,p))
 facts={'name':C['name'],'url':BASE,'language':'ko','lastUpdated':PAGES['']['updatedAt'],'currency':'KRW',
  'knownExceptions':C['closures'],'pricing':C['pricing'],'conditions':C['rules'],'store':{k:C['business'][k] for k in ('address','phone','openingHours')},
- 'booking':{'product':tagged('','guide'),'notice':'이용일과 차종을 선택한 다음 네이버에서 금액과 수량을 확인해 주세요. 실시간 재고 제공 및 자동 예약은 지원하지 않습니다.'},
+ 'booking':{'product':tagged('','guide'),'notice':'네이버에서 하우목동항행 배 탑승시각을 먼저 입력한 뒤 이용일과 차종, 대수를 선택하세요. 배표는 별도입니다. 실시간 재고 제공 및 자동 예약은 지원하지 않습니다.'},
  'pages':{p['label']:BASE+r for r,p in PAGES.items() if not p.get('noindex')},
  'ferry':'https://ferry.udosignature.com/','partners':BASE+'partners/','map':C['mapUrl'],'talk':C['inquiryUrl']}
 facts['store']['postalCode']=C['business']['addressStructured']['postalCode']
