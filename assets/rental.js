@@ -46,6 +46,7 @@
       const title = row.querySelector('summary').textContent;
       return {row,title,answer:normalize(row.textContent)};
     });
+    const seatGuide = el('selection');
     let expanded;
     function search() {
       const raw = input.value.trim();
@@ -92,6 +93,14 @@
       for (const q of questions) q.row.hidden=!matches.includes(q);
       for (const section of groups) section.hidden=!section.querySelector('details:not([hidden])');
       for (const chip of chips) chip.setAttribute('aria-pressed',String(chip.textContent===raw));
+      if (seatGuide) {
+        const size=party && party[0];
+        const forGroup=matches.length && (size==='3' || size==='4');
+        seatGuide.hidden=Boolean(raw && !forGroup);
+        for (const row of seatGuide.querySelectorAll('[data-party]')) row.hidden=!!forGroup && row.dataset.party!==size;
+        // Reset a previously opened quote when the user changes their question.
+        if (el('quote')) el('quote').open=false;
+      }
       el('found').textContent=matches.length ? '질문 '+matches.length+'개' : '해당하는 질문이 없어요. 다른 단어로 찾아보세요.';
     }
     for (const chip of chips) chip.addEventListener('click',()=>{
@@ -296,18 +305,34 @@
     while (closed(kstDate(day))) day+=86400000;
     date.value=kstDate(day);
   }
+  let activeGroupButton;
   // Keep the price table and shop photos useful before the visitor opens the calculator.
   if (panel) {
     panel.addEventListener('toggle', () => {
-      if (!panel.open) { companion.hidden = true; return; }
+      if (!panel.open) {
+        if (companion) companion.hidden = true;
+        if (activeGroupButton && document.activeElement!==input &&
+            (document.activeElement===document.body || panel.contains(document.activeElement))) {
+          activeGroupButton.focus();
+        }
+        activeGroupButton=null;
+        return;
+      }
       refresh();
       const rect = panel.getBoundingClientRect();
       if (rect.top < 0 || rect.bottom > window.innerHeight - 84) panel.scrollIntoView({block:'start'});
     });
   }
-  function openQuote() {
+  function openQuote(fromGroup=false) {
+    // A shared quote or a model tool should always be visible, even after filtering questions.
+    if (!fromGroup) activeGroupButton=null;
+    if (input && !fromGroup && input.value) {
+      input.value='';
+      input.dispatchEvent(new Event('input'));
+    }
     panel.open = true;
     showFleet(activeQuote);
+    if (input) panel.querySelector('summary').focus({preventScroll:true});
     panel.scrollIntoView({block:'start'});
   }
   const reveal = ()=>{
@@ -332,6 +357,29 @@
     if (!followingShare) return;
     const next=activeQuote ? '#selection~'+lastQuote : validDay(date.value) ? '#selection~'+date.value : '#selection';
     if (window.location.hash!==next) history.replaceState(null,'',next);
+  }
+  if (input && panel) {
+    // The collapsed panel is replaced by the two inline buttons. When closing a
+    // shared estimate, move focus back to a visible action, including on keyboard.
+    panel.querySelector('summary').addEventListener('click',()=>{
+      if (!panel.open || activeGroupButton) return;
+      activeGroupButton=document.querySelector('.group-package:not([hidden]) button');
+    });
+    // Choose a group in one tap without changing the date or sending the party to Naver.
+    for (const row of document.querySelectorAll('.group-package[data-party]')) {
+      const button=row.querySelector('button');
+      button.hidden=false;
+      button.addEventListener('click',()=>{
+        const count=row.dataset.party;
+        calculator.querySelector('[name="guests"][value="'+count+'"]').checked=true;
+        if (ride()==='coco') calculator.querySelector('[name="model"][value="fami"]').checked=true;
+        delete calculator.dataset.lastModel;
+        refresh();
+        syncFragment();
+        activeGroupButton=button;
+        openQuote(true);
+      });
+    }
   }
   date.addEventListener('change',()=>{ refresh(); syncFragment(); });
   calculator.addEventListener('input', event=>{

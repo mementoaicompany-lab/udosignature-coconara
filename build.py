@@ -134,6 +134,13 @@ facts={'name':C['name'],'url':BASE,'language':'ko','lastUpdated':PAGES['']['upda
  'pages':{p['label']:BASE+r for r,p in PAGES.items() if not p.get('noindex')},
  'ferry':'https://ferry.udosignature.com/','partners':BASE+'partners/','map':C['mapUrl'],'talk':C['inquiryUrl']}
 facts['store']['postalCode']=C['business']['addressStructured']['postalCode']
+# The public guide lists examples, never claims about stock or eligibility.
+v=C['pricing']['vehicles']
+facts['groups']={'url':BASE+'faq/','maxSeatsPerVehicle':max(t['seats'] for t in v.values()),
+ 'notice':'3인승·4인승은 대여하지 않습니다. 아래는 종일 정상가 예시이며 운전자와 동승자의 탑승 조건을 별도로 확인해야 합니다.',
+ 'examples':[{'people':num,'vehicles':cars,'drivers':sum(cars.values()),
+              'totalKRW':sum(v[model]['regular']*qty for model,qty in cars.items())}
+             for num,cars in [(3,{'fami':1,'coco':1}),(4,{'fami':2})]]}
 (D/'guide.json').write_text(json.dumps(facts,ensure_ascii=False,indent=2)+'\n')
 urls=[(BASE+r,p['updatedAt']) for r,p in PAGES.items() if not p.get('noindex')]
 (D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+esc(u)+'</loc><lastmod>'+date+'</lastmod></url>' for u,date in urls)+'</urlset>\n')

@@ -20,6 +20,27 @@ for (const [slug,model] of [['udo-scooter','coco'],['udo-electric-car','fami']])
   assert.ok(page.includes('name="model" value="'+model+'" checked'));
   assert.ok(page.includes('nt_detail='+slug+'.picker"'));
 }
+// The first group a visitor sees on the FAQ page matches the guide and the no-JS totals.
+const groups=JSON.parse(fs.readFileSync('docs/guide.json','utf8')).groups;
+const landing=fs.readFileSync('docs/faq/index.html','utf8');
+assert.equal(groups.maxSeatsPerVehicle,2);
+assert.equal(groups.url,config.quoteUrl+'faq/');
+assert.equal(landing.match(/id="rental-calculator"/g)?.length,1);
+assert.match(landing,/name="guests" value="3" checked/);
+assert.match(landing,/nt_detail=faq.picker"/);
+assert.ok(landing.includes('id="cars">파미 1대 + 코코 1대<'));
+assert.deepEqual(groups.examples.map(e=>e.people),[3,4]);
+for(const example of groups.examples){
+  const {vehicles,people,drivers,totalKRW}=example;
+  let sum=0, seats=0, count=0;
+  for(const [id,n] of Object.entries(vehicles)){
+    sum+=n*config.vehicles[id].regular;
+    seats+=n*config.vehicles[id].seats;count+=n;
+  }
+  assert.equal(count,drivers);assert.equal(seats,people);assert.equal(sum,totalKRW);
+  const block=landing.split('data-party="'+people+'"')[1].split('</div>')[0];
+  assert.ok(block.includes(totalKRW.toLocaleString('ko-KR')+'원'));
+}
 const values=new Map();
 const get=id=>values.get(id);
 function node(props={}) {

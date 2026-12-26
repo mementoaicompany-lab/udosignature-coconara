@@ -10,6 +10,25 @@
   <button type="button" aria-pressed="false">쿠폰</button>
 </div>
 <p id="found" role="status"></p></div></section>
+<section class="wrap faq-seats" id="selection" aria-labelledby="seat-guide">
+  <div class="seat-copy">
+    <h2 id="seat-guide">3명, 4명은 어떻게 나눠 타나요?</h2>
+    <p>코코나라는 1인승과 2인승만 대여해요. 세 분 이상이면 운전면허가 있는 분이 최소 두 명 필요해요.</p>
+  </div>
+  <div class="group-offers">
+    <div class="group-package" data-party="3">
+      <b>3명</b><span>전기차 1대 + 스쿠터 1대</span>
+      <strong>{{TRIO}}</strong><button hidden type="button" aria-label="3명 요금 계산" aria-controls="quote">요금 계산</button>
+    </div>
+    <div class="group-package" data-party="4">
+      <b>4명</b><span>2인승 전기차 2대</span>
+      <strong>{{FOUR}}</strong><button hidden type="button" aria-label="4명 요금 계산" aria-controls="quote">요금 계산</button>
+    </div>
+    <p class="fine">종일 정상가 기준이에요. 예약 전 동승자 조건을 확인해 주세요.</p>
+  </div>
+  <div class="quote-companion" id="quote-fleet" hidden></div>
+  {{DETAIL_QUOTE}}
+</section>
 {{FAQ}}
 <section class="section wrap contact-panel"><h2>상황에 맞는 안내가 필요하신가요?</h2>
 <p>이용할 날짜와 차종을 알려주시면 더 정확하게 안내해 드립니다.</p>

@@ -79,5 +79,29 @@
   "ferry": "https://ferry.udosignature.com/",
   "partners": "https://coconara.udosignature.com/partners/",
   "map": "https://map.naver.com/p/entry/place/1159900207",
-  "talk": "https://talk.naver.com/ct/w4zolf?frm=mnmb#nafullscreen"
+  "talk": "https://talk.naver.com/ct/w4zolf?frm=mnmb#nafullscreen",
+  "groups": {
+    "url": "https://coconara.udosignature.com/faq/",
+    "maxSeatsPerVehicle": 2,
+    "notice": "3인승·4인승은 대여하지 않습니다. 아래는 종일 정상가 예시이며 운전자와 동승자의 탑승 조건을 별도로 확인해야 합니다.",
+    "examples": [
+      {
+        "people": 3,
+        "vehicles": {
+          "fami": 1,
+          "coco": 1
+        },
+        "drivers": 2,
+        "totalKRW": 70000
+      },
+      {
+        "people": 4,
+        "vehicles": {
+          "fami": 2
+        },
+        "drivers": 2,
+        "totalKRW": 80000
+      }
+    ]
+  }
 }

@@ -697,3 +697,57 @@ li{margin:6px 0}
  .illustrated-intro h1{align-self:end}
  .illustrated-intro h1+p{align-self:start}
 }
+
+/* For groups arriving on the Q&A page, make the two seat counts comparable before expanding any controls. */
+.faq-seats{display:grid;grid-template-columns:minmax(0,1fr) minmax(485px,58%);gap:0 clamp(25px,5vw,72px);padding-block:26px;margin-top:14px;border-block:1px solid var(--line);align-items:center}
+.seat-copy h2{font-size:clamp(22px,2.2vw,31px);line-height:1.35}
+.seat-copy p{font-size:16px;max-width:35em;margin-top:10px;color:var(--quiet)}
+.group-package{display:grid;grid-template-columns:48px minmax(0,1fr) auto auto;gap:14px;align-items:center;min-height:59px}
+.group-package:not([hidden])+.group-package{border-top:1px solid var(--line)}
+.group-package b{font-size:20px;color:var(--pink)}
+.group-package strong{font-size:19px;letter-spacing:-.025em}
+.group-package button{height:44px;min-width:84px;padding:0 14px;border-radius:12px;background:var(--blush);color:#a51142;font-weight:800;font-size:15px}
+.group-package button:hover{background:#ffdfeb}
+.group-offers .fine{margin-top:8px}
+.faq-seats .quick-quote{grid-column:2;align-self:start}
+.faq-seats .quick-quote:not([open]){display:none}
+.faq-seats .quick-quote>summary{padding-block:13px}
+.faq-seats .quick-quote[open] .picker-inputs{grid-template-columns:1.15fr minmax(151px,1fr);gap:14px}
+.faq-seats .quick-quote[open] .pick-date{display:block}
+.faq-seats #ride-day{margin-top:7px}
+@media(min-width:930px){
+ .faq-seats .quote-companion{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding-top:28px;align-self:start}
+ .faq-seats .quote-companion>div:only-of-type{grid-column:1/-1}
+ .faq-seats .quote-companion img{height:clamp(130px,14vw,205px)}
+}
+@media(max-width:929px){
+ .faq-seats{display:block;padding-block:19px}
+ .group-offers{margin-top:14px}
+}
+@media(max-width:580px){
+ [data-page="faq/"] .illustrated-intro{padding-top:30px}
+ [data-page="faq/"] .illustrated-intro h1{font-size:clamp(26px,7.9vw,36px)}
+ .faq-seats{margin-top:5px}
+ .seat-copy h2{font-size:23px}
+ .seat-copy p{margin-top:7px}
+ .group-package{grid-template-columns:39px minmax(0,1fr) auto;gap:1px 8px;padding-block:10px}
+ .group-package b,.group-package button{grid-row:1/3}
+ .group-package button{grid-column:3;min-width:76px;padding:0 10px}
+ .group-package span{font-size:15px;line-height:1.45}
+ .group-package strong{grid-column:2;font-size:17px;line-height:1.4}
+ .group-offers .fine{margin-top:4px}
+}
+@media(max-width:401px){
+ .faq-seats .quick-quote[open] .picker-inputs{grid-template-columns:1fr;gap:10px}
+ .faq-seats .quick-quote[open] .pick-date{display:grid;grid-template-columns:1fr 2fr;align-items:center}
+ .faq-seats #ride-day{margin-top:0}
+}
+
+@media(max-width:380px){
+ .quick-questions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+ .quick-questions button{min-width:0;padding-inline:0;font-size:14px;border-radius:10px}
+ .searchbox{margin-top:18px}
+}
+@media(max-width:299px){
+ .quick-questions{grid-template-columns:repeat(3,1fr)}
+}

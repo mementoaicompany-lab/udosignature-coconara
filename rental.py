@@ -55,15 +55,17 @@ def models(prices, detail):
 def components(source, route, cfg, book, read):
     p=cfg['pricing']
     v=p['vehicles']
-    if not route or route in ('udo-electric-car/','udo-scooter/'):
+    if not route or route in ('udo-electric-car/','udo-scooter/','faq/'):
         picker=read('picker')
         scooter=route=='udo-scooter/'
         picker=picker.replace('{{DEFAULT_COCO}}',' checked' if scooter else '').replace('{{DEFAULT_FAMI}}','' if scooter else ' checked')
-        # Show the regular total for the default pair before live controls are enabled.
-        base='coco' if scooter else 'fami'
-        count=2 if scooter else 1
-        picker=picker.replace('{{BASE_CARS}}',v[base]['name']+' '+str(count)+'대').replace('{{BASE_COUNT}}',str(count))
-        picker=picker.replace('{{BASE_TOTAL}}',money(count*v[base]['regular']))
+        # Keep the no-JS prices and default controls in step with each example.
+        trio=route=='faq/'
+        cars={'fami':1,'coco':1} if trio else {'coco':2} if scooter else {'fami':1}
+        picker=picker.replace('{{PAIR}}','' if trio else ' checked').replace('{{TRIO_SELECTED}}',' checked' if trio else '')
+        picker=picker.replace('{{BASE_CARS}}',' + '.join(v[k]['name']+' '+str(n)+'대' for k,n in cars.items()))
+        picker=picker.replace('{{BASE_COUNT}}',str(sum(cars.values())))
+        picker=picker.replace('{{BASE_TOTAL}}',money(sum(v[k]['regular']*n for k,n in cars.items())))
         if route:
             picker=f'''<details class="quick-quote" id="quote">
               <summary><svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.2M12 12h.2M16 12h.2M8 16h.2M12 16h.2M16 16h.2"/></svg>인원·날짜별 요금 계산</summary>
