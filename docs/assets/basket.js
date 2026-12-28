@@ -2,6 +2,8 @@
 (() => {
   'use strict';
   const storageKey = 'coconara:plans:v1';
+  const events = {signal: window.udoPage?.signal};
+  window.udoPage?.dispose(()=>{delete window.cocoReservation;});
   const el = id => document.getElementById(id);
   const key = p => [p.day,p.guests,p.model].join('/');
   const oneDay = 86400000;
@@ -293,14 +295,15 @@
       if(e.key!==storageKey&&e.key!==null)return;
       load();
       if(basket.open)note.textContent='다른 창에서 변경한 일정을 반영했어요.';
-    });
-    window.addEventListener('pageshow',load);
+    },events);
+    window.addEventListener('pageshow',load,events);
     function rollDay(){
       if(lastDay===kstDate())return;
       lastDay=kstDate();load();syncCalendar();
     }
-    window.setInterval(rollDay,30000);
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollDay();});
+    const timer=window.setInterval(rollDay,30000);
+    window.udoPage?.dispose(()=>clearInterval(timer));
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollDay();},events);
     load();
     if(!add)return;
     const previewAdd=el('preview-add');

@@ -24,9 +24,11 @@
     if (el('rental-calculator')) refresh();
     else checkSale();
   };
-  document.addEventListener('visibilitychange',syncDay);
-  window.addEventListener('pageshow',syncDay);
-  window.setInterval?.(syncDay,60000);
+  const events = {signal: window.udoPage?.signal};
+  document.addEventListener('visibilitychange',syncDay,events);
+  window.addEventListener('pageshow',syncDay,events);
+  const timer=window.setInterval?.(syncDay,60000);
+  window.udoPage?.dispose(()=>clearInterval(timer));
   checkSale();
   const input = el('question');
   if (input) {
@@ -189,12 +191,12 @@
     const key=lastQuote, text=asText(activeQuote);
     try {
       await navigator.clipboard.writeText(text);
-      if (key===lastQuote) {
+      if (key===lastQuote && !events.signal?.aborted) {
         manual.hidden=true;
         feedback.textContent='요금과 다시 볼 링크를 복사했어요. 일행에게 붙여넣어 주세요.';
       }
     } catch {
-      if (key!==lastQuote) return;
+      if (key!==lastQuote || events.signal?.aborted) return;
       manual.value=text;
       manual.hidden=false;
       feedback.textContent='아래 내용을 선택해서 복사해 주세요.';
@@ -361,7 +363,7 @@
       refresh();
       const rect = panel.getBoundingClientRect();
       if (rect.top < 0 || rect.bottom > window.innerHeight - 84) panel.scrollIntoView({block:'start'});
-    });
+    },events);
   }
   function openQuote(fromGroup=false) {
     // A shared quote or a model tool should always be visible, even after filtering questions.
@@ -387,12 +389,15 @@
       if (stage.getBoundingClientRect().top<0 || stage.getBoundingClientRect().bottom>space) stage.scrollIntoView({block:'start'});
     } else picker.scrollIntoView({block:'start'});
   };
-  if (shared || (panel && window.location.hash==='#quote')) window.addEventListener('load',reveal,{once:true});
+  if (shared || (panel && window.location.hash==='#quote')) {
+    if (window.udoPage) window.udoPage.ready(reveal);
+    else window.addEventListener('load',reveal,{once:true});
+  }
   window.addEventListener('hashchange',()=>{
     followingShare=readSelection();
     if (followingShare) {refresh();reveal();}
     else if (panel && window.location.hash==='#quote') openQuote();
-  });
+  },events);
   // Keep a link received from a friend in sync if the recipient edits a valid quote.
   function syncFragment() {
     if (!followingShare) return;
@@ -433,8 +438,8 @@
     syncFragment();
   });
   const syncReservation=window.cocoReservation?.({...api,reveal,current(){refresh();return activeQuote;}});
-  window.addEventListener('pageshow', refresh);
-  document.addEventListener('visibilitychange',()=>{ if (!document.hidden) refresh(); });
+  window.addEventListener('pageshow', refresh, events);
+  document.addEventListener('visibilitychange',()=>{ if (!document.hidden) refresh(); }, events);
   refresh();
   calculator.disabled = false;
   window.islandTool?.({

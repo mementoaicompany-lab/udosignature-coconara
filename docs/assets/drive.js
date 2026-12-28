@@ -4,6 +4,7 @@
   const stage = document.querySelector('#scene-car');
   const frame = document.querySelector('.test-ride');
   if (!stage || !frame || !window.matchMedia) return;
+  const events = {signal: window.udoPage?.signal};
   const drawing = frame.querySelector('.illustrated-coast');
   const film = frame.querySelector('.ride-clip');
   const player = film.querySelector('video');
@@ -99,7 +100,7 @@
   }
   picker.addEventListener('input',refreshControls);
   picker.addEventListener('click',refreshControls);
-  window.addEventListener('pageshow',refreshControls);
+  window.addEventListener('pageshow',refreshControls,events);
   refreshControls();
 
   let playhead=null;
@@ -135,22 +136,25 @@
 
   const amount=document.getElementById('amount');
   let lastAmount=amount.textContent;
-  new MutationObserver(()=>{
+  const amountObserver = new MutationObserver(()=>{
     if(lastAmount!==amount.textContent&&!reduced.matches){
       amount.animate?.([{transform:'translateY(6px)',opacity:.3},{transform:'none',opacity:1}],
         {duration:250,easing:'ease-out'});
     }
     lastAmount=amount.textContent;
     refreshControls();
-  }).observe(amount,{childList:true});
+  });
+  amountObserver.observe(amount,{childList:true});
 
   function status() {
+    if (events.signal?.aborted) return;
     repaintTime();
     const playing = !player.paused && !player.ended;
     toggle.classList.toggle('is-playing',playing);
     toggle.setAttribute('aria-label', playing ? '주행 영상 멈추기' : player.ended ? '주행 영상 다시 보기' : '주행 영상 재생');
   }
   function playIfVisible() {
+    if (events.signal?.aborted) return;
     if (!wantsPlayback || !inView || document.hidden || film.hidden) {
       player.pause();
       return;
@@ -214,15 +218,27 @@
       showFilm = wantsPlayback = false;
       updateVehicle();
     }
+  },events);
+  document.addEventListener('visibilitychange',playIfVisible,events);
+  const vehicleObserver = new MutationObserver(updateVehicle);
+  vehicleObserver.observe(stage,{attributeFilter:['data-ids']});
+  let observer;
+  window.udoPage?.dispose(()=>{
+    amountObserver.disconnect();
+    vehicleObserver.disconnect();
+    observer?.disconnect();
+    if (playhead!==null) cancelAnimationFrame(playhead);
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
   });
-  document.addEventListener('visibilitychange',playIfVisible);
-  new MutationObserver(updateVehicle).observe(stage,{attributeFilter:['data-ids']});
   updateVehicle();
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry])=>{
+    observer = new IntersectionObserver(([entry])=>{
       inView=entry.isIntersecting;
       playIfVisible();
-    },{threshold:0.15}).observe(frame);
+    },{threshold:0.15});
+    observer.observe(frame);
   } else {
     inView = true;
     playIfVisible();
@@ -232,6 +248,7 @@
 (() => {
   const lessons = [...document.querySelectorAll('.lesson')];
   if (!lessons.length) return;
+  const events = {signal: window.udoPage?.signal};
   const followLink = () => {
     const target = lessons.find(item => '#'+item.id === location.hash);
     if (!target) return;
@@ -249,9 +266,15 @@
     film.addEventListener('error',()=>{
       film.hidden = true;
       lesson.querySelector('p').textContent = '영상을 불러오지 못했어요. 출발 전 매장 직원과 함께 조작법을 확인해 주세요.';
+    },events);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden) film.pause()},events);
+    window.udoPage?.dispose(()=>{
+      film.pause();
+      film.removeAttribute('src');
+      film.load();
     });
-    document.addEventListener('visibilitychange',()=>{if(document.hidden) film.pause()});
   }
-  window.addEventListener('hashchange',followLink);
-  followLink();
+  window.addEventListener('hashchange',followLink,events);
+  if (window.udoPage) window.udoPage.ready(followLink);
+  else followLink();
 })();

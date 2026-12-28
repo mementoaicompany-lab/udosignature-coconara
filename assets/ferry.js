@@ -24,7 +24,9 @@
   return {date,month,status,last,firstBack,returnAt,returnElapsed:minute>=returnAt,next,remaining:next===null?null:Math.max(0,Math.ceil(next-minute)),memo:valid?record.memo:'',confirmed:Boolean(valid)};
  }
  window.UdoFerry=Object.freeze({derive});
+ window.udoPage?.dispose(()=>{delete window.UdoFerry;});
  const panels=[...document.querySelectorAll('[data-ferry]')];if(!panels.length)return;
+ const events = {signal: window.udoPage?.signal};
  const closures=new Set([...document.querySelectorAll('[data-closure]')].map(row=>row.dataset.closure));
  let record=null,receivedAt=0,offset=0,busy=false,failed=false;
  const endpoint=document.querySelector('meta[name="udosignature-ferry-source"]')?.content;
@@ -54,16 +56,26 @@
   if(busy||document.hidden||!endpoint)return;busy=true;
   panels.forEach(p=>p.querySelectorAll('[data-ferry-refresh]').forEach(b=>{b.disabled=true;b.textContent='확인 중…';}));
   try{
-   const response=await fetch(endpoint,{method:'GET',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8000)});
+   const timeout=AbortSignal.timeout(8000);
+   const signal=events.signal && AbortSignal.any ? AbortSignal.any([events.signal,timeout]) : timeout;
+   const response=await fetch(endpoint,{method:'GET',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal});
    if(!response.ok)throw new Error('Status unavailable');
    const remoteTime=Date.parse(response.headers.get('date')||'');if(Number.isFinite(remoteTime))offset=remoteTime-Date.now();
    record=await response.json();receivedAt=Date.now();failed=false;
   }catch{failed=true;/* Preserve a valid notice on transient errors; derive expires it at KST midnight. */}
-  finally{busy=false;panels.forEach(p=>p.querySelectorAll('[data-ferry-refresh]').forEach(b=>{b.disabled=false;b.textContent='새로 확인';}));render();}
+  finally{
+   busy=false;
+   if(!events.signal?.aborted){
+    panels.forEach(p=>p.querySelectorAll('[data-ferry-refresh]').forEach(b=>{b.disabled=false;b.textContent='새로 확인';}));
+    render();
+   }
+  }
  }
  panels.forEach(p=>p.querySelectorAll('[data-ferry-refresh]').forEach(b=>{b.hidden=false;b.addEventListener('click',refresh);}));
- document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();refresh();}});
- window.addEventListener('pageshow',render);
- window.addEventListener('online',refresh);render();refresh();
- setInterval(()=>{if(!document.hidden)render();},1000);setInterval(refresh,60000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();refresh();}},events);
+ window.addEventListener('pageshow',render,events);
+ window.addEventListener('online',refresh,events);render();refresh();
+ const clock=setInterval(()=>{if(!document.hidden)render();},1000);
+ const notices=setInterval(refresh,60000);
+ window.udoPage?.dispose(()=>{clearInterval(clock);clearInterval(notices);});
 })();

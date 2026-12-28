@@ -3,12 +3,13 @@
   const page = document.body.dataset.page;
   const menu = document.querySelector('#fleet-nav');
   if (!menu) return;
+  const events = {signal: window.udoPage?.signal};
   function closeMenu() {
     menu.open = false;
   }
   document.addEventListener('click', e => {
     if (!menu.contains(e.target) || e.target.closest('a')) closeMenu();
-  });
+  }, events);
   menu.addEventListener('keydown', e => {
     if (menu.open && e.key === 'Escape') {
       closeMenu();
@@ -43,9 +44,9 @@
       else a.removeAttribute('aria-current');
     }
   };
-  window.addEventListener('hashchange', reflect);
-  window.addEventListener('coco:section', reflect);
-  window.addEventListener('pageshow', reflect);
+  window.addEventListener('hashchange', reflect, events);
+  window.addEventListener('coco:section', reflect, events);
+  window.addEventListener('pageshow', reflect, events);
   reflect();
 
   const gallery = document.getElementById('coast-gallery');
