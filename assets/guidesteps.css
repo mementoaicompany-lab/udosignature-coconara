@@ -1,0 +1,95 @@
+/* The guide, directions, and refund notes share the catalogue's paper and ink. */
+body:is([data-page="customer-guide/"],[data-page="location/"],[data-page="refund/"]) main {
+  --ink:#382430; --navy:var(--ink); --pink:#ab2b5d; --teal:#176b67;
+  --quiet:#63535c; --muted:var(--quiet); --blush:#fbeaf0; --line:#e7d9dc;
+  --paper:#fffcf7; --sky:#e4f5f0; --aqua:#ecc1cd; --cream:#ffefce;
+  color:var(--ink); background:linear-gradient(var(--blush),var(--paper) 480px,white 860px);
+  display:flow-root;
+}
+:is(.pickup-intro,.pickup-help,.location-main) .btn.secondary {
+  background:var(--pink); color:white; box-shadow:none; border:0
+}
+:is(.pickup-intro,.pickup-help,.location-main) .btn.secondary:hover { background:#862449 }
+:is(#conditions,#pickup,.meet-store,.change-guide) .text-link {
+  color:var(--teal); gap:8px; margin-top:8px
+}
+:is(#conditions,#pickup,.meet-store,.change-guide) h3 {
+  font-size:clamp(20px,1.8vw,25px); line-height:1.4
+}
+.pickup-intro { padding-block:clamp(24px,4vw,52px); grid-template-columns:1fr 1.05fr }
+.pickup-intro figure { position:relative; align-self:start }
+.pickup-intro img { width:100%; border-radius:68px 20px 20px 20px }
+.pickup-intro figcaption {
+  position:absolute; bottom:10px; right:10px; padding:4px 10px;
+  background:#382430d9; color:white; border-radius:12px; font-size:12px
+}
+.guest-languages summary { color:var(--teal); min-height:48px }
+.guest-languages[open] summary { color:var(--pink) }
+#conditions { padding-top:16px }
+#conditions .condition-summary { margin:16px 0 24px }
+#conditions .condition-summary strong {
+  border-radius:8px; padding:7px 12px; color:var(--teal); background:#e0f3ed
+}
+#conditions .two-grid { gap:clamp(22px,4vw,54px) }
+#conditions ul { margin-top:14px; color:var(--quiet) }
+#conditions ul+p,.vehicle-limits+p { margin-top:18px; font-size:16px }
+.vehicle-limits { margin-top:8px; line-height:1.5 }
+.vehicle-limits>div {
+  display:grid; grid-template-columns:4em 1fr; gap:10px; padding:10px 0;
+  border-bottom:1px solid var(--line)
+}
+.vehicle-limits strong { display:block; font-size:15px; color:var(--pink) }
+.driver-school .lesson-play { background:var(--blush); color:var(--pink) }
+.driver-school .lesson-play::after { border-left-color:var(--pink) }
+#pickup { background:var(--paper); border-block:1px solid var(--line) }
+#pickup .guide-steps {
+  padding:0; list-style:none; counter-reset:step; gap:clamp(22px,3vw,44px)
+}
+#pickup .guide-steps li { margin:0; position:relative; counter-increment:step }
+#pickup .guide-steps h3 { display:flex; align-items:center; gap:10px }
+#pickup .guide-steps h3::before {
+  content:counter(step,decimal-leading-zero);
+  flex-shrink:0; display:grid; place-items:center; width:36px; height:36px;
+  font-size:16px; background:var(--blush); color:var(--pink); border-radius:50%
+}
+#pickup .guide-steps strong { color:var(--pink) }
+.pickup-help { border-top:0; display:flex; flex-wrap:wrap; align-items:center; gap:18px; justify-content:space-between }
+.pickup-help h2,.change-guide h2 { font-size:clamp(26px,2.5vw,36px) }
+.pickup-help .actions { margin:0 }
+.location-main { box-shadow:none; border:0; padding-block:clamp(24px,3vw,44px) }
+.location-main h1 { font-size:clamp(30px,3.25vw,48px) }
+.walk-route { list-style:none; margin:20px 0; padding:0 }
+.walk-route li { margin-top:14px; display:flex; gap:14px; align-items:flex-start }
+.walk-route li:first-child { position:relative }
+.walk-route li:first-child::before {
+  content:''; position:absolute; top:36px; left:17px; bottom:-14px; border-left:2px dotted #dfa6bc
+}
+.walk-route svg { padding:8px; width:36px; height:36px; color:var(--pink); background:var(--blush); border-radius:50% }
+.walk-route p { color:var(--quiet); font-size:16px }
+.location-main .actions { gap:8px 18px; margin-top:12px }
+.location-main #copied:empty { display:none }
+.meet-store { grid-template-columns:1.2fr 1fr }
+.meet-store .store-photos img { box-shadow:none }
+[data-page="refund/"] #refund { padding-top:0 }
+.refund-grid { margin-top:0 }
+.refund-grid>div { border-radius:16px; padding:clamp(16px,2vw,25px) }
+.refund-grid strong { font-size:clamp(23px,2.4vw,34px); margin:6px 0 0 }
+.change-guide {
+  display:grid; grid-template-columns:1fr 2fr; gap:24px; margin-top:36px;
+  padding-top:32px; border-top:1px solid var(--line)
+}
+.change-guide h3+p { margin-top:8px; color:var(--quiet) }
+.change-guide p+h3 { margin-top:26px }
+@media (max-width:800px) {
+  .pickup-intro,.meet-store,.change-guide { grid-template-columns:minmax(0,1fr); gap:20px }
+  .pickup-intro figure { max-width:540px; justify-self:center }
+  .pickup-intro img { border-top-left-radius:38px }
+  .guest-languages summary { font-size:14px; gap:4px }
+  #conditions .condition-summary { gap:6px }
+  #conditions .condition-summary strong { font-size:15px }
+  .refund-grid { grid-template-columns:minmax(0,1fr) }
+  .refund-grid>div { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px 12px }
+  .refund-grid strong { margin:0; font-size:22px }
+  .location-main { gap:20px }
+  .meet-store .store-photos { max-width:480px; margin-inline:auto }
+}

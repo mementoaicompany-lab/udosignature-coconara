@@ -4,7 +4,7 @@ from island_family import family
 from symbols import symbols
 from visitor_widget import widget
 import json,html,shutil,hashlib
-from rental import components
+from rental import components, LINKS
 from seo_support import enrich
 from urllib.parse import urlparse
 ROOT=Path(__file__).resolve().parent
@@ -40,20 +40,18 @@ LESSONS = {
  'open': ('2:15','20d6c93814','나란히 앉는 오픈카의 손잡이와 주차 브레이크를 살펴보세요.'),
  'coco': ('1:44','92e5e68460','한 명씩 타는 코코의 시동과 균형 잡는 방법을 확인하세요.')
 }
-def lesson_rows(full=False):
+def lesson_rows():
  result=[]
- for key,(duration,version,note) in LESSONS.items():
+ for key in LINKS:
+  duration,version,note=LESSONS[key]
   name=C['pricing']['vehicles'][key]['name']
   caption=f'<span class="lesson-play" aria-hidden="true"></span><b>{name}</b><span class="lesson-time">{duration}</span>'
-  if full:
-   result.append(f'''<details id="lesson-{key}" class="lesson" name="training">
+  result.append(f'''<details id="lesson-{key}" class="lesson" name="training">
     <summary>{caption}</summary>
     <video controls muted playsinline preload="none" aria-label="{name} 탑승 전 교육영상, 한국어 자막 포함" width="1280" height="720"
         src="https://guide.udosignature.com/training/{key}.mp4?v={version}" poster="/assets/lesson-{key}.webp"></video>
     <p>{note}</p>
    </details>''')
-  else:
-   result.append(f'<a href="/customer-guide/#lesson-{key}"><img src="/assets/lesson-{key}.webp" width="896" height="504" alt="{name} 교육영상 미리보기" aria-hidden="true" loading="lazy">{caption}[[icon:arrow-right]]</a>')
  return ''.join(result)
 
 def render(route,p):
@@ -63,12 +61,20 @@ def render(route,p):
   return f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>{esc(p["title"])}</title><meta name="description" content="{esc(p["description"])}"><meta name="robots" content="noindex,follow"><link rel="canonical" href="{target}"><meta http-equiv="refresh" content="0;url={target}"></head><body><h1>코코나라 이용 안내</h1><a href="{target}">차량 수령과 반납 안내 보기</a><script>location.replace({json.dumps(target)}+location.search)</script></body></html>'
  active=route
  if route in ('udo-scooter/','udo-electric-car/'):active='#vehicles'
- if route in ('refund/','faq/','udo-ferry/'):active='customer-guide/'
+ if route in ('refund/','udo-ferry/'):active='customer-guide/'
  def navlink(r,label):
   current=' aria-current="page"' if r==active else ''
   return f'<a href="{url(r)}" data-event="content_click" data-placement="category"{current}>{label}</a>'
- nav=''.join(navlink(r,label) for r,label in [
-  ('','홈'),('#selection','예약'),('#vehicles','차량 종류'),('customer-guide/','이용 안내'),('location/','오시는 길')])
+ fleet_links = [
+  ('#vehicles','세 차종 비교','종일 대여 요금'),
+  ('udo-scooter/','코코','1인승 스쿠터'),
+  ('udo-electric-car/#fami','파미','2인승 · 앞뒤로'),
+  ('udo-electric-car/#open','오픈카','2인승 · 나란히')]
+ fleet_menu=''.join(f'<a href="{url(r)}" data-event="content_click" data-placement="models"><b>{name}</b><span>{desc}</span></a>' for r,name,desc in fleet_links)
+ current=' class="here"' if active=='#vehicles' else ''
+ nav=navlink('','홈')+f'<details id="fleet-nav"{current}><summary>차량 종류 [[icon:chevron-down]]</summary><div>{fleet_menu}</div></details>'
+ nav+=''.join(navlink(r,label) for r,label in [
+  ('#selection','요금·예약'),('customer-guide/','이용 안내'),('location/','오시는 길'),('faq/','FAQ')])
  b=C['business']
  details={**b,'address':b['address']+' ('+b['addressStructured']['postalCode']+')'}
  business=''.join(f'<div><dt>{label}</dt><dd>{esc(details.get(k) or "확인 중")}</dd></div>' for k,label in [('name','상호'),('representative','대표자'),('registrationNumber','사업자등록번호'),('address','사업장 주소'),('mailOrderNumber','통신판매업 신고번호')])
@@ -87,17 +93,15 @@ def render(route,p):
  if route and not p.get('noindex'):schema.append({'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'코코나라','item':BASE},{'@type':'ListItem','position':2,'name':p['label'],'item':canonical}]})
  schema=enrich(schema,C,route,p)
  body=(ROOT/'src'/p['file']).read_text().replace('{{REFUND}}',(ROOT/'src/refund.fragment.html').read_text())
- if not route:
-  body=body.replace('{{LESSON_LINKS}}',lesson_rows())
+ if active=='customer-guide/':
+  steps=[('customer-guide/#conditions','탑승 조건'),('customer-guide/#training','교육 영상'),('customer-guide/#pickup','수령·반납'),('udo-ferry/','반납 시간'),('refund/','변경·환불')]
+  tabs=''.join(f'<a href="{url(r)}">{label}</a>' for r,label in steps)
+  body=f'<nav id="guide-sections" aria-label="이용 안내 목차">{tabs}</nav>'+body
  if route=='customer-guide/':
-  body=body.replace('{{TRAINING}}',read('training').replace('{{LESSONS}}',lesson_rows(True)))
+  body=body.replace('{{TRAINING}}',read('training').replace('{{LESSONS}}',lesson_rows()))
  body=components(body,route,C,read)
  if route in ('udo-scooter/','udo-electric-car/'):
-  faq=json.loads((ROOT/'content/faq.json').read_text())
-  indices=[(1,2),(3,0),(1,8)] if route=='udo-scooter/' else [(1,3),(1,4),(1,5)]
-  questions=[faq[i][1][j] for i,j in indices]
-  body+='<section id="questions" class="wrap section model-questions"><h2>예약 전 자주 묻는 질문</h2><div>'+''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q,a in questions)+'</div></section>'
-  schema.append({'@type':'FAQPage','@id':canonical+'#questions','isPartOf':{'@id':canonical+'#webpage'},'mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for q,a in questions]})
+  body+='<div id="questions" class="wrap detail-next"><a href="/#vehicles">[[icon:arrow-left]] 세 차종 비교</a><a href="/faq/">자주 묻는 질문 [[icon:arrow-right]]</a></div>'
  if route in ('','udo-electric-car/','udo-scooter/','location/','udo-ferry/'):
   closures=''.join(f'<p class="closure" data-closure="{cl["date"]}" hidden>{cl["date"].replace("-",".")} 코코나라 휴무 · <a href="{cl["source"]}">네이버 영업일 확인</a></p>' for cl in C.get('closures',[]))
   if closures:
@@ -120,11 +124,16 @@ def render(route,p):
  showroom=f'<link rel="stylesheet" href="{asset_url("assets/showroom.css")}">' if not route else ""
  extras+=f'<link rel="stylesheet" href="{asset_url("assets/island-family.css")}"><script src="{asset_url("assets/island-family.js")}" defer></script>'
  showroom+=f'<link rel="stylesheet" href="{asset_url("assets/reservation.css")}">'
+ showroom+=f'<link rel="stylesheet" href="{asset_url("assets/catalog.css")}">'
+ if active=='customer-guide/' or route=='location/':
+  showroom+=f'<link rel="stylesheet" href="{asset_url("assets/guidesteps.css")}">'
  header=family('coco', not route)+read('header').replace('{{NAV}}',nav)
  footer=read('footer').replace('{{COUNTER}}',widget(C['visitorCounter']['site'],PATH,route=='404.html')).replace('{{BUSINESS}}',business).replace('{{HOURS}}',esc(b["openingHours"]))
+ help_link='' if route in ('faq/','refund/') else f'<a href="{C["inquiryUrl"]}" data-event="inquiry_click">톡톡 문의</a>'
+ footer=footer.replace('{{CONTACTS}}',help_link)
  if not p.get('noindex'):
   body+=(f'<div class="wrap editorial-source"><p>코코나라 매장 안내 · <time datetime="{p["updatedAt"]}">{p["updatedAt"]}</time> 수정</p>'
-         f'<p><a href="{C["inquiryUrl"]}" data-event="inquiry_click">톡톡 문의</a> <a href="tel:{b["phone"]}">{b["phone"]}</a></p></div>')
+         '</div>')
  header,body,footer=map(symbols,(header,body,footer))
  assert '[[icon:' not in header+body+footer
  # The same card describes the page in previews and the WebPage node.

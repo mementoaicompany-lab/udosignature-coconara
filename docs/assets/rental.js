@@ -7,7 +7,10 @@
   const sale = document.querySelector('[data-through]');
   const offer = document.querySelector('[data-offer]');
   function checkSale() {
-    if (offer && kstDate()>offer.dataset.offer) offer.hidden=true;
+    if (offer && kstDate()>offer.dataset.offer) {
+      offer.hidden=true;
+      document.querySelectorAll('.coast-spread #coco .limited').forEach(x=>{x.hidden=true;});
+    }
     if (!sale || kstDate() <= sale.dataset.through) return;
     document.querySelectorAll('#coco .limited, .solo .limited').forEach(x => { x.hidden = true; });
     sale.querySelector('strong').textContent = '코코의 시즌 할인 기간이 끝났습니다.';
@@ -94,7 +97,8 @@
       if (seatGuide) {
         const size=party && party[0];
         const forGroup=matches.length && (size==='3' || size==='4');
-        seatGuide.hidden=Boolean(raw && !forGroup);
+        // Only show a multi-vehicle example for the matching party search.
+        seatGuide.hidden=!forGroup && location.hash!=='#selection';
         for (const row of seatGuide.querySelectorAll('[data-party]')) row.hidden=!!forGroup && row.dataset.party!==size;
         // Reset a previously opened quote when the user changes their question.
         if (el('quote')) el('quote').open=false;
@@ -278,7 +282,9 @@
     el('preview-close').addEventListener('click',()=>preview.close());
     el('preview-edit').addEventListener('click',()=>{
       preview.close();
-      date.focus();
+      const trigger=el('month-open');
+      if (trigger && !el('day-strip').hidden) trigger.focus();
+      else date.focus();
     });
     preview.addEventListener('click',event=>{
       if(event.target!==preview)return;
@@ -327,6 +333,7 @@
     if (match[2]) {
       calculator.querySelector('[name="guests"][value="'+match[2]+'"]').checked=true;
       calculator.querySelector('[name="model"][value="'+match[3]+'"]').checked=true;
+      calculator.dataset.partyChosen='yes';
       delete calculator.dataset.lastModel;
     }
     return true;
@@ -363,6 +370,7 @@
       input.value='';
       input.dispatchEvent(new Event('input'));
     }
+    if (input) el('selection').hidden=false;
     panel.open = true;
     showFleet(activeQuote);
     if (input) panel.querySelector('summary').focus({preventScroll:true});
@@ -442,6 +450,7 @@
       calculator.querySelector('[name="guests"][value="'+args.guests+'"]').checked=true;
       calculator.querySelector('[name="model"][value="'+args.model+'"]').checked=true;
       delete calculator.dataset.lastModel;
+      calculator.dataset.partyChosen='yes';
       date.value=args.day;
       refresh();
       syncFragment();

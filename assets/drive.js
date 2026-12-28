@@ -52,6 +52,18 @@
   });
   frame.addEventListener('pointercancel',()=>{swipe=null});
 
+  // The comparison shows one vehicle. Start with its seat count unless the
+  // visitor has already told us their party size or opened a shared quote.
+  let suggesting = false;
+  for (const radio of group) radio.addEventListener('click', ()=>{
+    if (!suggesting) picker.dataset.partyChosen='yes';
+  });
+  function suggestParty(seats) {
+    suggesting = true;
+    try { group.find(radio=>Number(radio.value)===seats).click(); }
+    finally { suggesting = false; }
+  }
+
   for (const button of document.querySelectorAll('.line-pick, .party-options button[data-guests]')) {
     button.hidden=false;
     button.onclick = ()=>{
@@ -59,11 +71,16 @@
       const model = models.find(radio=>radio.value===button.dataset.model);
       if (party) {
         party.click();
-        if (models.find(radio=>radio.checked).value==='coco') models[0].click();
+        if (models.find(radio=>radio.checked).value==='coco') models.find(radio=>radio.value==='fami').click();
       }
       if (model) {
+        if (!picker.dataset.partyChosen) suggestParty(names[model.value].seats);
         if (model.disabled) return;
         model.click();
+      }
+      if (!location.hash.startsWith('#selection')) {
+        history.pushState(null,'','#selection');
+        window.dispatchEvent(new Event('coco:section'));
       }
       goal.focus({preventScroll:true});
       const section = theatre.offsetHeight<=innerHeight-20 ? theatre : goal;
@@ -75,12 +92,13 @@
     const isSolo=group[0].checked;
     stepper.hidden=isSolo||picker.disabled;
     document.querySelectorAll('.line-pick').forEach(button=>{
-      const unavailable=isSolo&&button.dataset.model!=='coco';
+      const unavailable=isSolo&&!!picker.dataset.partyChosen&&button.dataset.model!=='coco';
       button.disabled=unavailable;
-      button.firstChild.textContent=unavailable?'두 명부터 이용 가능 ':names[button.dataset.model].name+' 요금 계산하기 ';
+      button.firstChild.textContent=unavailable?'2인 전용 ':names[button.dataset.model].name+' 선택 ';
     });
   }
   picker.addEventListener('input',refreshControls);
+  picker.addEventListener('click',refreshControls);
   window.addEventListener('pageshow',refreshControls);
   refreshControls();
 

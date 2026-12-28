@@ -4,7 +4,7 @@
     "description": "우도 하우목동항에서 도보 1분. 코코나라의 1인승 전기스쿠터와 2인승 전기차를 비교하고, 인원과 날짜별 예상 요금을 계산해 보세요. 예약 서비스는 준비 중입니다.",
     "label": "홈",
     "file": "home.html",
-    "updatedAt": "2026-12-28",
+    "updatedAt": "2026-12-29",
     "searchIntent": "우도 차량 대여·렌트 비교와 예약"
   },
   "udo-electric-car/": {
@@ -12,7 +12,7 @@
     "description": "코코나라 전기차는 2인승 파미와 오픈카로, 종일 정상가는 1대 4만 원입니다. 3인승·4인승을 찾는 분께 필요한 차량 대수, 합계 가격, 면허 조건을 안내합니다.",
     "label": "우도 전기차",
     "file": "car.html",
-    "updatedAt": "2026-12-28",
+    "updatedAt": "2026-12-29",
     "searchIntent": "우도 전기차 예약·대여·가격·렌트"
   },
   "udo-scooter/": {
@@ -20,7 +20,7 @@
     "description": "우도 바이크나 오토바이 대여를 알아보신다면 코코나라의 1인승 전기스쿠터를 살펴보세요. 종일 정상가 3만 원, 할인 기간, 면허와 탑승 조건을 안내합니다.",
     "label": "우도 스쿠터",
     "file": "scooter.html",
-    "updatedAt": "2026-12-28",
+    "updatedAt": "2026-12-29",
     "searchIntent": "우도 스쿠터·전기스쿠터·바이크·오토바이 대여 조건과 가격·예약"
   },
   "udo-course/": {
@@ -29,7 +29,7 @@
     "label": "코코나라 차량 반납 안내",
     "noindex": true,
     "redirect": "customer-guide/",
-    "updatedAt": "2026-12-28"
+    "updatedAt": "2026-12-29"
   },
   "guide/": {
     "title": "코코나라 이용 안내",
@@ -37,7 +37,7 @@
     "label": "코코나라 이용 안내",
     "noindex": true,
     "redirect": "customer-guide/",
-    "updatedAt": "2026-12-28"
+    "updatedAt": "2026-12-29"
   },
   "404.html": {
     "title": "페이지를 찾을 수 없습니다 | 코코나라",
@@ -45,7 +45,7 @@
     "label": "페이지 없음",
     "file": "404.html",
     "noindex": true,
-    "updatedAt": "2026-12-28"
+    "updatedAt": "2026-12-29"
   },
   "partners/": {
     "title": "코코나라 예약 확인 안내",
@@ -53,14 +53,14 @@
     "label": "코코나라 예약 확인 안내",
     "noindex": true,
     "redirect": "customer-guide/",
-    "updatedAt": "2026-12-28"
+    "updatedAt": "2026-12-29"
   },
   "udo-ferry/": {
     "title": "코코나라 차량 반납 시간 | 하우목동항 매장",
     "description": "코코나라 전기차와 스쿠터는 이용 당일 마지막 배가 떠나기 1시간 전까지 반납해 주세요. 월별 반납 마감과 운항 변경 시 유의사항을 확인하세요.",
     "label": "차량 반납 시간",
     "file": "ferry.html",
-    "updatedAt": "2026-12-28",
+    "updatedAt": "2026-12-29",
     "searchIntent": "우도 배시간·하우목동항 마지막 배·차량 반납",
     "noindex": true
   },
@@ -70,7 +70,7 @@
     "label": "코코나라 대여 당일 안내",
     "noindex": true,
     "redirect": "customer-guide/",
-    "updatedAt": "2026-12-28"
+    "updatedAt": "2026-12-29"
   },
   "customer-guide/": {
     "title": "코코나라 이용 안내 | 준비물과 차량 수령·반납",
@@ -78,35 +78,35 @@
     "label": "이용 안내",
     "file": "customer-guide.html",
     "noindex": true,
-    "updatedAt": "2026-12-28"
+    "updatedAt": "2026-12-29"
   },
   "faq/": {
     "title": "우도 전기차 3인승·4인승이 있나요? 인원별 가격 | 코코나라",
     "description": "코코나라는 1인승과 2인승만 대여해요. 종일 정상가 기준 3명은 전기차와 스쿠터 한 대씩 7만 원, 4명은 전기차 두 대 8만 원입니다. 면허와 동승자 조건을 확인하세요.",
     "label": "Q&A",
     "file": "faq.html",
-    "updatedAt": "2026-12-28"
+    "updatedAt": "2026-12-29"
   },
   "location/": {
     "title": "하우목동항 앞 우도 코코나라 위치 | 수령·반납 장소와 지도",
     "description": "성산항에서 하우목동항행 배를 타세요. 항구에서 코코나라까지 걸어서 약 1분입니다. 매장 외관, 수령·반납 위치, 주소와 연락처를 확인하세요.",
     "label": "오시는길",
     "file": "location.html",
-    "updatedAt": "2026-12-28"
+    "updatedAt": "2026-12-29"
   },
   "refund/": {
     "title": "코코나라 취소·환불 규정 | 전날 취소와 우도 배 결항 시",
     "description": "이용 1일 전, 당일 취소와 배 결항 시 환불 조건을 구분해 안내합니다. 상품별 최종 조건과 매장 문의 방법을 확인하세요.",
     "label": "취소·환불",
     "file": "refund.html",
-    "updatedAt": "2026-12-28"
+    "updatedAt": "2026-12-29"
   },
   "privacy/": {
     "title": "개인정보·방문 집계 안내 | 코코나라",
     "description": "코코나라 홈페이지의 방문 집계와 브라우저 저장소, 외부 서비스 이용 안내입니다.",
     "label": "개인정보 안내",
     "file": "privacy.html",
-    "updatedAt": "2026-12-28",
+    "updatedAt": "2026-12-29",
     "noindex": true
   }
 }

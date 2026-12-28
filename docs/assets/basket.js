@@ -106,7 +106,12 @@
       el('strip-date').textContent=validDay(date.value)?label(date.value):'이용일을 골라 주세요';
       if(sheet.open)drawMonth(month<today?today:month);
     }
+    // Keep the date input as the fallback for browsers without a dialog.
+    // Expose only one calendar once the 7-day strip is ready.
     strip.hidden=false;
+    date.closest('.pick-date').hidden=true;
+    date.closest('.picker-inputs').classList.add('party-only');
+    open.setAttribute('aria-describedby','strip-date day-error');
     return sync;
   }
 

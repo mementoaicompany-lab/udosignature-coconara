@@ -1,12 +1,24 @@
-<section class="first-stop" aria-labelledby="opening">
-  <div class="garage">
-    <div class="showroom-head">
-      <div class="drive-stop">
-        <a href="/location/">[[icon:map-pin]] 하우목동항 도보 1분</a>
-        <a href="#vehicles">차종 비교 [[icon:chevron-down]]</a>
+<section class="lookbook" id="vehicles" aria-labelledby="opening" tabindex="-1">
+  <div class="catalog-wrap">
+    <div class="look-title">
+      <div><p>우도 전기차 · 스쿠터 대여</p>
+        <h1 id="opening">나에게 맞는 <em>한 대는?</em></h1>
       </div>
-      <h1 id="opening">우도 전기차<span>·</span>스쿠터 대여</h1>
+      <div class="pass-mark" aria-hidden="true"><span>COCONARA</span>종일권<span>UDO ISLAND</span></div>
     </div>
+    {{MODELS}}
+    <div class="catalog-end">
+      <p>종일권 1대 기준 · 할인은 선착순 한정 수량<span data-offer="{{END}}"> 코코 할인 이용일 {{PERIOD}}</span></p>
+      <div class="party-options" id="party"><span>여럿이 타세요?</span>
+        <button type="button" data-guests="3" hidden>3명 조합 [[icon:arrow-right]]</button>
+        <button type="button" data-guests="4" hidden>4명 조합 [[icon:arrow-right]]</button>
+      </div>
+    </div>
+    <p class="catalog-credit">AI 연출 이미지 · 실제 배정 차량의 색상은 다를 수 있어요.</p>
+  </div>
+</section>
+<section class="first-stop" aria-label="요금과 예약">
+  <div class="garage">
     <div class="drive-theatre">
       <div class="test-ride" data-vehicle="fami">
         <div class="illustrated-coast">
@@ -23,7 +35,7 @@
         <button type="button" class="ride-switch" hidden>주행 영상 보기</button>
         <div class="film-caption">
           <div>
-            <p class="film-index" aria-hidden="true"><b>01</b><i></i>03</p>
+            <p class="film-index" aria-hidden="true"><b>02</b><i></i>03</p>
             <strong class="film-title" aria-hidden="true">파미</strong>
             <p class="film-seats" aria-hidden="true">앞뒤로 앉는 2인승 전기차</p>
             <span id="model-caption" class="sr-only">파미 · 앞뒤로 앉는 2인승 전기차</span>
@@ -41,43 +53,6 @@
     </div>
   </div>
 </section>
-<div class="wrap essentials">
-  <div>{{LICENSE}}<span>운전면허</span><b>2종 보통 이상</b></div>
-  <div>{{PASSENGER}}<span>운전자 나이</span><b>만 21~64세</b></div>
-  <div>{{CLOCK}}<span>반납 마감</span><b>마지막 배 1시간 전</b></div>
-  <a href="/location/">[[icon:map-pin]] 매장 위치</a>
-</div>
-<section class="wrap section show-floor" id="vehicles" tabindex="-1">
-  <h2>한 대씩 탈까요, <em>같이 탈까요?</em></h2>
-  <p>코코는 한 명씩, 파미와 오픈카는 두 명이 함께 타요. 예약 전 운전자와 동승자 모두 탑승 조건을 확인해 주세요.</p>
-  {{MODELS}}
-  {{SALE}}
-</section>
-<section class="wrap seat-plans" id="party">
-  <div><h2>세 명, 네 명이라면?</h2><p>코코나라는 1인승과 2인승만 대여해요. 세 분 이상이면 운전할 수 있는 분이 최소 두 명 필요해요.</p><a href="#selection" class="text-link">인원별 요금 계산 [[icon:arrow-right]]</a></div>
-  <div class="party-options">
-    <div><strong>3명</strong><span>전기차 1대 + 코코 1대</span><b>{{TRIO}}</b><button type="button" data-guests="3" aria-label="3명 조합으로 요금 계산" hidden>[[icon:arrow-right]]</button></div>
-    <div><strong>4명</strong><span>2인승 전기차 2대</span><b>{{FOUR}}</b><button type="button" data-guests="4" aria-label="4명 조합으로 요금 계산" hidden>[[icon:arrow-right]]</button></div>
-    <p class="fine">종일 정상가 합계 · 할인 옵션은 날짜별로 달라요.</p>
-  </div>
-</section>
-<section class="before-drive">
-  <div class="wrap">
-    <div class="drive-notes">
-      <h2>출발 전, 내 차 조작법부터</h2>
-      <p>코코나라는 매일 아침과 저녁에 차를 씻고 점검해요. 매장에 오기 전 영상을 보고, 현장에서는 출발과 정지, 주차를 직원과 함께 연습해 보세요.</p>
-    </div>
-    <div class="lesson-links">
-      {{LESSON_LINKS}}
-    </div>
-  </div>
-</section>
-<section class="wrap section meet" id="arrival"><div>
-  <h2>도착은 <em>하우목동항</em>으로</h2>
-  <p>성산항에서 배에 오르기 전, 하우목동항행인지 물어보세요. 코코나라는 배에서 내려 걸어서 약 1분 거리에 있어요.</p>
-  <p class="address"><b>제주시 우도면 우목길 105</b><br>수령과 반납은 같은 매장에서 해요.</p>
-  <div class="actions"><a class="btn secondary" href="https://map.naver.com/p/entry/place/1159900207" data-event="map_click">[[icon:map]] 네이버 지도</a><a href="/customer-guide/">[[icon:calendar-check]] 차량 수령과 반납</a></div>
-</div><figure><img src="/assets/store.webp" width="540" height="960" alt="우목길에 있는 코코나라 매장 간판과 입구" loading="lazy"></figure></section>
 <section class="wrap review-line" id="customer-reviews">
   <div><h2>방송에서 만난 코코나라</h2><p>〈환승연애 시즌 3〉와 〈체인지 데이즈 시즌 2〉에 소개됐어요.</p></div><div class="actions">
 <a href="https://m.place.naver.com/place/1159900207/review/visitor" rel="noopener noreferrer" target="_blank">네이버 방문자 리뷰 [[icon:arrow-up-right]]</a></div></section>

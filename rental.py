@@ -38,21 +38,54 @@ def sales(prices,route):
 def rate(v):
     return f'''<div class="rate"><span>1대 정상가 <b>{money(v["regular"])}</b></span>
       <span class="limited">1대 한정 할인가 <b>{money(v["discount"])}</b></span></div>'''
+def comparison(prices):
+    def spread(key, seats, scene):
+        v=prices['vehicles'][key]
+        name=v['name']
+        path='/assets/coast-'+key
+        return f'''<article class="coast-model" id="{key}">
+          <a class="enlarge" href="{path}-1600.webp" aria-label="{name} 주행 이미지 크게 보기">
+            <img src="{path}-512.webp" srcset="{path}-512.webp 512w, {path}-960.webp 960w, {path}-1600.webp 1600w" sizes="(max-width:600px) 45vw, (max-width:1300px) 31vw, 396px" width="1600" height="900" alt="{scene}" decoding="async">
+            <span>[[icon:plus]]</span>
+          </a>
+          <h2><a href="{LINKS[key]}" data-event="vehicle_detail_click" data-vehicle="{key}">{name} [[icon:arrow-up-right]]</a></h2>
+          <p>{seats}</p>
+          <div class="coast-price"><span><span class="sr-only">정상가 </span>{money(v['regular'])}</span>
+            <b class="limited"><small>한정</small><span class="sr-only"> 할인가 </span>{money(v['discount'])}</b></div>
+          <button type="button" class="line-pick" data-model="{key}" hidden>{name} 선택 [[icon:arrow-right]]</button>
+        </article>'''
+    return '<div class="coast-spread">'+''.join([
+        spread('coco','1인승 · 스쿠터','해안길을 각자 한 대씩 달리는 코코 전기스쿠터'),
+        spread('fami','2인승 · 앞뒤로','지붕이 있는 분홍색 파미에 앞뒤로 앉은 두 사람'),
+        spread('open','2인승 · 나란히','바다가 보이는 길에서 나란히 앉아 달리는 오픈카')])+'''</div>
+        <dialog id="coast-gallery" aria-labelledby="coast-name">
+          <div class="coast-view"><img width="1600" height="900" alt="선택한 차량의 해안도로 주행 장면">
+            <button type="button" aria-label="사진 닫기" autofocus>[[icon:x]]</button>
+          </div>
+          <div class="coast-controls">
+            <button type="button" aria-label="이전 사진">[[icon:arrow-left]]</button>
+            <div aria-live="polite"><strong id="coast-name"></strong><span>AI 연출 이미지</span></div>
+            <button type="button" aria-label="다음 사진">[[icon:arrow-right]]</button>
+          </div>
+        </dialog>'''
+
 def models(prices, detail):
+    if not detail:
+        return comparison(prices)
+
     def model(key):
         v=prices['vehicles'][key]
         photo,w,h,alt={
-            'coco':('coco-side-two-scooters',1000,692,'우도에서 코코를 한 대씩 타는 두 사람'),
             'fami':('fami-white-front-side',1000,799,'출입문을 연 흰색과 노란색 파미의 앞쪽과 옆쪽'),
             'open':('open-pink-front-side',1000,750,'두 자리가 나란히 놓인 분홍색 오픈카')
         }[key]
-        show = f'<p>{PROSE[key]}</p>' if detail else ''
-        link = f'<a class="detail-link" href="/customer-guide/#lesson-{key}">{v["name"]} 교육영상</a>' if detail else f'<a class="detail-link" href="{LINKS[key]}" data-event="vehicle_detail_click" data-vehicle="{key}">{v["name"]} 이용 조건</a>'
-        choose='' if detail else f'<button type="button" class="line-pick" data-model="{key}" hidden>{v["name"]} 요금 계산하기 [[icon:arrow-right]]</button>'
         return f'''<article id="{key}">
-          <figure data-reveal="photo"><img src="/assets/{photo}.webp" width="{w}" height="{h}" alt="{alt}" loading="lazy"></figure><div class="model-title"><h{3 if not detail else 2}>{v["name"]}</h{3 if not detail else 2}><span>{v["style"]}</span></div>
-          {show}{rate(v)}<p class="limit">{v["limit"]}</p>{link}{choose}</article>'''
-    return '<div class="line-up">'+''.join(model(k) for k in (['fami','open'] if detail else ['coco','fami','open']))+'</div><p class="fine illustration">코코나라 차량 사진입니다. 배정되는 차량의 색상은 달라질 수 있어요.</p>'
+          <figure data-reveal="photo"><img src="/assets/{photo}.webp" width="{w}" height="{h}" alt="{alt}" loading="lazy"></figure>
+          <div class="model-title"><h2>{v["name"]}</h2><span>{v["style"]}</span></div>
+          <p>{PROSE[key]}</p>{rate(v)}<p class="limit">{v["limit"]}</p>
+          <a class="detail-link" href="/customer-guide/#lesson-{key}">{v["name"]} 교육영상</a></article>'''
+    return '<div class="line-up">'+''.join(model(k) for k in ['fami','open'])+'</div><p class="fine illustration">코코나라 차량 사진입니다. 배정되는 차량의 색상은 달라질 수 있어요.</p>'
+
 def components(source, route, cfg, read):
     p=cfg['pricing']
     v=p['vehicles']

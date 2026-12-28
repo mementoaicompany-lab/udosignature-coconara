@@ -39,7 +39,9 @@ for route,m in meta.items():
  else:
   check(s.count('class="udo-panorama"')==1 and s.count('class="udo-motion"')==1,route+': expected one local motion banner')
   nav=[a['href'] for t,a in p.tags if t=='a' and a.get('data-placement')=='category']
-  check(nav==['/','/#selection','/#vehicles','/customer-guide/','/location/'],route+': local menu mismatch')
+  check(nav==['/','/#selection','/customer-guide/','/location/','/faq/'],route+': local menu mismatch')
+  models=[a['href'] for t,a in p.tags if t=='a' and a.get('data-placement')=='models']
+  check(models==['/#vehicles','/udo-scooter/','/udo-electric-car/#fami','/udo-electric-car/#open'],route+': vehicle menu')
   check(s.count('id="rental-data"')==1 and s.count('id="basket-open"')==1 and s.count('id="rental-basket"')==1,route+': rental basket')
   check('<button type="button" class="btn" disabled>예약 준비 중</button>' in s,route+': check disabled reservation')
   if 'id="rental-calculator"' in s:
@@ -91,13 +93,20 @@ for f in (D/'assets').glob('*.js'):
   text=f.read_text();check('/brandVisitsV1/' in text and '/visitors/' not in text and '/ferryStatus' not in text,'Visitor write isolation')
   check('if-match' in text and 'host === HOSTS[site]' in text,'Visitor concurrency and host checks')
   continue
+ music=f.read_text()
+ if f.name=='island-family.js':
+  for choice in ("window.localStorage.setItem('udo:music:v1', enabled ? 'on' : 'off')",
+                 "window.sessionStorage.setItem('udo:music-position:v1', String(audio.currentTime))"):
+   check(music.count(choice)==1,'Only the music switch and tab playback time may persist')
+   music=music.replace(choice,'')
+  check(not re.search(r'fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|\.setItem\s*\(', music), 'Unexpected music storage or network write')
  for token in ['firebase.initializeApp','firebase.database','firebase.auth','.setItem(','method:\'POST\'','method:\'PUT\'','method:\'PATCH\'','method:\'DELETE\'']:
   if token=='.setItem(' and f.name=='basket.js':
    text=f.read_text()
    check("const storageKey = 'coconara:plans:v1'" in text and text.count(token)==1 and 'window.localStorage.setItem(storageKey,JSON.stringify(rows))' in text,'Local reservation basket only')
    check(not re.search(r'fetch\(|XMLHttpRequest|sendBeacon|WebSocket', text),'No basket network writes')
    continue
-  check(token not in f.read_text(),'Unapproved writes in '+f.name)
+  check(token not in music,'Unapproved writes in '+f.name)
 if (R/'assets/ferry.js').exists():check("method:'GET'" in (R/'assets/ferry.js').read_text(),'Ferry must remain read-only')
 report=dict(site=C.get('project'),pages=len(files),indexed=len(sm),localReferences=refs,publicBytes=sum(f.stat().st_size for f in D.rglob('*') if f.is_file()),errors=errors)
 import runpy,subprocess

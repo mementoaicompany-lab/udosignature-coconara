@@ -1,4 +1,4 @@
-<div class="picker-head"><h2>종일 대여 예약</h2><button type="button" id="copy-quote" hidden aria-describedby="copy-result"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>요금 복사</button></div>
+<div class="picker-head"><h2>종일 대여 요금</h2><button type="button" id="copy-quote" hidden aria-describedby="copy-result"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>요금 복사</button></div>
 <p id="copy-result" role="status" aria-atomic="true"></p>
 <fieldset id="rental-calculator" disabled>
   <legend class="sr-only">인원과 차종에 따른 대여 요금</legend>
@@ -17,12 +17,12 @@
   <fieldset class="styles">
     <legend>[[icon:car-front]] 차종</legend>
     <div class="choices">
+      <label><input type="radio" name="model" value="coco"{{DEFAULT_COCO}}><span>코코<small>1인 · 스쿠터</small></span></label>
       <label><input type="radio" name="model" value="fami"{{DEFAULT_FAMI}}><span>파미<small>2인 · 앞뒤로</small></span></label>
       <label><input type="radio" name="model" value="open"><span>오픈카<small>2인 · 나란히</small></span></label>
-      <label><input type="radio" name="model" value="coco"{{DEFAULT_COCO}}><span>코코<small>1인 · 스쿠터</small></span></label>
     </div>
   </fieldset>
-  <div class="quick-terms"><b>운전자 만 21~64세</b><span>2종 보통 이상 면허</span><span>막배 1시간 전 반납</span></div>
+  <div class="quick-terms"><a href="/customer-guide/#conditions">운전자 만 21~64세 · 2종 보통 이상</a><a href="/udo-ferry/">반납 시간 확인</a></div>
   <div role="status" aria-atomic="true">
     <p id="day-error" hidden></p>
     <div id="estimate">
@@ -32,7 +32,7 @@
     </div>
   </div>
 </fieldset>
-<noscript><p>정상가 기준 코코는 1대 {{REGULAR_COCO}}, 파미와 오픈카는 각각 1대 {{REGULAR_FAMI}}입니다. 차종별 좌석과 할인 요금은 아래 가격표에서 확인하세요.</p></noscript>
+<noscript><p>정상가 기준 코코는 1대 {{REGULAR_COCO}}, 파미와 오픈카는 각각 1대 {{REGULAR_FAMI}}입니다. 차종별 좌석과 할인 요금은 <a href="/#vehicles">차량 비교</a>에서 확인하세요.</p></noscript>
 <div class="reserve-actions">
 <button type="button" id="basket-add" class="btn" aria-haspopup="dialog" aria-controls="rental-basket" aria-describedby="picker-hint" hidden>[[icon:shopping-bag]] 장바구니 담기</button>
 <button type="button" class="btn preview-open" id="preview-open" aria-haspopup="dialog" aria-controls="rental-preview" hidden>예약 미리보기</button>
