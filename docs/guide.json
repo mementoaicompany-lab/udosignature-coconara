@@ -2,7 +2,7 @@
   "name": "코코나라",
   "url": "https://coconara.udosignature.com/",
   "language": "ko",
-  "lastUpdated": "2026-12-26",
+  "lastUpdated": "2026-12-28",
   "currency": "KRW",
   "knownExceptions": [
     {
@@ -18,9 +18,9 @@
   ],
   "pricing": {
     "checkedAt": "2026-12-26",
-    "source": "코코나라 네이버 플레이스·상품 상세 안내",
+    "source": "코코나라 대여 요금 안내",
     "rentalPeriod": "이용 당일 마지막 배 출항 1시간 전까지 종일 대여",
-    "discountTerms": "코코 할인은 표시한 이용 기간에만 적용됩니다. 각 차종은 할인 옵션이 남아 있을 때만 선착순으로 할인이 적용되며 일반권과 차량, 이용 시간, 혜택이 같습니다.",
+    "discountTerms": "코코 할인은 표시한 이용 기간에만 적용됩니다. 각 차종은 할인 옵션이 남아 있을 때만 선착순으로 할인이 적용되며 일반권과 차량 및 이용 시간이 같습니다.",
     "vehicles": {
       "coco": {
         "name": "코코",
@@ -64,20 +64,20 @@
     "postalCode": "63365"
   },
   "booking": {
-    "product": "https://smartstore.naver.com/udorent/products/5482331427?nt_source=coconara&nt_medium=website&nt_detail=home.guide",
-    "notice": "네이버에서 하우목동항행 배 탑승시각을 먼저 입력한 뒤 이용일과 차종, 대수를 선택하세요. 배표는 별도입니다. 실시간 재고 제공 및 자동 예약은 지원하지 않습니다."
+    "enabled": false,
+    "status": "preview_only",
+    "notice": "예약 준비 중입니다. 예상 요금만 확인할 수 있으며 신청 접수와 결제는 지원하지 않습니다."
   },
   "pages": {
     "홈": "https://coconara.udosignature.com/",
     "우도 전기차": "https://coconara.udosignature.com/udo-electric-car/",
     "우도 스쿠터": "https://coconara.udosignature.com/udo-scooter/",
-    "협력업체 혜택": "https://coconara.udosignature.com/partners/",
     "Q&A": "https://coconara.udosignature.com/faq/",
     "오시는길": "https://coconara.udosignature.com/location/",
     "취소·환불": "https://coconara.udosignature.com/refund/"
   },
-  "ferry": "https://ferry.udosignature.com/",
-  "partners": "https://coconara.udosignature.com/partners/",
+  "pickupAndReturn": "https://coconara.udosignature.com/customer-guide/",
+  "returnDeadline": "https://coconara.udosignature.com/udo-ferry/",
   "map": "https://map.naver.com/p/entry/place/1159900207",
   "talk": "https://talk.naver.com/ct/w4zolf?frm=mnmb#nafullscreen",
   "groups": {

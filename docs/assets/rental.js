@@ -11,7 +11,7 @@
     if (!sale || kstDate() <= sale.dataset.through) return;
     document.querySelectorAll('#coco .limited, .solo .limited').forEach(x => { x.hidden = true; });
     sale.querySelector('strong').textContent = '코코의 시즌 할인 기간이 끝났습니다.';
-    sale.querySelector('p').textContent = '현재 가격과 예약 가능 여부는 네이버 상품에서 확인해 주세요.';
+    sale.querySelector('p').textContent = '아래 금액은 정상가 기준 예상 요금입니다.';
   }
   // Re-evaluate dated labels on detail pages and open calculators across Korean midnight.
   let lastDay = kstDate();
@@ -54,8 +54,6 @@
         .replace(/([한두세네1-4])\s+(명|분|사람|인)/g,'$1$2')
         .replace(/전\s+연령/g,'전연령')
         .replace(/날짜\s*선택(?:이)?\s*(?:안\s*(?:됨|돼요|되요)|불가)/g,'날짜선택')
-        .replace(/(배\s*)?탑승\s*시(?:간|각)|배\s*타는\s*시간|승선\s*시(?:간|각)/g,' 탑승시각 ')
-        .replace(/(쿠폰|품절|추가옵션)/g,' $1 ')
         .replace(/(내돈내산|솔직후기|후기|리뷰|친절)/g,' $1 ')
         .replace(/([1-9])\s*만\s*원/g,'$1만원')
         .replace(/(제주도?|우도|코코나라|전기스쿠터|전동스쿠터|스쿠터|오토바이|바이크|전동차|전기차|[1-4]인[용승]?|[한두세네1-4](?:명|분|사람)|가격|요금|대여|렌트|예약|운전면허|무면허|면허|환불|동승자)/g,' $1 ')
@@ -113,7 +111,6 @@
   if (!el('rental-calculator')) return;
   const config = JSON.parse(el('rental-data').textContent);
   const panel = el('quote');
-  const product = document.querySelector('[data-placement="picker"]').href;
   const companion = el('quote-fleet');
   const closed = day => config.closures.some(item=>item.date===day);
   const validDay = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
@@ -144,8 +141,8 @@
       drivers:selected.reduce((n,v)=>n+v.count,0), currency:'KRW', regular:total('regular'),
       limitedIfAvailable:discountModels.length ? lower : null, discountModels, cocoDiscountPeriod:[config.discountStart,config.discountEnd], terms:config.discountTerms,
       pricingDate:config.checkedAt, conditions:config.conditions,
-      nextStep:'네이버에서 하우목동항행 배 탑승시각을 먼저 입력한 뒤 이용일과 차종, 대수를 선택하세요. 배표는 별도입니다. 예약 전이며 실시간 재고 정보는 제공하지 않습니다.',
-      product,
+      bookingEnabled:false,
+      nextStep:'예약 준비 중입니다. 선택한 조건의 예상 요금만 확인할 수 있습니다. 실제 예약이나 결제는 진행되지 않습니다.',
       link:config.quoteUrl+'#selection~'+[day,guests,selected[0].id].join('~')
     };
   }
@@ -174,8 +171,7 @@
     return ['코코나라 · 우도 종일 대여 예상 요금',q.day+' · '+q.guests+'명',
       q.vehicles.map(v=>v.name+' '+v.count+'대').join(' + ')+' · 운전자 '+q.drivers+'명 필요',
       ...prices, '하우목동항 도보 1분 · 마지막 배 1시간 전 반납',
-      '예약 전 견적이에요. 탑승 조건과 네이버 최종 가격을 확인해 주세요.',
-      '네이버에서 하우목동항행 배 탑승시각을 먼저 입력하세요. 배표는 별도예요.',
+      '예약 준비 중 · 요금 미리보기입니다. 실제 예약이나 결제는 진행되지 않아요.',
       q.link
     ].join('\n');
   }
@@ -236,7 +232,8 @@
     el('amount').textContent = money(discounted ? q.limitedIfAvailable : q.regular);
     el('regular').textContent = discounted
       ? '정상가 합계 ' + money(q.regular) + ' · 선착순 한정 수량'
-      : '비수기 한정 할인 기간 외 · 예약 옵션 확인';
+      : '코코 한정 할인 기간 외';
+    if (preview?.open) describe(q);
     showFleet(q);
     const stage = el('scene-car');
     if (!stage) return;
@@ -251,6 +248,41 @@
     stage.replaceChildren(...q.vehicles.map(v=>vehicleImage(v)));
     window.islandReveal?.(stage,'ride');
   }
+  // Local review only. No form, contact details or submission handler.
+  const openPreview = el('preview-open');
+  const preview = el('rental-preview');
+  function describe(q) {
+    el('preview-date').textContent = new Intl.DateTimeFormat('ko-KR', {
+      dateStyle:'full',timeZone:'Asia/Seoul'
+    }).format(new Date(q.day));
+    el('preview-count').textContent = q.guests+'명 · 운전자 '+q.drivers+'명 필요';
+    el('preview-model').textContent = q.vehicles.map(v=>v.name+' '+v.count+'대').join(' + ');
+    el('preview-base').textContent = money(q.regular);
+    el('preview-sale').hidden = q.limitedIfAvailable == null;
+    el('preview-label').textContent = el('amount-label').textContent;
+    el('preview-discount').textContent = q.limitedIfAvailable == null ? '' : money(q.limitedIfAvailable);
+    el('preview-limits').textContent = q.vehicles.map(v=>v.name+' '+v.limit).join(' · ');
+  }
+  if (openPreview && typeof preview?.showModal==='function') {
+    openPreview.hidden=false;
+    openPreview.addEventListener('click',()=>{
+      refresh();
+      if (!activeQuote) return;
+      describe(activeQuote);
+      preview.showModal();
+    });
+    el('preview-close').addEventListener('click',()=>preview.close());
+    el('preview-edit').addEventListener('click',()=>{
+      preview.close();
+      date.focus();
+    });
+    preview.addEventListener('click',event=>{
+      if(event.target!==preview)return;
+      const rect=preview.getBoundingClientRect();
+      if(event.clientX<rect.left||event.clientX>rect.right||
+         event.clientY<rect.top||event.clientY>rect.bottom)preview.close();
+    });
+  }
   const calculator = el('rental-calculator');
   function refresh() {
     checkSale();
@@ -262,12 +294,8 @@
     if (solo) calculator.querySelector('[value="coco"]').checked = true;
     const invalidDay = closed(date.value) || !validDay(date.value);
     date.setAttribute('aria-invalid',String(invalidDay));
-    const hint = el('picker-hint');
-    if (hint) hint.textContent = invalidDay ? '네이버에서 예약 가능한 날짜를 확인해 주세요.' :
-      party()>2 || (party()>1 && ride()==='coco') ? '하우목동항행 배 탑승시각을 먼저 입력하고 날짜와 차종별 대수를 선택해 주세요.' :
-      '하우목동항행 배 탑승시각을 먼저 입력하고 날짜와 차종을 선택해 주세요.';
-    const label = el('picker-label');
-    if (label) label.textContent = invalidDay ? '네이버에서 다른 날짜 보기' : '네이버에서 예약하기';
+    if (openPreview) openPreview.disabled = invalidDay;
+    if (invalidDay && preview?.open) preview.close();
     if (invalidDay) {
       publishQuote(null);
       const scene = el('scene-car');

@@ -59,9 +59,16 @@ print(f'SEO verification: {count} pages, visible FAQ parity, canonical graph, 2 
 # Parse the exact discovery payload, including its file terminator, before publishing.
 guide=json.loads((R/'docs/guide.json').read_text())
 assert guide['url']==C['baseUrl'] and guide['language']=='ko'
-assert '하우목동항행 배 탑승시각' in guide['booking']['notice']
+assert 'partners' not in guide and 'ferry' not in guide
+assert guide['pickupAndReturn']==C['baseUrl']+'customer-guide/'
+assert guide['returnDeadline']==C['baseUrl']+'udo-ferry/'
+assert guide['pages']=={p['label']:C['baseUrl']+r for r,p in P.items() if not p.get('noindex')}
+assert guide['booking']['enabled'] is False and guide['booking']['status']=='preview_only'
+assert 'product' not in guide['booking'] and '예약 준비 중' in guide['booking']['notice']
 for route in ('','udo-electric-car','udo-scooter','faq'):
- assert '하우목동항행 배 탑승시각' in (R/'docs'/route/'index.html').read_text()
+ page=(R/'docs'/route/'index.html').read_text()
+ assert page.count('id="rental-preview"')==1 and 'class="btn preview-locked" disabled' in page
+ assert '예약 준비 중' in page and '예약 미리보기' in page
 
 # Check that different customer questions no longer share one preview.
 previews=set()

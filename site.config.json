@@ -3,8 +3,6 @@
   "project": "udosignature-coconara",
   "baseUrl": "https://coconara.udosignature.com/",
   "repository": "https://github.com/mementoaicompany-lab/udosignature-coconara",
-  "guideUrl": "https://guide.udosignature.com/",
-  "bookingUrl": "https://smartstore.naver.com/udorent/products/5482331427",
   "inquiryUrl": "https://talk.naver.com/ct/w4zolf?frm=mnmb#nafullscreen",
   "mapUrl": "https://map.naver.com/p/entry/place/1159900207",
   "business": {
@@ -26,7 +24,6 @@
     }
   },
   "sameAs": [
-    "https://smartstore.naver.com/udorent",
     "https://map.naver.com/p/entry/place/1159900207"
   ],
   "naverVerification": "260aa2aa15e1ff47e56bce2d6a76613da4a0f63b",
@@ -39,9 +36,9 @@
   "ferrySource": "https://coconara-52bc4-default-rtdb.firebaseio.com/ferryStatus.json",
   "pricing": {
     "checkedAt": "2026-12-26",
-    "source": "코코나라 네이버 플레이스·상품 상세 안내",
+    "source": "코코나라 대여 요금 안내",
     "rentalPeriod": "이용 당일 마지막 배 출항 1시간 전까지 종일 대여",
-    "discountTerms": "코코 할인은 표시한 이용 기간에만 적용됩니다. 각 차종은 할인 옵션이 남아 있을 때만 선착순으로 할인이 적용되며 일반권과 차량, 이용 시간, 혜택이 같습니다.",
+    "discountTerms": "코코 할인은 표시한 이용 기간에만 적용됩니다. 각 차종은 할인 옵션이 남아 있을 때만 선착순으로 할인이 적용되며 일반권과 차량 및 이용 시간이 같습니다.",
     "vehicles": {
       "coco": {
         "name": "코코",

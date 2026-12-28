@@ -16,7 +16,7 @@ files={p:Page(p.read_text()) for p in D.rglob('*.html')};titles=[];descs=[];refs
 for route,m in meta.items():
  path=D/route if route.endswith('.html') else D/route/'index.html';check(path.exists(),'Missing route: '+route)
  if not path.exists():continue
- s=path.read_text();p=files[path];redirect=m.get('redirect');canonical=redirect or BASE+route
+ s=path.read_text();p=files[path];redirect=m.get('redirect');canonical=BASE+(redirect or route)
  check(len(re.findall(r'<h1(?:\s[^>]*)?>',s))==1,route+': H1')
  check('{{' not in s,route+': unresolved template');check(len(p.ids)==len(set(p.ids)),route+': duplicate ID')
  check(sum(t=='title' for t,a in p.tags)==1,route+': duplicate title element')
@@ -24,13 +24,21 @@ for route,m in meta.items():
  desc=[a['content'] for t,a in p.tags if t=='meta' and a.get('name')=='description'];check(len(desc)==1,route+': description');descs+=desc if not redirect else []
  can=[a.get('href') for t,a in p.tags if t=='link' and a.get('rel')=='canonical'];check(can==[canonical],route+': canonical')
  robots=[a.get('content','') for t,a in p.tags if t=='meta' and a.get('name')=='robots'];check(len(robots)==1 and (('noindex' in robots[0])==bool(C.get('private') or m.get('noindex') or redirect)),route+': indexing policy')
- if redirect:check('location.replace' in s and 'http-equiv="refresh"' in s,route+': redirect fallback')
+ check(not re.search(r'달콤아재|훈데르트|섬소나이|우도\s*시그니처|제휴|쿠폰',s),route+': unrelated promotion')
+ check(not re.search(r'https?://(?!coconara\.)(?:[a-z0-9-]+\.)?udosignature\.com',s),route+': another brand website')
+ check(not re.search('smartstore[.]naver|booking[.]naver|nt_detail|booking_click|checkout[.]js|<form|type="submit"',s),route+': booking must remain disabled')
+ if redirect:
+  check(redirect in meta and not meta[redirect].get('redirect'),route+': missing local redirect destination')
+  check('location.replace' in s and 'http-equiv="refresh"' in s,route+': redirect fallback')
  else:
+  check(s.count('class="udo-panorama"')==1 and s.count('class="udo-motion"')==1,route+': expected one local motion banner')
+  nav=[a['href'] for t,a in p.tags if t=='a' and a.get('data-placement')=='category']
+  check(nav==['/udo-scooter/','/udo-electric-car/','/customer-guide/','/location/','/faq/','/refund/'],route+': local menu mismatch')
   schema=re.findall(r'<script type="application/ld\+json">(.*?)</script>',s);check(bool(schema),route+': structured data')
   for payload in schema:check(json.loads(payload).get('@context')=='https://schema.org',route+': schema JSON')
  for t,a in p.tags:
   if t=='img':check(bool(a.get('alt')) and bool(a.get('width')) and bool(a.get('height')),route+': image metadata')
-  if t=='iframe':check(a.get('src')=='https://guide.udosignature.com/',route+': unauthorized iframe')
+  check(t!='iframe',route+': customer information must stay on site')
   links=[a[k] for k in ['href','src'] if a.get(k)]
   if a.get('srcset'):links += [v.strip().split()[0] for v in a['srcset'].split(',')]
   for href in links:
@@ -46,6 +54,11 @@ for route,m in meta.items():
    if u.fragment and target in files and 'http-equiv="refresh"' not in target.read_text():check(unquote(u.fragment) in files[target].ids,route+': missing anchor '+href)
  check('firebase-app' not in s and 'firebase-auth' not in s,route+': copied admin runtime')
 check(len(titles)==len(set(titles)),'Duplicate page titles');check(len(descs)==len(set(descs)),'Duplicate page descriptions')
+guest=(D/'customer-guide/index.html').read_text()
+for lang in ('en','ja','ms','zh-Hant'):
+ check(f'<div lang="{lang}">' in guest,'Missing customer guidance: '+lang)
+for pattern in ('barcode_*','coupon-*','share-partners*'):
+ check(not list((D/'assets').glob(pattern)),'Unexpected promotion asset: '+pattern)
 check(len(files)==len(meta),'Unexpected stale HTML files')
 sm=[n.text for n in ET.parse(D/'sitemap.xml').findall('.//{*}loc')];expected=[BASE+r for r,m in meta.items() if not (m.get('noindex') or m.get('redirect') or C.get('private'))];check(sm==expected,'Sitemap exact routes')
 if C.get('private'):

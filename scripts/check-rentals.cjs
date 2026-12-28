@@ -18,7 +18,8 @@ for (const [slug,model] of [['udo-scooter','coco'],['udo-electric-car','fami']])
   const total=config.vehicles[model].regular*(model==='coco'?2:1);
   assert.ok(page.includes('id="amount">'+total.toLocaleString('ko-KR')+'원<'));
   assert.ok(page.includes('name="model" value="'+model+'" checked'));
-  assert.ok(page.includes('nt_detail='+slug+'.picker"'));
+  assert.match(page,/class="btn preview-locked" disabled/);
+  assert.doesNotMatch(page,/smartstore|nt_detail/);
 }
 // The first group a visitor sees on the FAQ page matches the guide and the no-JS totals.
 const groups=JSON.parse(fs.readFileSync('docs/guide.json','utf8')).groups;
@@ -27,7 +28,8 @@ assert.equal(groups.maxSeatsPerVehicle,2);
 assert.equal(groups.url,config.quoteUrl+'faq/');
 assert.equal(landing.match(/id="rental-calculator"/g)?.length,1);
 assert.match(landing,/name="guests" value="3" checked/);
-assert.match(landing,/nt_detail=faq.picker"/);
+assert.match(landing,/class="btn preview-locked" disabled/);
+assert.doesNotMatch(landing,/smartstore|nt_detail/);
 assert.ok(landing.includes('id="cars">파미 1대 + 코코 1대<'));
 assert.deepEqual(groups.examples.map(e=>e.people),[3,4]);
 for(const example of groups.examples){
@@ -50,7 +52,6 @@ for(const id of ['rental-calculator','ride-day','day-error','estimate','cars','d
 values.set('rental-data',node({textContent:JSON.stringify(config)}));
 const input={guests:'2',model:'fami'};
 const lookup=s=>{
-  if(s==='[data-placement="picker"]')return {href:'https://smartstore.naver.com/udorent/products/5482331427'};
   if(s==='[value="coco"]')return {set checked(v){if(v)input.model='coco'}};
   const [,field,val]=s.match(/^\[name="(model|guests)"\](?:\[value="([a-z0-9]+)"\]|:checked)$/)||[];
   if(!field)return null;
@@ -76,7 +77,9 @@ vm.runInNewContext(source,{window:win,Date:Day,Image:class {},document:{getEleme
       const regular=pairs*car.regular+solos*coco.regular;
       const lower=pairs*car.discount+solos*(day===nextDay?coco.regular:coco.discount);
       assert.equal(result.link,config.quoteUrl+'#selection~'+[day,guests,guests===1?'coco':model].join('~'));
-      assert.match(result.nextStep,/하우목동항행 배 탑승시각.*이용일.*차종/);
+      assert.match(result.nextStep,/예약 준비 중/);
+      assert.equal(result.bookingEnabled,false);
+      assert.ok(!Object.hasOwn(result,'product'));
       assert.equal(result.drivers,pairs+solos);
       assert.equal(result.regular,regular);
       assert.equal(result.limitedIfAvailable,lower<regular?lower:null);

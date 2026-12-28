@@ -29,11 +29,11 @@ def sales(prices,route):
     start,end=[date.fromisoformat(prices[k]).strftime('%Y.%m.%d') for k in ('discountStart','discountEnd')]
     if route=='udo-electric-car/':
         return f'''<aside class="terms"><strong>파미와 오픈카 모두 선착순 한정 수량</strong>
-        <p>선택한 날짜에 할인 옵션이 남아 있을 때만 할인이 적용됩니다. 일반권과 차량, 이용 시간, 혜택이 같아요. 최종 가격은 네이버 예약 상품에서 확인하세요.</p>
+        <p>선택한 날짜에 할인 옵션이 남아 있을 때만 할인이 적용됩니다. 일반권과 차량 및 이용 시간이 같아요. 현재는 예상 요금만 확인할 수 있어요.</p>
         <small>1대 기준 · {prices['checkedAt']} {prices['source']}</small></aside>'''
     return f'''<aside class="terms" data-through="{prices['discountEnd']}">
     <strong>코코 할인 이용일 {start} – {end}</strong>
-    <p>{escape(prices['discountTerms'])} 날짜별 재고와 최종 요금은 네이버 상품에서 확인해 주세요.</p>
+    <p>{escape(prices['discountTerms'])} 현재는 예상 요금만 확인할 수 있어요.</p>
     <small>1대 기준 · {prices["checkedAt"]} {prices["source"]}</small></aside>'''
 def rate(v):
     return f'''<div class="rate"><span>1대 정상가 <b>{money(v["regular"])}</b></span>
@@ -52,7 +52,7 @@ def models(prices, detail):
           <figure data-reveal="photo"><img src="/assets/{photo}.webp" width="{w}" height="{h}" alt="{alt}" loading="lazy"></figure><div class="model-title"><h{3 if not detail else 2}>{v["name"]}</h{3 if not detail else 2}><span>{v["style"]}</span></div>
           {show}{rate(v)}<p class="limit">{v["limit"]}</p>{link}</article>'''
     return '<div class="line-up">'+''.join(model(k) for k in (['fami','open'] if detail else ['coco','fami','open']))+'</div><p class="fine illustration">코코나라 차량 사진입니다. 배정되는 차량의 색상은 달라질 수 있어요.</p>'
-def components(source, route, cfg, book, read):
+def components(source, route, cfg, read):
     p=cfg['pricing']
     v=p['vehicles']
     if not route or route in ('udo-electric-car/','udo-scooter/','faq/'):
@@ -68,13 +68,12 @@ def components(source, route, cfg, book, read):
         picker=picker.replace('{{BASE_TOTAL}}',money(sum(v[k]['regular']*n for k,n in cars.items())))
         if route:
             picker=f'''<details class="quick-quote" id="quote">
-              <summary><svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.2M12 12h.2M16 12h.2M8 16h.2M12 16h.2M16 16h.2"/></svg>인원·날짜별 요금 계산</summary>
+              <summary><svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.2M12 12h.2M16 12h.2M8 16h.2M12 16h.2M16 16h.2"/></svg>인원·날짜별 요금 미리보기</summary>
               <div class="picker">{picker}</div></details>'''
             source=source.replace('{{DETAIL_QUOTE}}',picker)
         else:
             source=source.replace('{{PICKER}}',picker).replace('{{COAST}}',read('coast'))
             source=source.replace('{{STAGE}}','<div class="scene-car" id="scene-car" data-ids="fami">'+art('fami',True)+'</div>')
-        source=source.replace('{{PICKER_BOOK}}',book('네이버에서 예약하기','picker'))
         data={**p,'closures':cfg['closures'],'conditions':cfg['rules'],'quoteUrl':cfg['baseUrl']+route}
         data['art']={k:list(ART[k]) for k in ART}
         source+='<script type="application/json" id="rental-data">'+dumps(data,ensure_ascii=False).replace('<','\\u003c')+'</script>'
