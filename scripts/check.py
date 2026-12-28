@@ -24,8 +24,14 @@ for route,m in meta.items():
  desc=[a['content'] for t,a in p.tags if t=='meta' and a.get('name')=='description'];check(len(desc)==1,route+': description');descs+=desc if not redirect else []
  can=[a.get('href') for t,a in p.tags if t=='link' and a.get('rel')=='canonical'];check(can==[canonical],route+': canonical')
  robots=[a.get('content','') for t,a in p.tags if t=='meta' and a.get('name')=='robots'];check(len(robots)==1 and (('noindex' in robots[0])==bool(C.get('private') or m.get('noindex') or redirect)),route+': indexing policy')
- check(not re.search(r'달콤아재|훈데르트|섬소나이|우도\s*시그니처|제휴|쿠폰',s),route+': unrelated promotion')
- check(not re.search(r'https?://(?!coconara\.)(?:[a-z0-9-]+\.)?udosignature\.com',s),route+': another brand website')
+ # Cross-store navigation belongs exclusively to the signature route bar.
+ local=re.sub(r'<nav class="udo-route"[^>]*>.*?</nav>', '',s,flags=re.S)
+ if not redirect:
+  check(local!=s,route+': missing shared route bar')
+ check(not re.search(r'달콤아재|훈데르트|섬소나이|우도\s*시그니처|제휴|쿠폰',local),route+': unrelated promotion')
+ if route=='customer-guide/':
+  local=re.sub(r'<video [^>]*src="https://guide[.]udosignature[.]com/training/(?:fami|coco|open)[.]mp4[?]v=[0-9a-f]+"', '',local)
+ check(not re.search(r'https?://(?!coconara\.)(?:[a-z0-9-]+\.)?udosignature\.com',local),route+': another brand website')
  check(not re.search('smartstore[.]naver|booking[.]naver|nt_detail|booking_click|checkout[.]js|<form|type="submit"',s),route+': booking must remain disabled')
  if redirect:
   check(redirect in meta and not meta[redirect].get('redirect'),route+': missing local redirect destination')
@@ -55,6 +61,11 @@ for route,m in meta.items():
  check('firebase-app' not in s and 'firebase-auth' not in s,route+': copied admin runtime')
 check(len(titles)==len(set(titles)),'Duplicate page titles');check(len(descs)==len(set(descs)),'Duplicate page descriptions')
 guest=(D/'customer-guide/index.html').read_text()
+for model in ('fami','open','coco'):
+ check(f'id="lesson-{model}"' in guest and f'guide.udosignature.com/training/{model}.mp4?' in guest, 'Missing lesson: '+model)
+ for file in (f'drive-{model}.mp4',f'drive-{model}.webp',f'lesson-{model}.webp'):
+  asset=D/'assets'/file
+  check(asset.is_file() and 0 < asset.stat().st_size < 750000,'Missing or oversized vehicle media: '+file)
 for lang in ('en','ja','ms','zh-Hant'):
  check(f'<div lang="{lang}">' in guest,'Missing customer guidance: '+lang)
 for pattern in ('barcode_*','coupon-*','share-partners*'):

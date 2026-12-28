@@ -34,6 +34,28 @@ def faq_content():
  return ''.join('<section class="section wrap faq-group"><div class="faq"><h2>'+esc(label)+'</h2>'+''.join('<details><summary>'+esc(q)+'</summary><p>'+esc(a)+'</p></details>' for q,a in items)+'</div></section>' for label,items in groups)
 
 PAGES=json.loads((ROOT/'seo.pages.json').read_text())
+# Owner-hosted training films. Leave the full videos unloaded until requested.
+LESSONS = {
+ 'fami': ('2:42','96dc1c1be2','앞뒤로 앉는 파미의 운행 준비와 주차 방법을 확인하세요.'),
+ 'open': ('2:15','20d6c93814','나란히 앉는 오픈카의 손잡이와 주차 브레이크를 살펴보세요.'),
+ 'coco': ('1:44','92e5e68460','한 명씩 타는 코코의 시동과 균형 잡는 방법을 확인하세요.')
+}
+def lesson_rows(full=False):
+ result=[]
+ for key,(duration,version,note) in LESSONS.items():
+  name=C['pricing']['vehicles'][key]['name']
+  caption=f'<span class="lesson-play" aria-hidden="true"></span><b>{name}</b><span class="lesson-time">{duration}</span>'
+  if full:
+   result.append(f'''<details id="lesson-{key}" class="lesson" name="training">
+    <summary>{caption}</summary>
+    <video controls muted playsinline preload="none" aria-label="{name} 탑승 전 교육영상, 한국어 자막 포함" width="1280" height="720"
+        src="https://guide.udosignature.com/training/{key}.mp4?v={version}" poster="/assets/lesson-{key}.webp"></video>
+    <p>{note}</p>
+   </details>''')
+  else:
+   result.append(f'<a href="/customer-guide/#lesson-{key}">{caption}[[icon:arrow-right]]</a>')
+ return ''.join(result)
+
 def render(route,p):
  canonical=BASE+route
  if p.get('redirect'):
@@ -62,6 +84,10 @@ def render(route,p):
  if route and not p.get('noindex'):schema.append({'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'코코나라','item':BASE},{'@type':'ListItem','position':2,'name':p['label'],'item':canonical}]})
  schema=enrich(schema,C,route,p)
  body=(ROOT/'src'/p['file']).read_text().replace('{{REFUND}}',(ROOT/'src/refund.fragment.html').read_text())
+ if not route:
+  body=body.replace('{{LESSON_LINKS}}',lesson_rows())
+ if route=='customer-guide/':
+  body=body.replace('{{TRAINING}}',read('training').replace('{{LESSONS}}',lesson_rows(True)))
  body=components(body,route,C,read)
  if route in ('udo-scooter/','udo-electric-car/'):
   faq=json.loads((ROOT/'content/faq.json').read_text())
@@ -86,6 +112,8 @@ def render(route,p):
   extras+=f'<link rel="stylesheet" href="{asset_url("assets/travel.css")}">'
  if route in ('','faq/','udo-scooter/','udo-electric-car/'):
   extras+=f'<script src="{asset_url("assets/rental.js")}" defer></script>'
+ if route in ('','customer-guide/'):
+  extras+=f'<script src="{asset_url("assets/drive.js")}" defer></script>'
  extras+=f'<script src="{asset_url("assets/navigation.js")}" defer></script><script src="{asset_url("assets/reveal.js")}" defer></script>'
  extras+=f'<link rel="stylesheet" href="{asset_url("assets/island-family.css")}"><script src="{asset_url("assets/island-family.js")}" defer></script>'
  header=family('coco', not route)+read('header').replace('{{NAV}}',nav)
@@ -116,6 +144,8 @@ facts={'name':C['name'],'url':BASE,'language':'ko','lastUpdated':PAGES['']['upda
  'booking':{'enabled':False,'status':'preview_only','notice':'예약 준비 중입니다. 예상 요금만 확인할 수 있으며 신청 접수와 결제는 지원하지 않습니다.'},
  'pages':{p['label']:BASE+r for r,p in PAGES.items() if not p.get('noindex')},
  'pickupAndReturn':BASE+'customer-guide/','returnDeadline':BASE+'udo-ferry/','map':C['mapUrl'],'talk':C['inquiryUrl']}
+facts['training']=[dict(model=v, title=C['pricing']['vehicles'][v]['name']+' 교육영상',
+ url=BASE+'customer-guide/#lesson-'+v, duration=values[0]) for v,values in LESSONS.items()]
 facts['store']['postalCode']=C['business']['addressStructured']['postalCode']
 # The public guide lists examples, never claims about stock or eligibility.
 v=C['pricing']['vehicles']

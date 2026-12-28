@@ -857,3 +857,97 @@ html:has(#rental-preview[open]){overflow:hidden}
  #rental-preview{padding:16px 18px 10px}
  .preview-fields>div{font-size:14px}
 }
+
+/* The seafront viewfinder uses the same blue and berry controls as the island. */
+.first-stop{background:linear-gradient(150deg,#ebfaff 2%,#c2eeff 55%,#bcefe8 105%)}
+.first-stop .gallery{min-width:0;justify-content:center;gap:0;padding-block:26px 18px}
+.first-stop .garage{gap:clamp(28px,4.5vw,66px)}
+.first-stop .drive-copy h1{margin-top:12px;font-size:clamp(30px,3.69vw,51px)}
+.first-stop .test-ride{
+  position:relative;isolation:isolate;overflow:hidden;background:#98dbff;
+  width:100%;aspect-ratio:16/9;margin-top:20px;border-radius:26px;
+  box-shadow:0 4px 0 #0828551c,0 14px 35px -24px #04397280
+}
+.test-ride .illustrated-coast,.ride-clip,.ride-clip video{
+ position:absolute;inset:0;width:100%;height:100%;min-height:0
+}
+.test-ride .illustrated-coast{isolation:isolate;background:linear-gradient(#93d8ff,#edffff 60%)}
+.test-ride .landscape{height:100%;width:100%;transform:translateX(-50%)}
+.test-ride .scene-car{inset:6% 0 15%}
+.ride-clip{background:#083969}
+.ride-clip video{object-fit:cover}
+.ride-clip:after{position:absolute;inset:70% 0 0;content:"";pointer-events:none;background:linear-gradient(transparent,#04152582)}
+.ride-clip span{position:absolute;z-index:1;left:17px;bottom:12px;color:white;font-size:13px;font-weight:800;text-shadow:0 1px 3px #001e3f}
+.ride-player,.ride-switch{
+ position:absolute;z-index:3;right:12px;display:grid;place-items:center;
+ border-radius:40px;box-shadow:0 2px 12px #09224328
+}
+.ride-switch{top:12px;min-height:40px;padding:0 16px;background:#fff;color:var(--navy);font-size:14px;font-weight:800}
+.ride-player{bottom:12px;width:44px;height:44px;background:var(--sun);color:#042b58}
+.ride-player:not(.is-playing) path+path,.ride-player.is-playing path:first-child{display:none}
+.ride-switch:hover{background:var(--blush);color:var(--pink)}
+.ride-player:hover{background:#ffe68c}
+.first-stop .gallery-caption{
+  color:var(--navy);display:flex;align-self:stretch;justify-content:space-between;
+  padding:6px 3px 0;min-height:44px;margin:0;border-radius:0;background:none;gap:6px;font-size:15px
+}
+.first-stop .gallery-caption b{color:var(--navy);padding-left:0;border-left:0}
+.gallery-caption b .lucide{background:var(--sun);border-radius:50%;padding:2px;width:21px;height:21px}
+.before-drive{background:#073870;color:white}
+.before-drive .wrap,.driver-school{
+  display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,6vw,85px);
+  align-items:center;padding-block:clamp(36px,5vw,72px)
+}
+.before-drive h2,.driver-school h2{font-size:clamp(26px,2.7vw,40px)}
+.before-drive p,.driver-school p{margin-top:16px;max-width:31em;line-height:1.8}
+.before-drive p{color:#d7f4ff}
+.lesson-links a,.lesson summary{
+  display:flex;justify-content:flex-start;align-items:center;gap:14px;
+  text-decoration:none;font-size:21px;min-height:73px;font-weight:800;padding:10px 4px
+}
+.lesson-links a{border-bottom:1px solid #ffffff4f;color:white}
+.lesson-links a:first-child{border-top:1px solid #ffffff4f}
+.lesson-time{font-size:16px;margin-left:auto;font-variant-numeric:tabular-nums}
+.lesson-play{width:38px;height:38px;display:grid;place-items:center;border-radius:100%;background:var(--sun);flex:none}
+.lesson-play:after{content:"";border:7px solid transparent;border-left:11px solid var(--navy);margin-right:-10px;border-radius:2px}
+.lesson-links a:hover{color:var(--sun)}
+.lesson summary:after{margin:0}
+.lesson[open] summary{color:var(--pink)}
+.lesson video{background:var(--navy);aspect-ratio:16/9;border-radius:16px}
+.lesson>p{margin:10px 0 18px;font-size:15px;color:var(--quiet)}
+.driver-school{border-top:1px solid var(--line);align-items:start}
+.review-line p{font-size:16px;margin-top:8px;color:var(--quiet)}
+@media(prefers-reduced-motion:no-preference){
+ .lesson-links .lucide,.lesson-play{transition:transform .24s cubic-bezier(.2,.8,.28,1)}
+ .lesson-links a:hover .lucide{transform:translateX(4px)}
+ .lesson-links a:hover .lesson-play{transform:scale(1.09)}
+ .test-ride>:is(.illustrated-coast,.ride-clip):not([hidden]){animation:ride-focus .29s ease-out}
+}
+@keyframes ride-focus{from{opacity:.55;transform:scale(1.02)}to{opacity:1;transform:none}}
+@media(max-width:1110px) and (min-width:801px){
+ .first-stop .garage{gap:20px}
+ .first-stop .gallery-caption{font-size:14px}
+ .first-stop .drive-copy h1{font-size:3.62vw}
+ .drive-links{gap:6px}
+ .first-stop .drive-links a{font-size:14px}
+}
+@media(max-width:800px){
+ .first-stop .gallery{background:none;padding:19px 0 0;width:min(590px,calc(100% - 28px));margin:auto}
+ .first-stop .test-ride{margin-top:15px;border-radius:20px}
+ .first-stop .drive-copy h1{font-size:clamp(23px,7.1vw,40px);margin-top:10px}
+ .first-stop .gallery-caption{font-size:14px;padding:4px 1px 0;min-height:46px}
+ .first-stop .gallery-caption b{font-size:14px}
+ .ride-switch{font-size:13px;padding-inline:12px;top:auto;bottom:12px;right:61px;min-height:38px}
+ .ride-player{bottom:9px;right:9px}
+ .ride-clip span{left:12px;bottom:8px;font-size:12px}
+ .before-drive .wrap,.driver-school{grid-template-columns:minmax(0,1fr);gap:22px}
+ .before-drive p,.driver-school p{font-size:16px;margin-top:12px}
+ .lesson-links a,.lesson summary{min-height:64px;font-size:18px;gap:12px}
+ .lesson-play{width:34px;height:34px}
+}
+@media(max-width:370px){
+ .first-stop .drive-links{gap:7px}
+ .first-stop .drive-links a{font-size:13px}
+ .first-stop .gallery-caption,.first-stop .gallery-caption b{font-size:13px}
+ .first-stop .gallery-caption b .lucide{display:none}
+}

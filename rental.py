@@ -47,7 +47,7 @@ def models(prices, detail):
             'open':('open-pink-front-side',1000,750,'두 자리가 나란히 놓인 분홍색 오픈카')
         }[key]
         show = f'<p>{PROSE[key]}</p>' if detail else ''
-        link = '' if detail else f'<a class="detail-link" href="{LINKS[key]}" data-event="vehicle_detail_click" data-vehicle="{key}">{v["name"]} 이용 조건</a>'
+        link = f'<a class="detail-link" href="/customer-guide/#lesson-{key}">{v["name"]} 교육영상</a>' if detail else f'<a class="detail-link" href="{LINKS[key]}" data-event="vehicle_detail_click" data-vehicle="{key}">{v["name"]} 이용 조건</a>'
         return f'''<article id="{key}">
           <figure data-reveal="photo"><img src="/assets/{photo}.webp" width="{w}" height="{h}" alt="{alt}" loading="lazy"></figure><div class="model-title"><h{3 if not detail else 2}>{v["name"]}</h{3 if not detail else 2}><span>{v["style"]}</span></div>
           {show}{rate(v)}<p class="limit">{v["limit"]}</p>{link}</article>'''

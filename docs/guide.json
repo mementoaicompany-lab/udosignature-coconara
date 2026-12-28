@@ -80,6 +80,26 @@
   "returnDeadline": "https://coconara.udosignature.com/udo-ferry/",
   "map": "https://map.naver.com/p/entry/place/1159900207",
   "talk": "https://talk.naver.com/ct/w4zolf?frm=mnmb#nafullscreen",
+  "training": [
+    {
+      "model": "fami",
+      "title": "파미 교육영상",
+      "url": "https://coconara.udosignature.com/customer-guide/#lesson-fami",
+      "duration": "2:42"
+    },
+    {
+      "model": "open",
+      "title": "오픈카 교육영상",
+      "url": "https://coconara.udosignature.com/customer-guide/#lesson-open",
+      "duration": "2:15"
+    },
+    {
+      "model": "coco",
+      "title": "코코 교육영상",
+      "url": "https://coconara.udosignature.com/customer-guide/#lesson-coco",
+      "duration": "1:44"
+    }
+  ],
   "groups": {
     "url": "https://coconara.udosignature.com/faq/",
     "maxSeatsPerVehicle": 2,

@@ -8,11 +8,21 @@
         </div>
         <h1 id="opening">우도 전기차<span>·</span>스쿠터 대여</h1>
       </div>
-      <div class="illustrated-coast">
-        {{COAST}}
-        {{STAGE}}
-        <a class="gallery-caption" href="#vehicles"><span id="model-caption">파미 · 앞뒤로 앉는 2인승 전기차</span><b>차종 비교 [[icon:chevron-down]]</b></a>
+      <div class="test-ride">
+        <div class="illustrated-coast">
+          {{COAST}}
+          {{STAGE}}
+        </div>
+        <div class="ride-clip" hidden>
+          <video muted playsinline preload="none" disablepictureinpicture aria-label="파미를 타고 우도 해안도로를 달리는 모습"></video>
+          <span>AI 연출 영상</span>
+          <button class="ride-player" type="button" aria-label="주행 영상 재생">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M5 2.5v15l13-7.5z"/><path d="M5 3h3v14H5zm7 0h3v14h-3z"/></svg>
+          </button>
+        </div>
+        <button type="button" class="ride-switch" hidden>주행 영상 보기</button>
       </div>
+      <a class="gallery-caption" href="#vehicles"><span id="model-caption">파미 · 앞뒤로 앉는 2인승 전기차</span><b>차종 비교 [[icon:chevron-down]]</b></a>
     </div>
     <div class="picker" id="selection" tabindex="-1">{{PICKER}}</div>
   </div>
@@ -24,7 +34,7 @@
   <a href="/location/">[[icon:map-pin]] 매장 위치</a>
 </div>
 <section class="wrap section show-floor" id="vehicles" tabindex="-1">
-  <h2>한 대씩 탈까요, <em>같이 탈까요?</em></h2>
+  <h2>한 대씩 탈까요, 같이 탈까요?</h2>
   <p>코코는 한 명씩, 파미와 오픈카는 두 명이 함께 타요. 예약 전 운전자와 동승자 모두 탑승 조건을 확인해 주세요.</p>
   {{MODELS}}
   {{SALE}}
@@ -37,11 +47,23 @@
     <p class="fine">종일 정상가 합계 · 할인 옵션은 날짜별로 달라요.</p>
   </div>
 </section>
+<section class="before-drive">
+  <div class="wrap">
+    <div class="drive-notes">
+      <h2>출발 전, 내 차 조작법부터</h2>
+      <p>코코나라는 매일 아침과 저녁에 차를 씻고 점검해요. 매장에 오기 전 영상을 보고, 현장에서는 출발과 정지, 주차를 직원과 함께 연습해 보세요.</p>
+    </div>
+    <div class="lesson-links">
+      {{LESSON_LINKS}}
+    </div>
+  </div>
+</section>
 <section class="wrap section meet" id="arrival"><div>
   <h2>도착은 <em>하우목동항</em>으로</h2>
   <p>성산항에서 배에 오르기 전, 하우목동항행인지 물어보세요. 코코나라는 배에서 내려 걸어서 약 1분 거리에 있어요.</p>
   <p class="address"><b>제주시 우도면 우목길 105</b><br>수령과 반납은 같은 매장에서 해요.</p>
   <div class="actions"><a class="btn secondary" href="https://map.naver.com/p/entry/place/1159900207" data-event="map_click">[[icon:map]] 네이버 지도</a><a href="/customer-guide/">[[icon:calendar-check]] 차량 수령과 반납</a></div>
 </div><figure><img src="/assets/store.webp" width="540" height="960" alt="우목길에 있는 코코나라 매장 간판과 입구" loading="lazy"></figure></section>
-<section class="wrap review-line" id="customer-reviews"><h2>다녀온 분들의 후기</h2><div class="actions">
+<section class="wrap review-line" id="customer-reviews">
+  <div><h2>방송에서 만난 코코나라</h2><p>〈환승연애 시즌 3〉와 〈체인지 데이즈 시즌 2〉에 소개됐어요.</p></div><div class="actions">
 <a href="https://m.place.naver.com/place/1159900207/review/visitor" rel="noopener noreferrer" target="_blank">네이버 방문자 리뷰 [[icon:arrow-up-right]]</a></div></section>
