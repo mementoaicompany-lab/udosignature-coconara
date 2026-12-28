@@ -48,9 +48,10 @@ def models(prices, detail):
         }[key]
         show = f'<p>{PROSE[key]}</p>' if detail else ''
         link = f'<a class="detail-link" href="/customer-guide/#lesson-{key}">{v["name"]} 교육영상</a>' if detail else f'<a class="detail-link" href="{LINKS[key]}" data-event="vehicle_detail_click" data-vehicle="{key}">{v["name"]} 이용 조건</a>'
+        choose='' if detail else f'<button type="button" class="line-pick" data-model="{key}" hidden>{v["name"]} 요금 계산하기 [[icon:arrow-right]]</button>'
         return f'''<article id="{key}">
           <figure data-reveal="photo"><img src="/assets/{photo}.webp" width="{w}" height="{h}" alt="{alt}" loading="lazy"></figure><div class="model-title"><h{3 if not detail else 2}>{v["name"]}</h{3 if not detail else 2}><span>{v["style"]}</span></div>
-          {show}{rate(v)}<p class="limit">{v["limit"]}</p>{link}</article>'''
+          {show}{rate(v)}<p class="limit">{v["limit"]}</p>{link}{choose}</article>'''
     return '<div class="line-up">'+''.join(model(k) for k in (['fami','open'] if detail else ['coco','fami','open']))+'</div><p class="fine illustration">코코나라 차량 사진입니다. 배정되는 차량의 색상은 달라질 수 있어요.</p>'
 def components(source, route, cfg, read):
     p=cfg['pricing']

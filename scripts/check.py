@@ -60,6 +60,12 @@ for route,m in meta.items():
    if u.fragment and target in files and 'http-equiv="refresh"' not in target.read_text():check(unquote(u.fragment) in files[target].ids,route+': missing anchor '+href)
  check('firebase-app' not in s and 'firebase-auth' not in s,route+': copied admin runtime')
 check(len(titles)==len(set(titles)),'Duplicate page titles');check(len(descs)==len(set(descs)),'Duplicate page descriptions')
+home=(D/'index.html').read_text()
+check('/assets/showroom.css?' in home and home.count('class="film-steps" hidden')==1, 'Rental film controls')
+check(set(re.findall(r'button type="button" class="line-pick" data-model="(.*?)"',home))==set(C['pricing']['vehicles']),'Model quote shortcuts')
+check(set(re.findall(r'button type="button" data-guests="(.*?)"',home))=={'3','4'},'Group quote shortcuts')
+for model in ('fami-pink','open-pink','pink-coco'):
+ check((D/'assets'/(model+'.webp')).is_file(), 'Missing selectable car artwork '+model)
 guest=(D/'customer-guide/index.html').read_text()
 for model in ('fami','open','coco'):
  check(f'id="lesson-{model}"' in guest and f'guide.udosignature.com/training/{model}.mp4?' in guest, 'Missing lesson: '+model)

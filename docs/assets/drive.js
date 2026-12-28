@@ -18,7 +18,116 @@
   let wantsPlayback = showFilm;
   let userPaused = false;
 
+  const stepper = frame.querySelector('.film-steps');
+  const progress = frame.querySelector('.film-progress');
+  const title = frame.querySelector('.film-title');
+  const index = frame.querySelector('.film-index b');
+  const picker = document.getElementById('rental-calculator');
+  if (!picker || !stepper || picker.disabled) return;
+  const group = [...picker.querySelectorAll('input[name=guests]')];
+  const models = [...picker.querySelectorAll('input[name=model]')];
+  const names = JSON.parse(document.getElementById('rental-data').textContent).vehicles;
+  const theatre = frame.closest('.first-stop');
+  const goal = document.getElementById('selection');
+
+  // Both the reel and the quote use the native radio change handler. Never
+  // silently change a solo party to a couple when browsing two-seaters.
+  function step(direction) {
+    if (picker.disabled || stepper.hidden) return;
+    const selected = models.findIndex(radio=>radio.checked);
+    models[(selected+direction+models.length)%models.length].click();
+  }
+  stepper.children[0].onclick=()=>step(-1);
+  stepper.children[1].onclick=()=>step(1);
+  let swipe;
+  frame.addEventListener('pointerdown',e=>{
+    swipe = e.isPrimary && e.pointerType!=='mouse' && !e.target.closest('button')
+      ? {id:e.pointerId,x:e.clientX,y:e.clientY} : null;
+  });
+  frame.addEventListener('pointerup',e=>{
+    if (!swipe || swipe.id!==e.pointerId) return;
+    const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+    swipe=null;
+    if (Math.abs(dx)>Math.max(40,Math.abs(dy)*1.6)) step(dx<0?1:-1);
+  });
+  frame.addEventListener('pointercancel',()=>{swipe=null});
+
+  for (const button of document.querySelectorAll('.line-pick, .party-options button[data-guests]')) {
+    button.hidden=false;
+    button.onclick = ()=>{
+      const party = group.find(radio=>radio.value===button.dataset.guests);
+      const model = models.find(radio=>radio.value===button.dataset.model);
+      if (party) {
+        party.click();
+        if (models.find(radio=>radio.checked).value==='coco') models[0].click();
+      }
+      if (model) {
+        if (model.disabled) return;
+        model.click();
+      }
+      goal.focus({preventScroll:true});
+      const section = theatre.offsetHeight<=innerHeight-20 ? theatre : goal;
+      section.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
+    };
+  }
+
+  function refreshControls() {
+    const isSolo=group[0].checked;
+    stepper.hidden=isSolo||picker.disabled;
+    document.querySelectorAll('.line-pick').forEach(button=>{
+      const unavailable=isSolo&&button.dataset.model!=='coco';
+      button.disabled=unavailable;
+      button.firstChild.textContent=unavailable?'두 명부터 이용 가능 ':names[button.dataset.model].name+' 요금 계산하기 ';
+    });
+  }
+  picker.addEventListener('input',refreshControls);
+  window.addEventListener('pageshow',refreshControls);
+  refreshControls();
+
+  let playhead=null;
+  function filmTime() {
+    playhead=null;
+    const fraction=player.duration>0 ? player.currentTime/player.duration : 0;
+    progress.firstElementChild.style.transform='scaleX('+fraction+')';
+    if (!reduced.matches && !player.paused && !player.ended && !film.hidden && !document.hidden) {
+      playhead=requestAnimationFrame(filmTime);
+    }
+  }
+  function repaintTime(){
+    if(playhead!==null)cancelAnimationFrame(playhead);
+    filmTime();
+  }
+
+  function updateTitles() {
+    const keys=stage.dataset.ids.split('+');
+    const current=keys.map(k=>names[k].name).join(' + ');
+    index.textContent=String(models.findIndex(r=>r.value===keys[0])+1).padStart(2,'0');
+    frame.dataset.vehicle=keys[0];
+    frame.querySelector('.film-seats').textContent=keys.length>1?'2인승 전기차와 1인승 스쿠터':names[keys[0]].style;
+    if(title.textContent!==current){
+      title.textContent=current;
+      if(!reduced.matches) {
+        const timing={duration:440,easing:'cubic-bezier(.16,1,.3,1)'};
+        title.animate?.([{transform:'translateY(25%)',opacity:0},{transform:'none',opacity:1}],timing);
+        (film.hidden?drawing:film).animate?.([{opacity:.6,transform:'scale(1.025)'},{opacity:1,transform:'none'}],timing);
+      }
+    }
+    refreshControls();
+  }
+
+  const amount=document.getElementById('amount');
+  let lastAmount=amount.textContent;
+  new MutationObserver(()=>{
+    if(lastAmount!==amount.textContent&&!reduced.matches){
+      amount.animate?.([{transform:'translateY(6px)',opacity:.3},{transform:'none',opacity:1}],
+        {duration:250,easing:'ease-out'});
+    }
+    lastAmount=amount.textContent;
+    refreshControls();
+  }).observe(amount,{childList:true});
+
   function status() {
+    repaintTime();
     const playing = !player.paused && !player.ended;
     toggle.classList.toggle('is-playing',playing);
     toggle.setAttribute('aria-label', playing ? '주행 영상 멈추기' : player.ended ? '주행 영상 다시 보기' : '주행 영상 재생');
@@ -36,6 +145,7 @@
   }
   function displayMode() {
     film.hidden = !showFilm;
+    progress.hidden = !showFilm || reduced.matches;
     drawing.hidden = showFilm;
     switcher.textContent = showFilm ? '차량 그림 보기' : '주행 영상 보기';
     switcher.hidden = false;
@@ -57,16 +167,18 @@
     }
     if (stage.dataset.ids.includes('+')) {
       player.pause();
-      film.hidden = switcher.hidden = true;
+      film.hidden = switcher.hidden = progress.hidden = true;
       drawing.hidden = false;
     } else displayMode();
+    updateTitles();
   }
   player.addEventListener('ended',()=>{wantsPlayback=false;status()});
+  player.addEventListener('playing',status);
   player.addEventListener('play',status);
   player.addEventListener('pause',status);
   player.addEventListener('error',()=>{
     if (!player.hasAttribute('src')) return;
-    film.hidden = switcher.hidden = true;
+    film.hidden = switcher.hidden = progress.hidden = true;
     drawing.hidden = false;
   });
   switcher.addEventListener('click',()=>{

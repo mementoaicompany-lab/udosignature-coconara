@@ -1,14 +1,14 @@
 <section class="first-stop" aria-labelledby="opening">
-  <div class="wrap garage">
-    <div class="gallery">
-      <div class="drive-copy">
-        <div class="drive-links">
-          <a class="harbor-link" href="/location/">[[icon:map-pin]] 하우목동항에서 도보 1분</a>
-          <a class="compare-link" href="#selection">요금 계산 [[icon:chevron-down]]</a>
-        </div>
-        <h1 id="opening">우도 전기차<span>·</span>스쿠터 대여</h1>
+  <div class="garage">
+    <div class="showroom-head">
+      <div class="drive-stop">
+        <a href="/location/">[[icon:map-pin]] 하우목동항 도보 1분</a>
+        <a href="#vehicles">차종 비교 [[icon:chevron-down]]</a>
       </div>
-      <div class="test-ride">
+      <h1 id="opening">우도 전기차<span>·</span>스쿠터 대여</h1>
+    </div>
+    <div class="drive-theatre">
+      <div class="test-ride" data-vehicle="fami">
         <div class="illustrated-coast">
           {{COAST}}
           {{STAGE}}
@@ -21,10 +21,24 @@
           </button>
         </div>
         <button type="button" class="ride-switch" hidden>주행 영상 보기</button>
+        <div class="film-caption">
+          <div>
+            <p class="film-index" aria-hidden="true"><b>01</b><i></i>03</p>
+            <strong class="film-title" aria-hidden="true">파미</strong>
+            <p class="film-seats" aria-hidden="true">앞뒤로 앉는 2인승 전기차</p>
+            <span id="model-caption" class="sr-only">파미 · 앞뒤로 앉는 2인승 전기차</span>
+          </div>
+          <div class="film-steps" hidden>
+            <button type="button" aria-label="이전 차종">[[icon:arrow-left]]</button>
+            <button type="button" aria-label="다음 차종">[[icon:arrow-right]]</button>
+          </div>
+        </div>
+        <div class="film-progress" hidden><i></i></div>
       </div>
-      <a class="gallery-caption" href="#vehicles"><span id="model-caption">파미 · 앞뒤로 앉는 2인승 전기차</span><b>차종 비교 [[icon:chevron-down]]</b></a>
     </div>
-    <div class="picker" id="selection" tabindex="-1">{{PICKER}}</div>
+    <div class="picker" id="selection" tabindex="-1">
+      {{PICKER}}
+    </div>
   </div>
 </section>
 <div class="wrap essentials">
@@ -34,7 +48,7 @@
   <a href="/location/">[[icon:map-pin]] 매장 위치</a>
 </div>
 <section class="wrap section show-floor" id="vehicles" tabindex="-1">
-  <h2>한 대씩 탈까요, 같이 탈까요?</h2>
+  <h2>한 대씩 탈까요, <em>같이 탈까요?</em></h2>
   <p>코코는 한 명씩, 파미와 오픈카는 두 명이 함께 타요. 예약 전 운전자와 동승자 모두 탑승 조건을 확인해 주세요.</p>
   {{MODELS}}
   {{SALE}}
@@ -42,8 +56,8 @@
 <section class="wrap seat-plans" id="party">
   <div><h2>세 명, 네 명이라면?</h2><p>코코나라는 1인승과 2인승만 대여해요. 세 분 이상이면 운전할 수 있는 분이 최소 두 명 필요해요.</p><a href="#selection" class="text-link">인원별 요금 계산 [[icon:arrow-right]]</a></div>
   <div class="party-options">
-    <div><strong>3명</strong><span>전기차 1대 + 코코 1대</span><b>{{TRIO}}</b></div>
-    <div><strong>4명</strong><span>2인승 전기차 2대</span><b>{{FOUR}}</b></div>
+    <div><strong>3명</strong><span>전기차 1대 + 코코 1대</span><b>{{TRIO}}</b><button type="button" data-guests="3" aria-label="3명 조합으로 요금 계산" hidden>[[icon:arrow-right]]</button></div>
+    <div><strong>4명</strong><span>2인승 전기차 2대</span><b>{{FOUR}}</b><button type="button" data-guests="4" aria-label="4명 조합으로 요금 계산" hidden>[[icon:arrow-right]]</button></div>
     <p class="fine">종일 정상가 합계 · 할인 옵션은 날짜별로 달라요.</p>
   </div>
 </section>
