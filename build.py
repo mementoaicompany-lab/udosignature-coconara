@@ -1,5 +1,6 @@
 """Dependency-free static build. Edit src/, site.config.json and assets/, then python3 build.py."""
 from pathlib import Path
+from island_family import family
 from symbols import symbols
 from visitor_widget import widget
 import json,html,shutil,hashlib
@@ -99,9 +100,10 @@ def render(route,p):
  if route in ('','faq/','udo-scooter/','udo-electric-car/'):
   extras+=f'<script src="{asset_url("assets/rental.js")}" defer></script>'
  extras+=f'<script src="{asset_url("assets/navigation.js")}" defer></script><script src="{asset_url("assets/reveal.js")}" defer></script>'
+ extras+=f'<link rel="stylesheet" href="{asset_url("assets/island-family.css")}"><script src="{asset_url("assets/island-family.js")}" defer></script>'
  if route: nav+=navlink('customer-guide/','예약 고객 안내')
  headlink=booking("네이버 예약","header") if route else '<a class="head-map" href="/customer-guide/" data-event="guide_click">[[icon:ticket-percent]] 예약 고객 안내</a>'
- header=read('header').replace('{{NAV}}',nav).replace('{{HEADBOOK}}',headlink)
+ header=family('coco', not route)+read('header').replace('{{NAV}}',nav).replace('{{HEADBOOK}}',headlink)
  footer=read('footer').replace('{{COUNTER}}',widget(C['visitorCounter']['site'],PATH,route=='404.html')).replace('{{BUSINESS}}',business).replace('{{HOURS}}',esc(b["openingHours"])).replace('{{INQUIRY}}',C['inquiryUrl']).replace('{{MOBILEBOOK}}',booking('네이버 예약','mobile'))
  if not p.get('noindex'):
   body+=(f'<div class="wrap editorial-source"><p>코코나라 매장 안내 · <time datetime="{p["updatedAt"]}">{p["updatedAt"]}</time> 수정</p>'

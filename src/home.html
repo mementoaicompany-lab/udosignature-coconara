@@ -2,16 +2,19 @@
   <div class="wrap garage">
     <div class="gallery">
       <div class="drive-copy">
-        <a class="harbor-link" href="/location/">[[icon:map-pin]] 하우목동항에서 도보 1분</a>
+        <div class="drive-links">
+          <a class="harbor-link" href="/location/">[[icon:map-pin]] 하우목동항에서 도보 1분</a>
+          <a class="compare-link" href="#selection">요금·예약 [[icon:chevron-down]]</a>
+        </div>
         <h1 id="opening">우도 전기차<span>·</span>스쿠터 대여</h1>
       </div>
       <div class="illustrated-coast">
         {{COAST}}
         {{STAGE}}
-        <span class="gallery-caption" id="model-caption">파미 · 앞뒤로 앉는 2인승 전기차</span>
+        <a class="gallery-caption" href="#vehicles"><span id="model-caption">파미 · 앞뒤로 앉는 2인승 전기차</span><b>차종 비교 [[icon:chevron-down]]</b></a>
       </div>
     </div>
-    <div class="picker" id="selection">{{PICKER}}</div>
+    <div class="picker" id="selection" tabindex="-1">{{PICKER}}</div>
   </div>
 </section>
 <div class="wrap essentials">
@@ -20,14 +23,14 @@
   <div>{{CLOCK}}<span>반납 마감</span><b>마지막 배 1시간 전</b></div>
   <a href="/location/">[[icon:map-pin]] 매장 위치</a>
 </div>
-<section class="wrap section show-floor" id="vehicles">
-  <h2>한 대씩 탈까요, 같이 탈까요?</h2>
-  <p>코코는 한 명씩, 파미와 오픈카는 두 명이 함께 타요. 차종별 신체 조건과 동승자 적용 기준을 예약 전에 확인해 주세요.</p>
+<section class="wrap section show-floor" id="vehicles" tabindex="-1">
+  <h2>한 대씩 탈까요, <em>같이 탈까요?</em></h2>
+  <p>코코는 한 명씩, 파미와 오픈카는 두 명이 함께 타요. 예약 전 운전자와 동승자 모두 탑승 조건을 확인해 주세요.</p>
   {{MODELS}}
   {{SALE}}
 </section>
 <section class="wrap seat-plans" id="party">
-  <div><h2>세 명, 네 명이라면?</h2><p>코코나라는 1인승과 2인승만 대여해요. 세 분 이상이면 운전할 수 있는 분이 최소 두 명 필요해요.</p></div>
+  <div><h2>세 명, 네 명이라면?</h2><p>코코나라는 1인승과 2인승만 대여해요. 세 분 이상이면 운전할 수 있는 분이 최소 두 명 필요해요.</p><a href="#selection" class="text-link">인원별 요금 계산 [[icon:arrow-right]]</a></div>
   <div class="party-options">
     <div><strong>3명</strong><span>전기차 1대 + 코코 1대</span><b>{{TRIO}}</b></div>
     <div><strong>4명</strong><span>2인승 전기차 2대</span><b>{{FOUR}}</b></div>
