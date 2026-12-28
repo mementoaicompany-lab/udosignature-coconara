@@ -39,7 +39,11 @@ for route,m in meta.items():
  else:
   check(s.count('class="udo-panorama"')==1 and s.count('class="udo-motion"')==1,route+': expected one local motion banner')
   nav=[a['href'] for t,a in p.tags if t=='a' and a.get('data-placement')=='category']
-  check(nav==['/udo-scooter/','/udo-electric-car/','/customer-guide/','/location/','/faq/','/refund/'],route+': local menu mismatch')
+  check(nav==['/','/#selection','/#vehicles','/customer-guide/','/location/'],route+': local menu mismatch')
+  check(s.count('id="rental-data"')==1 and s.count('id="basket-open"')==1 and s.count('id="rental-basket"')==1,route+': rental basket')
+  check('<button type="button" class="btn" disabled>예약 준비 중</button>' in s,route+': check disabled reservation')
+  if 'id="rental-calculator"' in s:
+   check('id="month-grid"' in s and 'id="basket-add"' in s,route+': missing reservation calendar')
   schema=re.findall(r'<script type="application/ld\+json">(.*?)</script>',s);check(bool(schema),route+': structured data')
   for payload in schema:check(json.loads(payload).get('@context')=='https://schema.org',route+': schema JSON')
  for t,a in p.tags:
@@ -88,6 +92,11 @@ for f in (D/'assets').glob('*.js'):
   check('if-match' in text and 'host === HOSTS[site]' in text,'Visitor concurrency and host checks')
   continue
  for token in ['firebase.initializeApp','firebase.database','firebase.auth','.setItem(','method:\'POST\'','method:\'PUT\'','method:\'PATCH\'','method:\'DELETE\'']:
+  if token=='.setItem(' and f.name=='basket.js':
+   text=f.read_text()
+   check("const storageKey = 'coconara:plans:v1'" in text and text.count(token)==1 and 'window.localStorage.setItem(storageKey,JSON.stringify(rows))' in text,'Local reservation basket only')
+   check(not re.search(r'fetch\(|XMLHttpRequest|sendBeacon|WebSocket', text),'No basket network writes')
+   continue
   check(token not in f.read_text(),'Unapproved writes in '+f.name)
 if (R/'assets/ferry.js').exists():check("method:'GET'" in (R/'assets/ferry.js').read_text(),'Ferry must remain read-only')
 report=dict(site=C.get('project'),pages=len(files),indexed=len(sm),localReferences=refs,publicBytes=sum(f.stat().st_size for f in D.rglob('*') if f.is_file()),errors=errors)

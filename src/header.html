@@ -1,8 +1,41 @@
 <header class="mast site-header">
   <div class="wrap mast-bar">
     <a class="logo" href="/" aria-label="우도 코코나라 홈"><img src="/assets/wordmark.jpg" width="400" height="90" alt="우도 코코나라"></a>
-    <button type="button" class="menu-toggle" hidden aria-label="메뉴 열기" aria-expanded="false" aria-controls="site-nav">[[icon:menu]][[icon:x]]</button>
-    <nav id="site-nav" class="category-nav" aria-label="주 메뉴">{{NAV}}</nav>
-    <div class="header-links"><span class="preview-state">예약 준비 중</span></div>
+    <nav id="site-nav" class="category-nav" aria-label="코코나라 메뉴">{{NAV}}</nav>
+    <div class="header-links">
+      <button type="button" id="basket-open" hidden aria-haspopup="dialog" aria-controls="rental-basket">
+        [[icon:shopping-bag]] 장바구니 <b id="basket-count">0</b>
+      </button>
+    </div>
   </div>
 </header>
+<dialog id="rental-basket" class="rental-sheet" aria-labelledby="basket-title" aria-describedby="basket-notice">
+  <div class="sheet-head">
+    <h2 id="basket-title">장바구니</h2>
+    <button type="button" class="sheet-close" aria-label="장바구니 닫기" autofocus>[[icon:x]]</button>
+  </div>
+  <div class="sheet-body">
+    <p id="basket-notice" role="status" aria-atomic="true"></p>
+    <div id="basket-blank">
+      <img src="/assets/fami-pink.webp" width="1536" height="1024" alt="분홍색 파미 일러스트" loading="lazy">
+      <h3>아직 담은 차량이 없어요</h3>
+      <p>이용일과 차종을 골라 일정을 담아 보세요.</p>
+    </div>
+    <ul id="basket-lines" aria-label="이용일별 대여 내역"></ul>
+    <div id="basket-cost" hidden>
+      <div><span>종일 정상가 합계</span><b id="basket-base"></b></div>
+      <div id="basket-discount"><span>한정 할인 적용 시</span><b id="basket-sale"></b></div>
+      <p>선착순 할인 수량에 따라 실제 금액이 달라질 수 있어요.</p>
+    </div>
+    <p id="basket-invalid" hidden>지난 날짜와 휴무일은 합계에서 제외했어요. 날짜를 바꾸거나 삭제해 주세요.</p>
+    <div class="basket-help">
+      <b>예약 준비 중</b>
+      <p>장바구니에 담아도 차량이 확보되거나 예약이 접수되지 않아요.</p>
+      <p id="basket-storage">담은 일정은 이 브라우저에만 저장돼요.</p>
+    </div>
+  </div>
+  <div class="basket-end">
+    <a class="btn" id="basket-more" href="/#selection">[[icon:calendar-days]] <span id="basket-action">일정 선택</span></a>
+    <button type="button" class="btn" disabled>예약 준비 중</button>
+  </div>
+</dialog>

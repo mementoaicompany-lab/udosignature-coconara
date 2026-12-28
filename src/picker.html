@@ -1,7 +1,8 @@
-<div class="picker-head"><h2>종일 대여 요금</h2><button type="button" id="copy-quote" hidden aria-describedby="copy-result"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>요금 복사</button></div>
+<div class="picker-head"><h2>종일 대여 예약</h2><button type="button" id="copy-quote" hidden aria-describedby="copy-result"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>요금 복사</button></div>
 <p id="copy-result" role="status" aria-atomic="true"></p>
 <fieldset id="rental-calculator" disabled>
   <legend class="sr-only">인원과 차종에 따른 대여 요금</legend>
+  {{CALENDAR}}
   <div class="picker-inputs">
     <fieldset><legend>[[icon:users]] 탑승 인원</legend>
       <div class="choices">
@@ -32,7 +33,10 @@
   </div>
 </fieldset>
 <noscript><p>정상가 기준 코코는 1대 {{REGULAR_COCO}}, 파미와 오픈카는 각각 1대 {{REGULAR_FAMI}}입니다. 차종별 좌석과 할인 요금은 아래 가격표에서 확인하세요.</p></noscript>
-<button type="button" class="btn preview-open" id="preview-open" aria-haspopup="dialog" aria-controls="rental-preview" hidden>[[icon:calendar-check]] 예약 미리보기 [[icon:arrow-right]]</button>
+<div class="reserve-actions">
+<button type="button" id="basket-add" class="btn" aria-haspopup="dialog" aria-controls="rental-basket" aria-describedby="picker-hint" hidden>[[icon:shopping-bag]] 장바구니 담기</button>
+<button type="button" class="btn preview-open" id="preview-open" aria-haspopup="dialog" aria-controls="rental-preview" hidden>예약 미리보기</button>
+</div>
 <dialog id="rental-preview" aria-labelledby="preview-title" aria-describedby="preview-note">
   <div class="preview-head">
     <h2 id="preview-title">예약 미리보기</h2>
@@ -52,8 +56,9 @@
     <p id="preview-limits"></p>
     <p>하우목동항 매장에서 수령하고 마지막 배 출항 1시간 전까지 반납해 주세요.</p>
   </div>
+  <button type="button" id="preview-add" class="btn" aria-haspopup="dialog" aria-controls="rental-basket" hidden>[[icon:shopping-bag]] 장바구니 담기</button>
   <button type="button" class="btn preview-locked" disabled>[[icon:clock-3]] 예약 준비 중</button>
   <button type="button" id="preview-edit">날짜와 차종 다시 선택</button>
 </dialog>
 <textarea hidden readonly id="manual-quote" rows="7" aria-label="공유할 대여 요금" aria-describedby="copy-result"></textarea>
-<p class="fine" id="picker-hint">예약 준비 중 · 예상 요금만 확인할 수 있어요.</p>
+<p class="fine" id="picker-hint">예약 준비 중 · 장바구니에 담아도 예약이 접수되지 않아요.</p>

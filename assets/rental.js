@@ -108,7 +108,6 @@
     input.addEventListener('input', search);
     search();
   }
-  if (!el('rental-calculator')) return;
   const config = JSON.parse(el('rental-data').textContent);
   const panel = el('quote');
   const companion = el('quote-fleet');
@@ -142,9 +141,14 @@
       limitedIfAvailable:discountModels.length ? lower : null, discountModels, cocoDiscountPeriod:[config.discountStart,config.discountEnd], terms:config.discountTerms,
       pricingDate:config.checkedAt, conditions:config.conditions,
       bookingEnabled:false,
-      nextStep:'예약 준비 중입니다. 선택한 조건의 예상 요금만 확인할 수 있습니다. 실제 예약이나 결제는 진행되지 않습니다.',
+      nextStep:'예약 준비 중입니다. 선택한 조건의 예상 요금을 확인할 수 있습니다. 실제 예약이나 결제는 진행되지 않습니다.',
       link:config.quoteUrl+'#selection~'+[day,guests,selected[0].id].join('~')
     };
+  }
+  const api={quote,validDay,closed,kstDate,money,config};
+  if (!el('rental-calculator')) {
+    window.cocoReservation?.(api);
+    return;
   }
   // Only explicit, strictly typed fragments are accepted. The fragment isn't sent to
   // the web server. Do not append this data to the Smart Store or inquiry URLs.
@@ -295,6 +299,7 @@
     const invalidDay = closed(date.value) || !validDay(date.value);
     date.setAttribute('aria-invalid',String(invalidDay));
     if (openPreview) openPreview.disabled = invalidDay;
+    syncReservation?.(!invalidDay);
     if (invalidDay && preview?.open) preview.close();
     if (invalidDay) {
       publishQuote(null);
@@ -419,6 +424,7 @@
     refresh();
     syncFragment();
   });
+  const syncReservation=window.cocoReservation?.({...api,reveal,current(){refresh();return activeQuote;}});
   window.addEventListener('pageshow', refresh);
   document.addEventListener('visibilitychange',()=>{ if (!document.hidden) refresh(); });
   refresh();

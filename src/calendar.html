@@ -1,0 +1,24 @@
+<div id="day-strip" hidden>
+  <div class="strip-heading">
+    <strong id="strip-date"></strong>
+    <button type="button" id="month-open" aria-haspopup="dialog" aria-controls="rental-month">[[icon:calendar-days]] 월간 달력 [[icon:chevron-down]]</button>
+  </div>
+  <div id="week" role="group" aria-label="이용일 빠른 선택"></div>
+</div>
+<dialog id="rental-month" class="rental-sheet" aria-labelledby="month-title">
+  <div class="sheet-head">
+    <h2 id="month-title">이용일 선택</h2>
+    <button type="button" class="sheet-close" aria-label="달력 닫기">[[icon:x]]</button>
+  </div>
+  <div class="month-controls">
+    <button type="button" id="month-prev" aria-label="이전 달">[[icon:arrow-left]]</button>
+    <b id="month-label" aria-live="polite"></b>
+    <button type="button" id="month-next" aria-label="다음 달">[[icon:arrow-right]]</button>
+  </div>
+  <div class="weeknames" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+  <div id="month-grid" role="group" aria-labelledby="month-label"></div>
+  <div class="month-help">
+    <button type="button" id="month-reset">이번 달</button>
+    <span>한국시간 기준 · 잔여 차량은 표시되지 않아요</span>
+  </div>
+</dialog>

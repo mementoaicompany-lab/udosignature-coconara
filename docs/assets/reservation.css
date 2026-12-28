@@ -1,0 +1,129 @@
+/* Local links remain reachable below the shared island scene. */
+html{scroll-padding-top:76px}
+.mast.site-header{position:sticky;top:0}
+.mast-bar nav>a[aria-current]:after{transform:scaleX(1)}
+#basket-open{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:32px;
+ white-space:nowrap;font-weight:800;padding:6px 13px 6px 17px;background:var(--navy);color:white
+}
+#basket-count{min-width:23px;padding-inline:5px;font-size:13px;line-height:23px;color:var(--navy);background:var(--sun);border-radius:18px}
+@media(max-width:940px){
+ html{scroll-padding-top:102px}
+ .site-header .mast-bar{width:calc(100% - 32px);gap:0 8px;padding-top:5px}
+ .site-header .mast-bar nav{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:0;padding:0}
+ .site-header .mast-bar nav>a{border:none;min-height:44px;min-width:30px;justify-content:center;font-size:clamp(13px,3.9vw,16px);white-space:nowrap}
+ .site-header .mast-bar nav>a:after{display:block;height:3px;bottom:1px}
+ #basket-open{padding-inline:12px;gap:6px;font-size:14px}
+}
+@media(max-height:480px){html{scroll-padding-top:12px}.mast.site-header{position:relative}}
+
+/* Week strip and full month picker share the same native date value. */
+#day-strip{margin-bottom:16px}
+.strip-heading,.sheet-head,.month-controls,.month-help,#basket-cost>div{
+ display:flex;align-items:center;justify-content:space-between;gap:8px
+}
+.strip-heading{font-size:15px;line-height:1.3;flex-wrap:wrap;row-gap:0}
+#month-open,#month-reset{display:flex;align-items:center;gap:4px;min-height:40px;font-size:14px;font-weight:800;color:var(--pink)}
+#rental-calculator #month-open svg,#rental-calculator .rental-sheet svg{color:inherit;margin:0}
+#week,.weeknames,#month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+#week button,#month-grid button{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;border-radius:11px;
+ background:white;border:1px solid #ded9d0;font-size:16px;line-height:1.25;font-variant-numeric:tabular-nums
+}
+#week button{padding:5px 0;gap:2px}
+#week button span,#week button small,#month-grid small{font-size:12px;font-weight:600;line-height:1.25}
+#week button:has(small) span{display:none}
+#month-grid button{border-color:transparent}
+#week .sunday,#month-grid .sunday,.weeknames span:first-child{color:var(--pink)}
+#week .saturday,#month-grid .saturday,.weeknames span:last-child{color:#075eb7}
+#week button[aria-pressed=true],#month-grid button[aria-pressed=true]{color:white;border-color:var(--pink);background:var(--pink)}
+#month-grid [aria-current=date]{border-color:var(--pink)}
+#week button:disabled,#month-grid button:disabled{background:#f6f5f4;color:#888;cursor:not-allowed}
+#week button:disabled b,#month-grid button:disabled b{text-decoration:line-through}
+#rental-month{width:min(416px,calc(100% - 20px));padding:0 clamp(11px,3.5vw,22px) 10px}
+.month-controls{padding:8px 0;font-size:19px}
+.month-controls button,.sheet-head button{display:grid;place-items:center;width:44px;min-height:44px;border-radius:50%;background:var(--sky)}
+.month-controls button:disabled{background:#f0f3f8;color:#8293ac;cursor:not-allowed}
+.weeknames,.month-help{color:var(--quiet);font-size:13px}
+.weeknames{margin:6px 0 10px}
+.month-help button{flex:none}
+.month-help span{text-align:right}
+.month-help{margin-top:10px;border-top:1px solid #dce6f0;padding-top:6px}
+.reserve-actions,.basket-end{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
+.reserve-actions .btn,.basket-end .btn,#preview-add{
+ padding-inline:5px;min-height:50px;font-size:clamp(14px,1.2vw,16px);border-radius:14px;font-weight:800;box-shadow:none
+}
+#basket-add,#preview-add,#basket-more{color:white;background:var(--deep,var(--navy))}
+#preview-add{margin-top:16px;width:100%}
+#rental-preview .preview-locked{margin-top:7px;min-height:36px;font-size:14px;padding:6px;border-radius:12px}
+#preview-open{background:transparent;color:var(--deep,var(--navy));border:1px solid #bfbcb8}
+.reserve-actions .btn:disabled,#preview-add:disabled,.basket-end button:disabled{background:#e6edf2;color:#48647b;cursor:not-allowed}
+
+/* Isolated layers keep the dialog keyboardable even inside collapsible quotes. */
+html:has(.rental-sheet[open]){overflow:hidden}
+.rental-sheet:not([open]){display:none}
+.rental-sheet{
+ --inset:clamp(16px,5vw,26px);border:0;background:white;color:var(--navy);font-size:16px;line-height:1.5;
+ max-height:90vh;max-height:90dvh;max-width:none;border-radius:24px;padding:0;
+ overscroll-behavior:contain;scroll-padding-block:80px 100px;box-shadow:0 18px 64px #00194442
+}
+.rental-sheet::backdrop{background:#061d3f80}
+.sheet-head,.basket-end{position:sticky;z-index:1;background:white;padding:14px var(--inset)}
+.sheet-head{top:0;border-bottom:1px solid #dce6f0}
+.sheet-head h2{font:800 23px/1.25 Manrope,IslandText,system-ui,sans-serif;color:inherit;letter-spacing:-.045em}
+#rental-month .sheet-head{padding-inline:0}
+#rental-basket{width:min(460px,100%);margin:auto 20px auto auto}
+.sheet-body{padding:0 var(--inset) 20px}
+#basket-notice:not(:empty){margin-top:16px;font-weight:800;color:#067363}
+#basket-blank{text-align:center;margin:28px auto 32px}
+#basket-blank img{width:45%;max-width:164px;margin:0 auto 16px}
+#basket-blank h3{font:800 21px/1.3 Manrope,IslandText,system-ui,sans-serif}
+#basket-blank p,#basket-cost p,.basket-help p,#basket-invalid,#basket-lines li>p{
+ font-size:14px;color:var(--quiet);margin-top:7px
+}
+#basket-lines{padding:0;list-style:none}
+#basket-lines li{padding-block:20px 16px;border-bottom:1px dashed #b4c9df}
+.basket-row{display:grid;grid-template-columns:26% 1fr;gap:16px;align-items:center}
+.basket-row img{object-fit:contain;aspect-ratio:1.1;background:#f4f9fe;border-radius:14px}
+.basket-row strong{font-size:17px}
+.basket-row span,.basket-row em{font-size:14px;color:var(--quiet);font-style:normal}
+.basket-row em,#basket-invalid{color:var(--pink)}
+.basket-buttons{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:10px}
+.basket-buttons button{background:var(--sky);color:var(--navy);font-size:14px;font-weight:800;padding:6px 14px;min-height:42px;border-radius:12px}
+.basket-buttons button:last-child{background:#f3f5f8;color:#40577a}
+.basket-buttons b{margin-right:auto;font-size:18px}
+.basket-fields{display:grid;grid-template-columns:1.68fr 1fr 1fr;gap:6px}
+.basket-fields label{font-size:14px;min-width:0;font-weight:800}
+.basket-fields :is(input,select){display:block;width:100%;min-width:0;height:46px;margin-top:6px;padding:0 8px;border:1px solid #bfd3e9;border-radius:10px;background:white;color:inherit;font-size:16px}
+.basket-fields~.basket-buttons button:last-child{background:var(--navy);color:white}
+.basket-fields~.basket-buttons button:disabled,.basket-fields select:disabled{opacity:.54;cursor:not-allowed}
+#basket-cost,#basket-invalid{margin:16px 0}
+#basket-cost b{font-size:19px}
+#basket-discount{color:var(--pink);font-weight:800}
+#basket-discount b{font-size:24px}
+.basket-help{padding:16px;background:#f2f8fd;border-radius:16px}
+.basket-end{bottom:0;padding-bottom:max(16px,env(safe-area-inset-bottom));border-top:1px solid #dce6f0}
+@media(max-width:520px){
+ #rental-basket{width:100%;margin:auto 0 0;border-radius:24px 24px 0 0}
+ .basket-fields{grid-template-columns:1fr 1fr}
+ .basket-fields label:first-child{grid-column:span 2}
+}
+@media(max-width:375px){
+ .strip-heading{font-size:13px}
+ #month-open,.month-help{font-size:12px}
+ .reserve-actions .btn,.basket-end .btn{font-size:13px;gap:4px}
+ .basket-buttons button{padding-inline:9px}
+ .basket-row strong{font-size:15px}
+}
+@media(hover:hover){
+ #week button:enabled:not([aria-pressed=true]):hover,#month-grid button:enabled:not([aria-pressed=true]):hover{background:#ffedf1;border-color:var(--pink)}
+ #basket-add:enabled:hover,#preview-add:enabled:hover,#basket-more:hover,#basket-open:hover{background:#0a4c92}
+ #preview-open:enabled:hover{background:white;border-color:var(--navy);color:var(--navy)}
+ .sheet-head button:hover,.month-controls button:enabled:hover,.basket-buttons button:enabled:hover{background:#cbebfd;color:var(--navy)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .rental-sheet[open]{animation:sheet-in .24s cubic-bezier(.18,.82,.25,1)}
+ @keyframes sheet-in{from{opacity:.4;transform:translateY(14px)}}
+ #week button,#month-grid button,.reserve-actions .btn,#basket-open{transition:background-color .18s,color .18s,border-color .18s}
+}
+@media print{#day-strip,.reserve-actions,.rental-sheet{display:none}}

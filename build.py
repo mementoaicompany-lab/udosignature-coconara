@@ -61,11 +61,14 @@ def render(route,p):
  if p.get('redirect'):
   target=BASE+p['redirect']
   return f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>{esc(p["title"])}</title><meta name="description" content="{esc(p["description"])}"><meta name="robots" content="noindex,follow"><link rel="canonical" href="{target}"><meta http-equiv="refresh" content="0;url={target}"></head><body><h1>코코나라 이용 안내</h1><a href="{target}">차량 수령과 반납 안내 보기</a><script>location.replace({json.dumps(target)}+location.search)</script></body></html>'
+ active=route
+ if route in ('udo-scooter/','udo-electric-car/'):active='#vehicles'
+ if route in ('refund/','faq/','udo-ferry/'):active='customer-guide/'
  def navlink(r,label):
-  return f'<a href="{url(r)}" data-event="content_click" data-placement="category" {"aria-current=page" if r==route else ""}>{label}</a>'
+  current=' aria-current="page"' if r==active else ''
+  return f'<a href="{url(r)}" data-event="content_click" data-placement="category"{current}>{label}</a>'
  nav=''.join(navlink(r,label) for r,label in [
-  ('udo-scooter/','스쿠터'),('udo-electric-car/','전기차'),('customer-guide/','이용 안내'),
-  ('location/','오시는 길'),('faq/','자주 묻는 질문'),('refund/','취소·환불')])
+  ('','홈'),('#selection','예약'),('#vehicles','차량 종류'),('customer-guide/','이용 안내'),('location/','오시는 길')])
  b=C['business']
  details={**b,'address':b['address']+' ('+b['addressStructured']['postalCode']+')'}
  business=''.join(f'<div><dt>{label}</dt><dd>{esc(details.get(k) or "확인 중")}</dd></div>' for k,label in [('name','상호'),('representative','대표자'),('registrationNumber','사업자등록번호'),('address','사업장 주소'),('mailOrderNumber','통신판매업 신고번호')])
@@ -110,13 +113,13 @@ def render(route,p):
  if route=='udo-ferry/':extras+=f'<script src="{asset_url("assets/ferry.js")}" defer></script>'
  if route=='udo-ferry/':
   extras+=f'<link rel="stylesheet" href="{asset_url("assets/travel.css")}">'
- if route in ('','faq/','udo-scooter/','udo-electric-car/'):
-  extras+=f'<script src="{asset_url("assets/rental.js")}" defer></script>'
+ extras+=f'<script src="{asset_url("assets/basket.js")}" defer></script><script src="{asset_url("assets/rental.js")}" defer></script>'
  if route in ('','customer-guide/'):
   extras+=f'<script src="{asset_url("assets/drive.js")}" defer></script>'
  extras+=f'<script src="{asset_url("assets/navigation.js")}" defer></script><script src="{asset_url("assets/reveal.js")}" defer></script>'
  showroom=f'<link rel="stylesheet" href="{asset_url("assets/showroom.css")}">' if not route else ""
  extras+=f'<link rel="stylesheet" href="{asset_url("assets/island-family.css")}"><script src="{asset_url("assets/island-family.js")}" defer></script>'
+ showroom+=f'<link rel="stylesheet" href="{asset_url("assets/reservation.css")}">'
  header=family('coco', not route)+read('header').replace('{{NAV}}',nav)
  footer=read('footer').replace('{{COUNTER}}',widget(C['visitorCounter']['site'],PATH,route=='404.html')).replace('{{BUSINESS}}',business).replace('{{HOURS}}',esc(b["openingHours"]))
  if not p.get('noindex'):
@@ -142,7 +145,7 @@ for route,p in PAGES.items():
  target=D/route if route.endswith('.html') else D/route/'index.html';target.parent.mkdir(parents=True,exist_ok=True);target.write_text(render(route,p))
 facts={'name':C['name'],'url':BASE,'language':'ko','lastUpdated':PAGES['']['updatedAt'],'currency':'KRW',
  'knownExceptions':C['closures'],'pricing':C['pricing'],'conditions':C['rules'],'store':{k:C['business'][k] for k in ('address','phone','openingHours')},
- 'booking':{'enabled':False,'status':'preview_only','notice':'예약 준비 중입니다. 예상 요금만 확인할 수 있으며 신청 접수와 결제는 지원하지 않습니다.'},
+ 'booking':{'enabled':False,'status':'preview_only','notice':'예약 준비 중입니다. 날짜별 요금을 확인하고 이 브라우저의 장바구니에 담을 수 있습니다. 신청 접수와 결제는 지원하지 않습니다.'},
  'pages':{p['label']:BASE+r for r,p in PAGES.items() if not p.get('noindex')},
  'pickupAndReturn':BASE+'customer-guide/','returnDeadline':BASE+'udo-ferry/','map':C['mapUrl'],'talk':C['inquiryUrl']}
 facts['training']=[dict(model=v, title=C['pricing']['vehicles'][v]['name']+' 교육영상',

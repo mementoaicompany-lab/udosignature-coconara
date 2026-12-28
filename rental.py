@@ -29,11 +29,11 @@ def sales(prices,route):
     start,end=[date.fromisoformat(prices[k]).strftime('%Y.%m.%d') for k in ('discountStart','discountEnd')]
     if route=='udo-electric-car/':
         return f'''<aside class="terms"><strong>파미와 오픈카 모두 선착순 한정 수량</strong>
-        <p>선택한 날짜에 할인 옵션이 남아 있을 때만 할인이 적용됩니다. 일반권과 차량 및 이용 시간이 같아요. 현재는 예상 요금만 확인할 수 있어요.</p>
+        <p>선택한 날짜에 할인 옵션이 남아 있을 때만 할인이 적용됩니다. 일반권과 차량 및 이용 시간이 같아요. 실제 예약은 준비 중이에요.</p>
         <small>1대 기준 · {prices['checkedAt']} {prices['source']}</small></aside>'''
     return f'''<aside class="terms" data-through="{prices['discountEnd']}">
     <strong>코코 할인 이용일 {start} – {end}</strong>
-    <p>{escape(prices['discountTerms'])} 현재는 예상 요금만 확인할 수 있어요.</p>
+    <p>{escape(prices['discountTerms'])} 실제 예약은 준비 중이에요.</p>
     <small>1대 기준 · {prices["checkedAt"]} {prices["source"]}</small></aside>'''
 def rate(v):
     return f'''<div class="rate"><span>1대 정상가 <b>{money(v["regular"])}</b></span>
@@ -57,7 +57,7 @@ def components(source, route, cfg, read):
     p=cfg['pricing']
     v=p['vehicles']
     if not route or route in ('udo-electric-car/','udo-scooter/','faq/'):
-        picker=read('picker')
+        picker=read('picker').replace('{{CALENDAR}}',read('calendar'))
         scooter=route=='udo-scooter/'
         picker=picker.replace('{{DEFAULT_COCO}}',' checked' if scooter else '').replace('{{DEFAULT_FAMI}}','' if scooter else ' checked')
         # Keep the no-JS prices and default controls in step with each example.
@@ -75,9 +75,9 @@ def components(source, route, cfg, read):
         else:
             source=source.replace('{{PICKER}}',picker).replace('{{COAST}}',read('coast'))
             source=source.replace('{{STAGE}}','<div class="scene-car" id="scene-car" data-ids="fami">'+art('fami',True)+'</div>')
-        data={**p,'closures':cfg['closures'],'conditions':cfg['rules'],'quoteUrl':cfg['baseUrl']+route}
-        data['art']={k:list(ART[k]) for k in ART}
-        source+='<script type="application/json" id="rental-data">'+dumps(data,ensure_ascii=False).replace('<','\\u003c')+'</script>'
+    data={**p,'closures':cfg['closures'],'conditions':cfg['rules'],'quoteUrl':cfg['baseUrl']+route}
+    data['art']={k:list(ART[k]) for k in ART}
+    source+='<script type="application/json" id="rental-data">'+dumps(data,ensure_ascii=False).replace('<','\\u003c')+'</script>'
     for name in LINES:
         source=source.replace('{{'+name.upper()+'}}',icon(name))
     for key,t in [('RATE',rate(v['coco'])),('MODELS',models(p,bool(route))),('SALE',sales(p,route)),
