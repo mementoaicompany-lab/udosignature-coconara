@@ -63,25 +63,36 @@ async function run(){
     }
   }
   assert.equal(d.querySelectorAll('.ride-rules .vehicle-limits').length,0);
-  assert.ok(q('.booking-alert').textContent.includes('2종 보통'));
-  assert.ok(q('#pickup [data-ferry-return]').textContent.includes('막배'));
+  assert.equal(d.querySelector('.booking-hints, .booking-alert > a'),null);
+  assert.ok(q('#driver-check').textContent.includes('2종 보통'));
+  assert.equal(d.querySelector('#return-time, [data-ferry], [data-ferry-return], .return-day, #cancellation a'),null);
   const dialog = q('#limit-dialog');
   assert.equal(d.querySelectorAll('#limit-dialog li').length,5);
   assert.ok(dialog.textContent.includes('동승자와 해외 면허'));
   assert.ok(dialog.textContent.includes('환불받을 수 없어요'));
-  for (const button of ['.booking-hints [href="#ride-rules"]','.check-limits']) {
-    assert.equal(q(button).getAttribute('aria-controls'),dialog.id);
-    click(button);
-    assert.ok(dialog.open);
-    click('#limit-dialog .sheet-close');
-    assert.ok(!dialog.open);
-    assert.equal(d.activeElement,q(button));
-  }
+  const limits = q('.check-limits');
+  assert.equal(d.querySelectorAll('a[href="#ride-rules"]').length,1);
+  assert.equal(limits.getAttribute('href'),'#ride-rules');
+  assert.equal(limits.getAttribute('aria-controls'),dialog.id);
+  assert.equal(limits.getAttribute('aria-haspopup'),'dialog');
+  limits.click();
+  assert.ok(dialog.open);
+  assert.equal(d.activeElement,q('#limit-dialog .sheet-close'));
+  click('#limit-dialog .sheet-close');
+  assert.ok(!dialog.open);
+  assert.equal(d.activeElement,limits);
   const direct = page({hash:'#ride-rules'});
   assert.ok(direct.q('#limit-dialog').open);
   direct.click('#limit-dialog');
   assert.ok(!direct.q('#limit-dialog').open);
-  assert.ok(q('#cancellation').textContent.includes('환불 불가'));
+  const refunds=[...d.querySelectorAll('#cancellation dt')].map(term=>[
+    term.textContent.trim(),term.nextElementSibling.textContent.trim()
+  ]);
+  assert.deepEqual(refunds,[
+    ['이용 전날까지 취소','전액 환불'],
+    ['당일 취소·미방문','환불 불가'],
+    ['배 결항·매장 운행 중단','당일도 전액 환불']
+  ]);
   assert.ok(q('#booking-prev').disabled);
   assert.equal(q('#booking-grid [aria-pressed=true]').dataset.day,'2026-12-21');
   for (const n of [18,20,26])assert.ok(q(date('2026-12-'+n)).disabled);

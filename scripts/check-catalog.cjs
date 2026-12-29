@@ -39,6 +39,8 @@ function test(route,today){
     }
     assert.equal(plays,route ? 3 : 2);
     if (!route) {
+      assert.equal(q('.port-band, [data-ferry], [data-port-notice], .line-pick, .coast-notes'),null);
+      assert.equal(q('.coast-model a[href^="/reservation/"]'),null);
       const ad = q('.coco-reel video');
       assert(ad.muted && !ad.getAttribute('src')); // Motion reduction is respected.
       click('.reel-toggle');
@@ -82,7 +84,9 @@ function test(route,today){
       assert.equal(q('#fami .limited').hidden,false);
       assert.equal(d.querySelectorAll('.coast-model').length,3);
       for(const model of ['fami','open','coco']){
-        assert.equal(q('#'+model+' .line-pick').getAttribute('href'),'/reservation/?model='+model);
+        const detail = q('#'+model+' a[data-vehicle="'+model+'"]');
+        assert.equal(detail.getAttribute('href'), model==='coco'?'/udo-scooter/':'/udo-electric-car/#'+model);
+        assert.ok(q('#'+model+' .coast-price').textContent.includes('정상가'));
         click('#'+model+' .enlarge');
         assert(q('#coast-gallery').open);
         assert.equal(q('#coast-gallery img').src,q('#'+model+' .enlarge').href);

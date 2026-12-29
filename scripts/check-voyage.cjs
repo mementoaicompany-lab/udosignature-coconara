@@ -30,6 +30,12 @@ function journey(reduced) {
   }
   const q = str => w.document.querySelector(str);
   const root = q('#voyage');
+  assert.ok(root);
+  assert.equal(q('#arrival, .meet-store, .store-photos, [data-copy="address"], [data-event="map_click"]'),null);
+  assert.deepEqual([...root.querySelectorAll('[data-stage]')].map(step=>step.dataset.stage),['1','2','3','4']);
+  for(const [step,pattern] of [[1,/성산항/],[2,/하우목동항/],[3,/10~15분/],[4,/1분/]]) {
+    assert.match(q('[data-stage="'+step+'"]').textContent,pattern);
+  }
   const stop = n => {
     assert.equal(root.dataset.stop,String(n));
     assert.equal(root.querySelector('[aria-pressed="true"]').dataset.stage,String(n));

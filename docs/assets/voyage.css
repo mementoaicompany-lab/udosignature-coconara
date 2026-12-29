@@ -1,10 +1,8 @@
 /* A four-stop, illustrated boarding pass. The directions stay readable without JS. */
-.voyage {padding-top:clamp(22px,3vw,42px)}
+.voyage {padding-block:clamp(22px,3vw,42px) clamp(32px,5vw,72px)}
 .vj-header {display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;margin-bottom:clamp(16px,2vw,26px)}
 .vj-header h1 {font-size:clamp(30px,3.2vw,46px)}
 .vj-header h1 em {color:var(--pink);font-style:normal}
-.vj-header a {display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none;font-size:15px;font-weight:800;color:var(--teal)}
-.vj-header a:hover {text-decoration:underline}
 .vj-grid {display:grid;grid-template-columns:1.55fr 1fr;align-items:center;gap:clamp(22px,3vw,40px)}
 .vj-stage {min-width:0;border-radius:26px;overflow:hidden;background:white;box-shadow:0 12px 28px #4d163313}
 .vj-art {display:block;width:100%;height:auto}
@@ -46,7 +44,6 @@
 @media (max-width:620px) {
  .vj-header {row-gap:0;margin-bottom:8px}
  .vj-header h1 {font-size:clamp(24px,5vw,30px)}
- .vj-header a {font-size:14px}
  .vj-controls {padding:4px 12px;gap:10px}
  .vj-grid {gap:10px}
  .vj-steps {grid-template-columns:1fr}

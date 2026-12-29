@@ -1,7 +1,7 @@
 """Deployment checks: SEO, cross-page fragments, redirect targets, isolation and assets."""
 from pathlib import Path
 from html.parser import HTMLParser
-from urllib.parse import urlparse,unquote
+from urllib.parse import urlparse,unquote,urljoin
 import json,re,xml.etree.ElementTree as ET
 R=Path(__file__).resolve().parents[1];D=R/'docs';C=json.loads((R/'site.config.json').read_text());BASE=C['baseUrl'];prefix=urlparse(BASE).path
 meta=json.loads((R/('pages.json' if (R/'pages.json').exists() else 'seo.pages.json')).read_text());errors=[]
@@ -56,7 +56,21 @@ for route,m in meta.items():
  if redirect:
   check(redirect in meta and not meta[redirect].get('redirect'),route+': missing local redirect destination')
   check('location.replace' in s and 'http-equiv="refresh"' in s,route+': redirect fallback')
+  # Both the browser refresh and the visible fallback must land on live content.
+  targets=[a['href'] for tag,a in p.tags if tag=='a' and a.get('href')]
+  refresh=[a['content'][6:] for tag,a in p.tags if tag=='meta' and a.get('content','').startswith('0;url=')]
+  check(len(refresh)==1 and targets,route+': missing redirect choices')
+  for href in targets+refresh:
+   target=urlparse(urljoin(BASE+route,href))
+   dest=D/target.path.removeprefix(prefix)/'index.html'
+   check(target.netloc==urlparse(BASE).netloc and dest in files and
+         (not target.fragment or unquote(target.fragment) in files[dest].ids),route+': broken redirect '+href)
  else:
+  check('editorial-source' not in s and '코코나라 매장 안내 ·' not in s,route+': old revision line')
+  footer=re.search(r'<footer class="site-footer">(.*?)</footer>',s,re.S)
+  business=C['business']
+  check(footer and all(item in footer[1] for item in (business['address'],business['openingHours'],'tel:'+business['phone'])),route+': store contact details in footer')
+  check(('/assets/ferry.js?' in s)==(route=='udo-ferry/'),route+': ferry module belongs on the ferry page')
   check(s.count('class="udo-panorama"')==1 and s.count('class="udo-motion"')==1,route+': expected one local motion banner')
   nav=[a['href'] for t,a in p.tags if t=='a' and a.get('data-placement')=='category']
   check(nav==['/','/reservation/','/training/','/location/','/reviews/','/faq/'],route+': local menu mismatch')
@@ -86,9 +100,23 @@ for route,m in meta.items():
    if u.fragment and target in files and 'http-equiv="refresh"' not in target.read_text():check(unquote(u.fragment) in files[target].ids,route+': missing anchor '+href)
  check('firebase-app' not in s and 'firebase-auth' not in s,route+': copied admin runtime')
 check(len(titles)==len(set(titles)),'Duplicate page titles');check(len(descs)==len(set(descs)),'Duplicate page descriptions')
+# Scope removed shortcuts to page content, leaving global navigation intact.
+def main_links(markup):
+ main=re.search(r'<main\b[^>]*>(.*?)</main>',markup,re.S)
+ if not main:raise AssertionError('Missing main content')
+ return {a['href'] for tag,a in Page(main[1]).tags if tag=='a' and 'href' in a}
 home=(D/'index.html').read_text()
-check('/assets/home.css?' in home and 'data-port-notice' in home and '/assets/ferry.js?' in home,'Missing port status')
-check(set(re.findall(r'href="/reservation/[?]model=(.*?)" class="line-pick"',home))==set(C['pricing']['vehicles']),'Model quote links')
+home_links=main_links(home)
+for shortcut in ('/reviews/','/reservation/#driver-check','#benefits','/reservation/#return-time'):
+ check(shortcut not in home_links,'Removed home shortcut: '+shortcut)
+check('id="benefits"' in home and '/reservation/' in home_links,'Keep partner coupons and reservation access')
+check('/assets/home.css?' in home and 'id="vehicles"' in home,'Missing main vehicle comparison')
+for stale in ('port-band','data-port-notice','data-ferry','line-pick','coast-notes'):
+ check(stale not in home,'Removed homepage element: '+stale)
+ferry=(D/'udo-ferry/index.html').read_text()
+check(all(value in ferry for value in ('data-ferry-status','data-ferry-return','data-ferry-last','id="timetable"',
+                                      '마지막 배 출항 1시간 전','tel:064-782-5670',C['ferrySource'])),
+      'Dedicated ferry page must keep return times, timetable, operator and notice source')
 check(home.count('data-cinema=')==2 and sum({'coast-inner','coco-reel'}<=set(a.get('class','').split()) for t,a in files[D/'index.html'].tags)==1 and 'promo/coconara.mp4' in home and 'muted playsinline' in home and home.count('<strong>20%</strong>')==3,'Missing film or partner benefit')
 training=(D/'training/index.html').read_text()
 for film_page in (training,home):
@@ -101,21 +129,32 @@ faq=(D/'faq/index.html').read_text()
 check('/assets/help.js?' in faq and faq.count('<details id="faq-')>=26,'FAQ search or questions missing')
 check('id="booking-copy"' not in booking and 'id="booking-reserve"' in booking,'Reservation preview button')
 check('aria-controls="booking-review"' in booking and 'id="booking-review"' in booking and 'id="booking-note"' in booking, 'Reservation preview only')
-check('href="#ride-rules"' in booking and 'id="ride-limits"' in booking and '전 차종 공통 탑승 제한' in booking, 'Accessible restrictions fallback')
+check(booking.count('href="#ride-rules"')==1 and 'id="ride-limits"' in booking and '전 차종 공통 탑승 제한' in booking, 'One accessible restrictions fallback')
+booking_links=main_links(booking)
+for shortcut in ('#return-time','#cancellation'):
+ check(shortcut not in booking_links,'Removed reservation shortcut: '+shortcut)
 check('당일 취소·미방문' in booking and '환불 불가' in booking and '배 결항·매장 운행 중단' in booking and '당일도 전액 환불' in booking, 'Rental terms')
-for stale in ('class="stop-route"','class="return-months"','id="languages"','id="safety"','장바구니에만 담은 일정','날짜나 차종을 바꾸려면','href="#reviews"'):
+for stale in ('class="booking-hints"','배시간 자세히 보기','변경·환불 문의','class="stop-route"','class="return-months"','id="languages"','id="safety"','장바구니에만 담은 일정','날짜나 차종을 바꾸려면','href="#reviews"'):
  check(stale not in booking,'Removed reservation detail: '+stale)
 location=(D/'location/index.html').read_text()
-check(all(marker in location for marker in ('id="voyage"', 'id="arrival"', 'data-transport', '/assets/voyage.js?', '/assets/voyage.css?', '하우목동항', '천진항')), 'Port voyage and walking guide')
+location_links=main_links(location)
+# Store photo in the organization schema is independent of the visible travel guide.
+location_main=re.search(r'<main\b[^>]*>(.*?)</main>',location,re.S).group(1)
+check('#arrival' not in location_links,'Removed photo shortcut above the voyage')
+check(C['mapUrl'] not in location_links,'Removed location map button')
+for stale in ('id="arrival"','location-main','meet-store','data-copy="address"','매장 방문 안내',
+              '/assets/port-directions.webp','/assets/store.webp','/assets/counter.webp'):
+ check(stale not in location_main,'Removed location detail: '+stale)
+check(all(marker in location for marker in ('id="voyage"', 'data-transport', '/assets/voyage.js?', '/assets/voyage.css?', '하우목동항', '천진항')), 'Port voyage and walking guide')
 check(re.findall(r'data-stage="(\d+)"',location)==['1','2','3','4'],'Four voyage steps')
 check('id="guide-sections"' not in ''.join(f.read_text() for f in D.rglob('*.html')), 'Stale guidance subnav')
 for model in ('fami-pink','open-pink','pink-coco-journey'):
  check(f'src="/assets/{model}.webp"' in training and f'src="/assets/{model}.webp"' in booking,'Matching illustrated riders')
  check((D/'assets'/(model+'.webp')).is_file(), 'Missing selectable car artwork '+model)
-check('/reservation/#pickup' in (D/'customer-guide/index.html').read_text(), 'Old guide fallback')
-for fragment in ('ride-rules','pickup','cancellation','return-time'):
+for fragment in ('ride-rules','cancellation'):
  check(f'id="{fragment}"' in booking,'Missing reservation section '+fragment)
-check('booking-limit' in booking and 'data-ferry-return' in booking and '/assets/ferry.js?' in booking,'Vehicle limits and deadline')
+check('booking-limit' in booking and 'data-ferry' not in booking and 'id="return-time"' not in booking,
+      'Reservation must keep vehicle limits without the ferry deadline panel')
 check('id="help-answer"' in faq and faq.count('<details id="faq-')>=44,'Question popup and TalkTalk answers')
 for model in ('fami','open','coco'):
  check(f'id="lesson-{model}"' in training and f'guide.udosignature.com/training/{model}.mp4?' in training, 'Missing lesson: '+model)

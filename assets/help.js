@@ -37,15 +37,12 @@
   };
   const actions = [
     ['price discount preview quantity two three four', '/reservation/', '날짜별 요금 보기'],
-    ['port wrong-port hours luggage', '/location/', '오시는 길'],
-    ['ferry rain late time', '/udo-ferry/', '배시간 안내'],
-    ['return overnight','/reservation/#return-time','오늘 반납 시간 보기'],
-    ['pickup','/location/#arrival','수령·반납 장소'],
+    ['port wrong-port hours luggage pickup deposit', '/location/', '오시는 길'],
+    ['ferry rain late time return overnight', '/udo-ferry/', '배시간 안내'],
     ['reschedule refund change cancel', '/reservation/#cancellation', '취소·환불 안내'],
     ['benefits', '/#benefits', '제휴 혜택 보기'],
     ['license age', '/reservation/#driver-check', '운전자 조건 보기'],
     ['limits', '/reservation/#booking-options', '차종별 제한 보기'],
-    ['deposit', '/location/#arrival', '매장 위치 보기'],
     ['foreign baby passenger pet', '/reservation/#ride-rules', '탑승 조건 보기'],
     ['models pair drivers bikes space', '/#vehicles', '차량 비교하기'],
     ['training', '/training/', '교육영상 보기'],

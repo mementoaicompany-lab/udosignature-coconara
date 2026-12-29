@@ -61,7 +61,7 @@ def render(route,p):
  canonical=BASE+route
  if p.get('redirect'):
   target=BASE+p['redirect']
-  return f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>{esc(p["title"])}</title><meta name="description" content="{esc(p["description"])}"><meta name="robots" content="noindex,follow"><link rel="canonical" href="{target}"><meta http-equiv="refresh" content="0;url={target}#pickup"></head><body><h1>코코나라 이용 안내</h1><a href="{target}#pickup">반납 시간 보기</a><script>const hash=location.hash;const lessons=/^#(?:training$|lesson-)/.test(hash);location.replace((lessons?{json.dumps(BASE+"training/")}:{json.dumps(target)})+location.search+(hash||"#pickup"))</script></body></html>'
+  return f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>{esc(p["title"])}</title><meta name="description" content="{esc(p["description"])}"><meta name="robots" content="noindex,follow"><link rel="canonical" href="{target}"><meta http-equiv="refresh" content="0;url={target}#driver-check"></head><body><h1>코코나라 이용 안내</h1><a href="{target}#driver-check">차량 이용 조건 보기</a><script>const hash=/^#(?:pickup|return-time)$/.test(location.hash)?"#driver-check":location.hash;const lessons=/^#(?:training$|lesson-)/.test(hash);location.replace((lessons?{json.dumps(BASE+"training/")}:{json.dumps(target)})+location.search+(hash||"#driver-check"))</script></body></html>'
  active=route
  if route in ('udo-scooter/','udo-electric-car/'):active=''
  if route in ('refund/','udo-ferry/'):active='reservation/'
@@ -112,8 +112,8 @@ def render(route,p):
  verification=f'<meta name="naver-site-verification" content="{esc(C["naverVerification"])}">' if C['naverVerification'] else ''
  verification+=f'<meta name="google-site-verification" content="{esc(C["googleVerification"])}">' if C.get("googleVerification") else ""
  extras=f'<link rel="stylesheet" href="{asset_url("assets/visitor-count.css")}"><script src="{asset_url("assets/visitor-count.js")}" defer></script>'
- if route in ('','udo-ferry/','reservation/'):extras+=f'<meta name="udosignature-ferry-source" content="{esc(C["ferrySource"])}">'
- if route in ('','udo-ferry/','reservation/'):extras+=f'<script src="{asset_url("assets/ferry.js")}" defer></script>'
+ if route=='udo-ferry/':extras+=f'<meta name="udosignature-ferry-source" content="{esc(C["ferrySource"])}">'
+ if route=='udo-ferry/':extras+=f'<script src="{asset_url("assets/ferry.js")}" defer></script>'
  if route=='udo-ferry/':
   extras+=f'<link rel="stylesheet" href="{asset_url("assets/travel.css")}">'
  if route=='reservation/':extras+=f'<script src="{asset_url("assets/booking.js")}" defer></script>'
@@ -128,7 +128,7 @@ def render(route,p):
  extras+=f'<link rel="stylesheet" href="{asset_url("assets/island-family.css")}"><script src="{asset_url("assets/island-family.js")}" defer></script>'
  showroom+=f'<link rel="stylesheet" href="{asset_url("assets/reservation.css")}">'
  showroom+=f'<link rel="stylesheet" href="{asset_url("assets/catalog.css")}">'
- if route in ('location/','udo-ferry/','refund/'):
+ if route in ('udo-ferry/','refund/'):
   showroom+=f'<link rel="stylesheet" href="{asset_url("assets/guidesteps.css")}">'
  page_style={'':'home','training/':'home','faq/':'help','location/':'voyage','reservation/':'booking'}.get(route)
  if page_style:showroom+=f'<link rel="stylesheet" href="{asset_url("assets/"+page_style+".css")}">'
@@ -139,9 +139,6 @@ def render(route,p):
  footer=read('footer').replace('{{COUNTER}}',widget(C['visitorCounter']['site'],PATH,route=='404.html')).replace('{{BUSINESS}}',business).replace('{{HOURS}}',esc(b["openingHours"]))
  help_link='' if route in ('faq/','refund/') else f'<a href="{C["inquiryUrl"]}" data-event="inquiry_click">톡톡 문의</a>'
  footer=footer.replace('{{CONTACTS}}',help_link)
- if not p.get('noindex'):
-  body+=(f'<div class="wrap editorial-source"><p>코코나라 매장 안내 · <time datetime="{p["updatedAt"]}">{p["updatedAt"]}</time> 수정</p>'
-         '</div>')
  header,body,footer=map(symbols,(header,body,footer))
  assert '[[icon:' not in header+body+footer
  # The same card describes the page in previews and the WebPage node.
@@ -167,7 +164,7 @@ facts={'name':C['name'],'url':BASE,'language':'ko','lastUpdated':PAGES['']['upda
  'knownExceptions':C['closures'],'pricing':C['pricing'],'conditions':C['rules'],'store':{k:C['business'][k] for k in ('address','phone','openingHours')},
  'booking':{'url':BASE+'reservation/','enabled':False,'status':'preview_only','notice':'예약 준비 중입니다. 날짜별 요금을 확인하고 이 브라우저의 장바구니에 담을 수 있습니다. 신청 접수와 결제는 지원하지 않습니다.'},
  'pages':{p['label']:BASE+r for r,p in PAGES.items() if not p.get('noindex')},
- 'pickupAndReturn':BASE+'location/#arrival','returnDeadline':BASE+'reservation/#return-time','map':C['mapUrl'],'talk':C['inquiryUrl']}
+ 'pickupAndReturn':BASE+'location/#voyage','returnDeadline':BASE+'udo-ferry/','map':C['mapUrl'],'talk':C['inquiryUrl']}
 facts['training']=[dict(model=v, title=C['pricing']['vehicles'][v]['name']+' 교육영상',
  url=BASE+'training/#lesson-'+v, duration=values[0]) for v,values in LESSONS.items()]
 facts['store']['postalCode']=C['business']['addressStructured']['postalCode']

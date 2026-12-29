@@ -81,7 +81,6 @@ def comparison(prices):
           <p>{seats}</p><p class="vehicle-hint">{tip}</p>
           <div class="coast-price"><span><span class="sr-only">정상가 </span>{money(v['regular'])}</span>
             <b class="limited"><small>한정</small><span class="sr-only"> 할인가 </span>{money(v['discount'])}</b></div>
-          <a href="/reservation/?model={key}" class="line-pick" data-model="{key}">{name} 선택 [[icon:arrow-right]]</a>
         </article>'''
     return '<div class="coast-spread">'+''.join([
         spread('coco','1인승 · 스쿠터','해안길을 각자 한 대씩 달리는 코코 전기스쿠터','자전거에 익숙하다면 한 사람에 한 대씩'),

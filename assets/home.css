@@ -1,19 +1,8 @@
 /* The island leads into a short film and the three cars on the same coast. */
-.coast-inner,.port-inner{width:min(88%,1164px);margin-inline:auto}
+.coast-inner{width:min(88%,1164px);margin-inline:auto}
 .coast-home,.lessons-page{--soft:#6b565f;--corner:clamp(16px,2vw,26px)}
 .coast-home a,.lessons-page a{text-decoration:none}
-.port-band{background:#daf4ec;color:#164e4e}
-.port-band[data-ferry-state="cancel"],.port-band[data-ferry-state="shortened"]{background:#fff0da;color:#853b19}
-.port-inner,.port-copy,.port-inner a,.start-actions,.start-actions a,.beach-heading,.beach-heading a,.read-visits{display:flex;align-items:center}
-.port-inner{gap:14px;padding:6px 0;font-size:16px}
-.port-inner img{width:46px;max-height:40px;object-fit:contain}
-.port-copy{gap:6px 18px;flex-wrap:wrap}
-.port-copy span{font-weight:800;padding-left:18px;border-left:1px solid #2677664d}
-.port-copy small{font-size:13px}
-.port-inner a,.beach-heading a,.read-visits{font-size:15px;font-weight:800;min-height:44px;white-space:nowrap}
-.port-inner a{margin-left:auto}
-.port-inner a span{margin-left:.2em}
-.port-inner a svg,.beach-heading a svg{margin-left:4px}
+.start-actions,.start-actions a{display:flex;align-items:center}
 .start-actions{margin-top:clamp(18px,2vw,28px);gap:clamp(16px,2vw,28px);font-weight:800}
 .start-actions a{gap:6px;min-height:48px}
 .start-actions a.btn{background:var(--jam);color:white;padding:12px 22px;font-size:17px}
@@ -26,15 +15,10 @@
 .play-mark:before{content:"";width:32%;height:36%;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%);margin-left:6%}
 .runtime{bottom:6%;right:4%;background:#241925d9;color:#fff;border-radius:7px;font:800 14px/1.4 Manrope,sans-serif;padding:3px 9px;font-variant-numeric:tabular-nums}
 .coast-block{padding-block:clamp(44px,5.1vw,80px)}
-.coast-block>h2,.beach-heading h2,.lessons-page h1{font:400 clamp(32px,3.2vw,48px)/1.2 var(--display);letter-spacing:-.045em}
-.beach-heading{justify-content:space-between;gap:8px}
-.beach-heading a,.read-visits{color:var(--jam)}
+.coast-block>h2,.lessons-page h1{font:400 clamp(32px,3.2vw,48px)/1.2 var(--display);letter-spacing:-.045em}
 .coast-block>p{margin-top:12px;color:var(--soft);text-wrap:pretty}
 .coast-spread,.ticket-roll,.training-reel,.shows{gap:clamp(16px,2vw,30px);margin-top:28px}
 .coast-model .enlarge{border:0;box-shadow:none;border-radius:var(--corner)}
-.coast-model .line-pick{gap:6px;font-weight:800}
-.coast-notes{margin-top:28px;border-top:1px solid var(--line);padding-top:16px;display:flex;justify-content:space-between;gap:5px 30px;flex-wrap:wrap;font-size:14px;color:var(--quiet)}
-.coast-notes p{margin:0}
 .ticket-bay{background:#fbecef}
 .ticket-roll,.training-reel,.shows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .ticket-roll article{display:flex;flex-direction:column;overflow:hidden;border-radius:var(--corner);background:#fff;box-shadow:0 3px 1px #5e142609,0 10px 20px -20px #57173580}
@@ -51,7 +35,6 @@
 .shows{grid-template-columns:1fr 1fr}
 .shows h3,.lesson-tile h2{margin-top:16px}
 .shows h3 span{color:var(--jam)}
-.read-visits{gap:6px;width:fit-content;margin-top:22px}
 .lesson-tile:target .movie{outline:3px solid var(--jam);outline-offset:4px}
 .lesson-tile .play-mark{width:54px;height:54px}
 #cinema{width:min(940px,94vw);color:white;background:#19141a;border:0;border-radius:20px;overflow:hidden;padding:0;margin:auto;box-shadow:0 20px 74px #13031966}
@@ -65,7 +48,7 @@ html:has(#cinema[open]){overflow:hidden}
 #cinema p a{font-weight:800;margin-left:8px}
 @media (hover:hover){
   a[data-cinema]:hover .play-mark{background:var(--jam);color:white;transform:scale(1.08)}
-  :is(.port-inner,.beach-heading,.start-actions) a:not(.btn):hover,.read-visits:hover{text-decoration:underline}
+  .start-actions a:not(.btn):hover{text-decoration:underline}
 }
 @media (prefers-reduced-motion:no-preference){
   .movie img,.play-mark{transition:transform .55s cubic-bezier(.2,.76,.3,1),color .3s,background-color .3s}
@@ -74,23 +57,18 @@ html:has(#cinema[open]){overflow:hidden}
   @keyframes open-movie{from{opacity:0;transform:translateY(10px) scale(.98)}}
 }
 @media(max-width:1000px){
-  .coast-inner,.port-inner{width:93%}
-  .port-copy{column-gap:10px}
-  .port-copy span{padding-left:10px}
+  .coast-inner{width:93%}
   .start-actions a.btn{padding:12px 16px;font-size:16px}
   .ticket-roll footer{display:block;min-height:168px}
   .ticket-roll footer p{margin-top:9px}
 }
 @media(max-width:800px){
-  .port-inner{gap:8px;font-size:14px}
-  .port-copy small{display:none}
-  .coast-inner,.port-inner{width:calc(100% - 36px)}
+  .coast-inner{width:calc(100% - 36px)}
   .coast-inner{max-width:570px}
   .start-actions{margin-top:16px;font-size:15px;gap:20px}
   .coast-block{padding-block:36px}
-  .coast-block>h2,.beach-heading h2,.lessons-page h1{font-size:clamp(26px,6.8vw,34px)}
+  .coast-block>h2,.lessons-page h1{font-size:clamp(26px,6.8vw,34px)}
   .coast-block>p{font-size:15px;margin-top:7px}
-  .beach-heading a{font-size:14px}
   .coast-spread,.ticket-roll,.training-reel,.shows{grid-template-columns:1fr;gap:24px;margin-top:20px}
   .coast-model{display:grid;grid-template-columns:44% 1fr;column-gap:16px;align-items:center;text-align:left}
   .coast-model .enlarge{grid-area:1/1/5/2;align-self:stretch}
@@ -102,7 +80,6 @@ html:has(#cinema[open]){overflow:hidden}
   .coast-model .coast-price{flex-direction:row;align-items:baseline;justify-content:start;gap:6px;min-height:auto;margin:4px 0 10px;flex-wrap:wrap}
   .coast-price b small{display:inline;font-size:12px;margin-right:2px}
   .coast-price b{font-size:19px}
-  .coast-model .line-pick{font-size:15px;margin:0;width:100%;max-width:235px}
   .ticket-roll footer{display:flex;min-height:0}
   .ticket-roll footer p{margin:0}
   .ticket-roll article>div{padding:16px 6%}
@@ -112,21 +89,10 @@ html:has(#cinema[open]){overflow:hidden}
   .ticket-roll p,.lesson-tile p{font-size:15px}
   .shows h3,.lesson-tile h2{margin-top:10px}
 }
-@media(max-width:600px){
-  .port-inner{width:calc(100% - 24px);padding:9px 0}
-  .port-inner img{width:36px}
-  .port-copy{display:grid;gap:1px;line-height:1.45}
-  .port-copy span{border:0;padding:0;font-size:13px}
-  .port-inner a{font-size:13px}
-  .port-inner a span{display:none}
-  .port-inner a svg{margin:0}
-}
 @media(max-width:370px){
   .coast-inner{width:calc(100% - 26px)}
-  .port-inner img{display:none}
   .coast-model{grid-template-columns:40% 1fr;column-gap:12px}
   .coast-price b small{display:none}
-  .beach-heading a{font-size:13px}
   .start-actions{gap:10px}
 }
 .vehicle-hint{margin:6px 0 14px;font-size:15px;line-height:1.5;color:var(--quiet)}
@@ -220,8 +186,7 @@ html:has(#cinema[open]){overflow:hidden}
   margin-top:18px;border-top:1px solid #4b27323b;padding-block:10px 14px;
   color:#483244;font-size:15px;font-weight:700
 }
-.board-foot a{display:inline-flex;align-items:center;min-height:44px;gap:5px}
-:is(.board-foot,.board-start,.board-details) a:hover{text-decoration:underline}
+:is(.board-start,.board-details) a:hover{text-decoration:underline}
 @media(prefers-reduced-motion:no-preference){
   .boardwalk,.board-switch button,.board-picks button,.board-control .btn{transition:background-color .4s ease,color .26s}
   .board-sky path{transition:fill .56s}
@@ -368,7 +333,7 @@ html:has(#cinema[open]){overflow:hidden}
 .day-heading{display:flex;align-items:center;gap:14px;justify-content:space-between}
 .day-heading h1{font:400 clamp(29px,3.4vw,50px)/1.25 var(--display);letter-spacing:-.05em}
 .day-heading em{font-style:normal;color:var(--jam)}
-.day-heading a,.day-route a{display:inline-flex;align-items:center;font-weight:800;gap:6px}
+.day-heading a{display:inline-flex;align-items:center;font-weight:800;gap:6px}
 .day-heading a{border-radius:40px;padding:12px 21px;background:var(--plum);color:white}
 .day-heading a:hover{background:var(--jam)}
 .day-route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;gap:4%;list-style:none;margin:clamp(28px,3.4vw,49px) 0 0;padding:0}
@@ -378,7 +343,6 @@ html:has(#cinema[open]){overflow:hidden}
 .day-route strong{display:block;color:var(--jam);font:800 clamp(26px,2.45vw,36px)/1.35 Manrope,IslandText,sans-serif;letter-spacing:-.06em}
 .day-route h3{font-size:clamp(18px,1.6vw,24px);margin:10px 0}
 .day-route p{font-size:16px;color:var(--soft);text-wrap:pretty;line-height:1.6}
-.day-route a{color:var(--jam);font-size:15px;min-height:40px}
 .day-route li:nth-child(2){--i:1}
 .day-route li:nth-child(3){--i:2}
 .day-route li:nth-child(4){--i:3}

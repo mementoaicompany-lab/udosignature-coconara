@@ -11,7 +11,7 @@ const config = JSON.parse(data);
 assert.equal(config.quoteUrl,'https://coconara.udosignature.com/reservation/');
 assert.ok(html.includes('id="booking-grid"') && html.includes('id="basket-add"'));
 assert.doesNotMatch(html,/name="guests"|id="rental-calculator"/);
-for (const slug of ['','udo-scooter/','udo-electric-car/','faq/']) {
+for (const slug of ['','udo-scooter/','udo-electric-car/','faq/','location/','udo-ferry/']) {
   const page = read(slug+'index.html');
   const payload = JSON.parse(page.match(/<script[^>]+id="rental-data"[^>]*>([^<]+)<\/script>/)[1]);
   assert.deepEqual(payload,{...config,quoteUrl:'https://coconara.udosignature.com/'+slug});

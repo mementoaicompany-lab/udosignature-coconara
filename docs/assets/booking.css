@@ -155,12 +155,10 @@
 
 /* The selected vehicle follows the date. On narrow screens the day pass
    lists the return rule under the calendar without separating the inputs. */
-.booking-hints {display:flex;align-items:center;gap:clamp(14px,2vw,26px)}
-.booking-hints a,.ride-rules a,.ride-stop a,.ride-changes a,#review-terms {
+.ride-rules a,#review-terms {
   color:var(--jam);display:inline-flex;align-items:center;gap:5px;font-size:15px;
   font-weight:800;text-decoration:none;min-height:44px
 }
-.booking-hints a:first-child {color:var(--quiet)}
 .booking-postcard {
   flex:1;max-height:180px;position:relative;isolation:isolate;border-radius:20px;overflow:hidden;
   margin-top:14px;background:#d9f6fb;display:flex;align-items:center;min-height:128px;
@@ -206,7 +204,7 @@
 #review-terms {margin:6px 0 10px}
 #review-add {width:100%;min-height:52px;justify-content:center;background:var(--jam);color:white;border-radius:15px;box-shadow:none}
 #booking-review .booking-final strong {font-size:29px}
-.ride-rules,.ride-stop,.ride-changes {margin-top:clamp(28px,3vw,44px);scroll-margin-top:12px;line-height:1.68}
+.ride-rules,.ride-changes {margin-top:clamp(28px,3vw,44px);scroll-margin-top:12px;line-height:1.68}
 .ride-title {display:flex;gap:0 24px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:20px}
 .ride-title h2 {font-size:clamp(28px,2.8vw,41px)}
 #limit-dialog {width:min(548px,calc(100% - 24px));margin:auto;color:var(--plum);overflow:auto}
@@ -230,7 +228,7 @@
 .ride-timeline dt {display:flex;align-items:center;gap:8px;font-weight:800;font-size:clamp(15px,1.28vw,18px)}
 .ride-timeline dd {margin-top:9px;font:400 clamp(23px,2.15vw,32px)/1.3 var(--display);letter-spacing:-.045em}
 @media (hover:hover) {
-  :is(.booking-hints,.ride-rules,.ride-changes) a:hover {text-decoration:underline}
+  .ride-rules a:hover {text-decoration:underline}
   #review-add:hover {background:#851b45}
 }
 @media (prefers-reduced-motion:no-preference) {
@@ -262,8 +260,6 @@
   .ride-title {margin-bottom:10px}
 }
 @media(max-width:490px) {
-  .booking-hints a {font-size:14px}
-  .booking-head .booking-hints{width:100%;justify-content:space-between;gap:3px 8px;flex-wrap:wrap}
   .booking-page :is(.ride-rules,.ride-changes) {margin-inline:6px}
   .booking-option {position:relative;min-height:96px}
   .drive-tile {height:68px}
@@ -300,7 +296,7 @@
 }
 
 /* The restrictions belong to their vehicle and share the same selection state. */
-.booking-alert,.booking-alert p,.booking-alert a,.booking-alert a span,.booking-limit,.check-limits,.return-day {
+.booking-alert,.booking-alert p,.booking-limit,.check-limits {
   display:flex;align-items:center;gap:8px
 }
 .booking-alert {
@@ -308,9 +304,7 @@
   color:#175654;font-size:15px;line-height:1.5;margin:0 4px 18px
 }
 .booking-alert svg {flex-shrink:0}
-.booking-alert a {color:#882742;font-weight:800;text-decoration:none;min-height:36px}
-.booking-alert a span {gap:1px;white-space:nowrap;font-size:14px}
-.booking-alert a:hover,.ride-stop a:hover,.check-limits:hover {text-decoration:underline}
+.check-limits:hover {text-decoration:underline}
 .booking-limit {
   grid-column:1/-1;align-items:baseline;line-height:1.5;font-size:14px;color:#59404b;
   padding:7px 0 10px;border-top:1px dashed #e0d0d8
@@ -318,25 +312,13 @@
 .booking-limit b {color:#9a264f;white-space:nowrap}
 .booking-choose {min-height:85px}
 .check-limits {width:fit-content;min-height:44px;font-size:15px;font-weight:800;color:var(--jam);text-decoration:none}
-.ride-stop {scroll-margin-top:80px}
-.return-day {padding:18px clamp(16px,2.4vw,32px);gap:16px 28px;flex-wrap:wrap;background:#daf3f0;color:#154e50;border-radius:20px}
-.return-day>div {display:grid;gap:2px}
-.return-day strong {font-size:clamp(23px,1.8vw,30px);line-height:1.28;letter-spacing:-.04em}
-.return-day a {margin-left:auto;color:inherit}
-.return-day[data-ferry-state="cancel"] {background:#fbe7ec;color:#852047}
 @media(max-width:875px){
   .booking-alert {gap:4px;font-size:14px;margin-bottom:12px}
-  .booking-alert a {min-height:44px}
-  .return-day {gap:8px 18px;align-items:flex-start;flex-direction:column;font-size:15px}
-  .return-day a {margin-left:0}
   .booking-limit {font-size:13px}
 }
 @media(max-width:490px){
-  .booking-head .booking-hints a {font-size:13px}
   .booking-alert p {align-items:flex-start}
   .booking-alert p svg {width:24px;height:24px}
-  .booking-alert a {gap:4px;font-size:13px}
-  .booking-alert a span {font-size:13px}
   .booking-limit {gap:7px}
   .booking-choose {min-height:92px}
 }

@@ -80,8 +80,8 @@
     "교육영상": "https://coconara.udosignature.com/training/",
     "리뷰": "https://coconara.udosignature.com/reviews/"
   },
-  "pickupAndReturn": "https://coconara.udosignature.com/location/#arrival",
-  "returnDeadline": "https://coconara.udosignature.com/reservation/#return-time",
+  "pickupAndReturn": "https://coconara.udosignature.com/location/#voyage",
+  "returnDeadline": "https://coconara.udosignature.com/udo-ferry/",
   "map": "https://map.naver.com/p/entry/place/1159900207",
   "talk": "https://talk.naver.com/ct/w4zolf?frm=mnmb#nafullscreen",
   "training": [
