@@ -17,8 +17,9 @@ async function test() {
     const doc = w.document;
     const q = selector => { const el = doc.querySelector(selector); assert.ok(el,selector); return el; };
     const click = selector => q(selector).click();
-    assert.equal(q('h1').id,'reviews-title');
+    assert.equal(q('h2#reviews-title').textContent,'코코나라 이용 후기');
     assert.equal(doc.querySelectorAll('h1').length,1);
+    assert.equal(q('h1').id,'blog-title');
     assert.equal(doc.querySelector('#booking'),null);
     const moreLinks = Array.from(doc.querySelectorAll('.visitor-other a'));
     assert.deepEqual(moreLinks.map(a=>a.href),[

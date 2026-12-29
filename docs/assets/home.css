@@ -10,14 +10,25 @@
 .play-mark:before{content:"";width:32%;height:36%;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%);margin-left:6%}
 .runtime{bottom:6%;right:4%;background:#241925d9;color:#fff;border-radius:7px;font:800 14px/1.4 Manrope,sans-serif;padding:3px 9px;font-variant-numeric:tabular-nums}
 .coast-block{padding-block:clamp(44px,5.1vw,80px)}
-.coast-block>h2,.lessons-page h1{font:400 clamp(32px,3.2vw,48px)/1.2 var(--display);letter-spacing:-.045em}
+.coast-block>h2,.ticket-title h2,.lessons-page h1{font:400 clamp(32px,3.2vw,48px)/1.2 var(--display);letter-spacing:-.045em}
 .coast-block>p{margin-top:12px;color:var(--soft);text-wrap:pretty}
 .coast-spread,.ticket-roll,.training-reel,.shows{gap:clamp(16px,2vw,30px);margin-top:28px}
 .coast-model .enlarge{border:0;box-shadow:none;border-radius:var(--corner)}
 .ticket-bay{background:#fbecef}
 .ticket-roll,.training-reel,.shows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .ticket-roll article{display:flex;flex-direction:column;overflow:hidden;border-radius:var(--corner);background:#fff;box-shadow:0 3px 1px #5e142609,0 10px 20px -20px #57173580}
-.ticket-roll article>img{aspect-ratio:1.95;object-fit:cover}
+.ticket-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ticket-toggle{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:44px;padding:0 14px;font-size:14px;font-weight:800;white-space:nowrap;border-radius:32px;color:var(--jam);background:white}
+.ticket-toggle:not(.stopped) path:last-child,.ticket-toggle.stopped path:first-child{display:none}
+.ticket-media{position:relative;flex:none;aspect-ratio:1.95;overflow:hidden}
+.ticket-media :is(img,video){width:100%;height:100%;object-fit:cover}
+.ticket-media video{position:absolute;inset:0;opacity:0;pointer-events:none}
+.ticket-media video.ready{opacity:1}
+@media(prefers-reduced-motion:no-preference){.ticket-media video{transition:opacity .28s ease-out}}
+@media(max-width:480px){
+  .ticket-toggle{padding:0}
+  .ticket-toggle span{display:none}
+}
 .ticket-roll article>div{flex:1;padding:22px 7% 20px}
 .ticket-roll h3,.shows h3,.lesson-tile h2{font:400 clamp(23px,2vw,31px)/1.3 var(--display);letter-spacing:-.04em}
 .ticket-roll p,.lesson-tile p{font-size:16px;color:var(--soft);margin-top:5px;line-height:1.55}
@@ -104,7 +115,7 @@ html:has(#cinema[open]){overflow:hidden}
   .coast-inner{width:calc(100% - 36px)}
   .coast-inner{max-width:570px}
   .coast-block{padding-block:36px}
-  .coast-block>h2,.lessons-page h1{font-size:clamp(26px,6.8vw,34px)}
+  .coast-block>h2,.ticket-title h2,.lessons-page h1{font-size:clamp(26px,6.8vw,34px)}
   .coast-block>p{font-size:15px;margin-top:7px}
   .coast-spread,.ticket-roll,.training-reel,.shows{grid-template-columns:1fr;gap:24px;margin-top:20px}
   .coast-model{display:grid;grid-template-columns:44% 1fr;column-gap:16px;align-items:center;text-align:left}
@@ -121,7 +132,7 @@ html:has(#cinema[open]){overflow:hidden}
   .ticket-roll footer p{margin:0}
   .ticket-roll article>div{padding:16px 6%}
   .ticket-roll article:nth-child(n) .ticket-ink {font-size:clamp(32px,9vw,39px);--wait:0s}
-  .ticket-roll article>img{aspect-ratio:2.25}
+  .ticket-media{aspect-ratio:2.25}
   .ticket-roll h3,.shows h3,.lesson-tile h2{font-size:24px}
   .ticket-roll p,.lesson-tile p{font-size:15px}
   .shows h3,.lesson-tile h2{margin-top:10px}

@@ -34,23 +34,38 @@
     <p>종일 1대 기준 · 선착순 한정 수량에 한해 대당 1만 원 할인</p>
     {{MODELS}}
   </section>
-  <section class="ticket-bay" id="benefits">
+  <section class="ticket-bay" id="benefits" aria-labelledby="benefits-title">
     <div class="coast-inner coast-block">
-      <h2>코코나라 예약 혜택</h2>
+      <header class="ticket-title">
+        <h2 id="benefits-title">코코나라 예약 혜택</h2>
+        <button type="button" class="ticket-toggle" hidden aria-controls="benefit-clips" aria-label="혜택 영상 일시정지">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/><path d="M6 3v18l15-9z"/></svg>
+          <span>영상 일시정지</span>
+        </button>
+      </header>
       <p>대여료 할인과 별도로 받을 수 있어요. 매장마다 쿠폰을 보여 주는 방법이 달라요.</p>
-      <div class="ticket-roll">
+      <div class="ticket-roll" id="benefit-clips">
         <article>
-          <img loading="lazy" src="/assets/visit/peanut.webp" width="1060" height="1060" alt="달콤아재 아이스크림">
+          <figure class="ticket-media">
+            <img loading="lazy" src="/assets/visit/peanut.webp" width="1060" height="1060" alt="달콤아재 아이스크림">
+            <video data-src="/assets/visit/bonus-peanut.mp4" muted playsinline loop preload="none" aria-hidden="true" disablepictureinpicture></video>
+          </figure>
           <div><h3>달콤아재</h3><p>아이스크림·라떼·마그넷 등 전 품목</p></div>
           <footer><span class="ticket-ink"><strong>20%</strong></span><p>코코나라 카운터에서 종이 쿠폰을 받아 주문 전에 보여 주세요.</p></footer>
         </article>
         <article>
-          <img loading="lazy" src="/assets/visit/winds.webp" width="960" height="540" alt="바다가 보이는 훈데르트윈즈 카페의 음료">
+          <figure class="ticket-media">
+            <img loading="lazy" src="/assets/visit/winds.webp" width="960" height="540" alt="바다가 보이는 훈데르트윈즈 카페의 음료">
+            <video data-src="/assets/visit/bonus-winds.mp4" muted playsinline loop preload="none" aria-hidden="true" disablepictureinpicture></video>
+          </figure>
           <div><h3>훈데르트윈즈</h3><p>카페 음료</p></div>
           <footer><span class="ticket-ink"><strong>20%</strong></span><p>결제 전에 예약 고객 안내에서 카페 할인 바코드를 보여 주세요.</p></footer>
         </article>
         <article>
-          <img loading="lazy" src="/assets/visit/park-detail.webp" width="1000" height="667" alt="훈데르트바서파크의 푸른 돔과 건물">
+          <figure class="ticket-media">
+            <img loading="lazy" src="/assets/visit/park-detail.webp" width="1000" height="667" alt="훈데르트바서파크의 푸른 돔과 건물">
+            <video data-src="/assets/visit/bonus-park.mp4" muted playsinline loop preload="none" aria-hidden="true" disablepictureinpicture></video>
+          </figure>
           <div><h3>훈데르트바서파크</h3><p>대인·소인 입장료</p></div>
           <footer><span class="ticket-ink"><strong>20%</strong></span><p>매표소에서 예약 고객 안내의 대인·소인별 바코드를 보여 주세요.</p></footer>
         </article>

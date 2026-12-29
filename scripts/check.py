@@ -30,6 +30,10 @@ for route,m in meta.items():
  local=re.sub(r'<nav class="udo-route"[^>]*>.*?</nav>', '',s,flags=re.S)
  if not redirect:
   check(local!=s,route+': missing shared route bar')
+ if route=='reviews/':
+  # A third-party post title can name multiple stores on the author's route.
+  local,count=re.subn(r'<a class="blog-entry" href="https://blog\.naver\.com/[\w.-]+/\d+" target="_blank" rel="noopener noreferrer nofollow">.*?</a>','',local)
+  check(count==10,'Latest attributed blog links')
  if route not in ('','faq/','training/'):
   check(not re.search(r'달콤아재|훈데르트|섬소나이|우도\s*시그니처|제휴|쿠폰',local),route+': unrelated promotion')
  if route=='':

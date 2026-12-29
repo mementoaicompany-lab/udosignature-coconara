@@ -1,5 +1,6 @@
 """Dependency-free static build. Edit src/, site.config.json and assets/, then python3 build.py."""
 from pathlib import Path
+from blog_feed import blog_feed
 from island_family import family
 from symbols import symbols
 from visitor_widget import widget
@@ -104,6 +105,7 @@ def render(route,p):
  if route and not p.get('noindex'):schema.append({'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'코코나라','item':BASE},{'@type':'ListItem','position':2,'name':p['label'],'item':canonical}]})
  schema=enrich(schema,C,route,p)
  body=(ROOT/'src'/p['file']).read_text().replace('{{REFUND}}',(ROOT/'src/refund.fragment.html').read_text())
+ if route=='reviews/':body=body.replace('<!--BLOG_FEED-->',blog_feed('코코나라',asset_url('assets/blog-posts.json')))
  if not route:body=body.replace('{{BOARDWALK}}',read('boardwalk'))
  if route=='reservation/':
   cast=''.join(f'<span class="ride-frame on-{key}">{art(key)}</span>' for key in LINKS)
@@ -132,6 +134,7 @@ def render(route,p):
  if route=='udo-ferry/':
   extras+=f'<link rel="stylesheet" href="{asset_url("assets/travel.css")}">'
  if route=='reservation/':extras+=f'<script src="{asset_url("assets/booking.js")}" defer></script>'
+ if route=='reviews/':extras+=f'<script src="{asset_url("assets/blog.js")}" defer></script><link rel="stylesheet" href="{asset_url("assets/blog.css")}">'
  if route=='reviews/':extras+=f'<script src="{asset_url("assets/reviews.js")}" defer></script>'
  if route=='location/':extras+=f'<script src="{asset_url("assets/voyage.js")}" defer></script>'
  if route=='faq/':extras+=f'<script src="{asset_url("assets/help.js")}" defer></script>'

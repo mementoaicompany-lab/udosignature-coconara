@@ -1,7 +1,13 @@
 import { DurableObject } from 'cloudflare:workers';
 
-const ORIGIN = 'https://coconara.udosignature.com';
-const VEHICLES = ['pami', 'open', 'coco', 'other'];
+const COCO = {
+  name:'coconara', prefix:'', origin:'https://coconara.udosignature.com', brand:'코코나라',
+  field:'vehicle', choices:['pami', 'open', 'coco', 'other'], prompt:'이용하신 차량을 선택해 주세요.'
+};
+const DALKOM = {
+  name:'dalkom', prefix:'/dalkom', origin:'https://dalkom-aje.udosignature.com', brand:'달콤아재',
+  field:'menu', choices:['peanut', 'hallabong', 'latte', 'other'], prompt:'드신 메뉴를 선택해 주세요.'
+};
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const MAX_BYTES = 8192;
 const encoder = new TextEncoder();
@@ -11,6 +17,11 @@ const encoder = new TextEncoder();
 export class ReviewBook extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
+    // Derive the schema solely from the object's permanent ID. Never take a
+    // column name or a choice list from an HTTP request or RPC argument.
+    const store = ctx.id.equals(env.BOOK.idFromName(DALKOM.name)) ? DALKOM : COCO;
+    this.field = store.field;
+    const choices = store.choices.map(choice => "'" + choice + "'").join(', ');
     this.sql = ctx.storage.sql;
     this.sql.exec(`
       CREATE TABLE IF NOT EXISTS reviews (
@@ -18,7 +29,7 @@ export class ReviewBook extends DurableObject {
         created_ms INTEGER NOT NULL,
         source TEXT NOT NULL DEFAULT 'direct',
         status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved')),
-        vehicle TEXT NOT NULL CHECK (vehicle IN ('pami', 'open', 'coco', 'other')),
+        ${this.field} TEXT NOT NULL CHECK (${this.field} IN (${choices})),
         rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
         nickname TEXT NOT NULL CHECK (length(nickname) BETWEEN 1 AND 16),
         body TEXT NOT NULL CHECK (length(body) BETWEEN 10 AND 1000)
@@ -29,7 +40,7 @@ export class ReviewBook extends DurableObject {
     `);
   }
 
-  submit({ rating, nickname, vehicle, body }) {
+  submit({ rating, nickname, [this.field]: choice, body }) {
     const now = Date.now();
     const same = this.sql.exec(
       'SELECT 1 FROM reviews WHERE nickname=? AND created_ms>=? AND body=? LIMIT 1',
@@ -37,8 +48,8 @@ export class ReviewBook extends DurableObject {
     ).toArray();
     if (same.length) return false;
     this.sql.exec(
-      'INSERT INTO reviews(id, created_ms, rating, nickname, vehicle, body) VALUES(?,?,?,?,?,?)',
-      crypto.randomUUID(), now, rating, nickname, vehicle, body
+      `INSERT INTO reviews(id, created_ms, rating, nickname, ${this.field}, body) VALUES(?,?,?,?,?,?)`,
+      crypto.randomUUID(), now, rating, nickname, choice, body
     );
     return true;
   }
@@ -48,7 +59,7 @@ export class ReviewBook extends DurableObject {
     const params = [pending ? 'pending' : 'approved'];
     if (cursor) params.push(cursor.ms, cursor.id);
     const rows = this.sql.exec(`
-      SELECT id, created_ms, source, rating, nickname, vehicle, body FROM reviews
+      SELECT id, created_ms, source, rating, nickname, ${this.field}, body FROM reviews
       WHERE status=? ${cursor ? 'AND (created_ms, id) < (?,?)' : ''}
       ORDER BY created_ms DESC, id DESC LIMIT ?
     `, ...params, size + 1).toArray();
@@ -136,12 +147,13 @@ function clean(value, min, max, message) {
   return str;
 }
 
-function validate(input) {
-  const { rating, vehicle, website } = input;
+function validate(input, store) {
+  const { rating, website } = input;
+  const choice = input[store.field];
   if ((website !== undefined && website !== '') ||
-      Object.keys(input).some(k => !['nickname','body','rating','vehicle','website'].includes(k))) bad();
+      Object.keys(input).some(k => !['nickname','body','rating',store.field,'website'].includes(k))) bad();
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) bad('별점을 선택해 주세요.');
-  if (!VEHICLES.includes(vehicle)) bad('이용하신 차량을 선택해 주세요.');
+  if (!store.choices.includes(choice)) bad(store.prompt);
   const nickname = clean(input.nickname, 1, 16, '닉네임은 1~16자로 적어 주세요.');
   if (/[\n\u2028\u2029]/u.test(nickname)) bad('닉네임을 한 줄로 적어 주세요.');
   const body = clean(input.body, 10, 1000, '후기는 10~1,000자로 적어 주세요.');
@@ -150,7 +162,7 @@ function validate(input) {
       || /(?:0\d{8,10}|82\d{9,10}|\d{13})/.test(normalized.replace(/[\s().+-]/g, ''))) {
     bad('연락처와 개인정보, 인터넷 주소를 지우고 다시 시도해 주세요.');
   }
-  return { rating, nickname, vehicle, body };
+  return { rating, nickname, [store.field]:choice, body };
 }
 
 function authorized(request, token) {
@@ -172,16 +184,17 @@ export default {
       'Vary': 'Origin'
     };
     const send = (status, data) => Response.json(data, {status, headers});
-    const deny = () => send(403, { error:'forbidden', message:'코코나라 홈페이지에서 다시 시도해 주세요.' });
+    const store = url.pathname.startsWith('/dalkom/') ? DALKOM : COCO;
+    const deny = () => send(403, { error:'forbidden', message:store.brand + ' 홈페이지에서 다시 시도해 주세요.' });
     const missing = () => send(404, { error:'missing', message:'대상을 찾을 수 없어요.' });
-    const admin = url.pathname === '/moderation';
+    const admin = url.pathname === store.prefix + '/moderation';
     try {
       if (admin) {
         if (origin !== null || !authorized(request, env.REVIEW_MODERATION_TOKEN)) return deny();
       } else {
-        if (url.pathname !== '/reviews') return missing();
+        if (url.pathname !== store.prefix + '/reviews') return missing();
         const local = env.DEV === '1' && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-        if (origin === ORIGIN || local) headers['Access-Control-Allow-Origin'] = origin;
+        if (origin === store.origin || local) headers['Access-Control-Allow-Origin'] = origin;
         else if (origin !== null || method !== 'GET') return deny();
         if (method === 'OPTIONS') {
           return new Response(null, {status:204, headers:{
@@ -199,13 +212,14 @@ export default {
       if (!admin) {
         // Ephemeral edge counters only. The store receives no IP, cookie or user agent.
         const limiter = method === 'POST' ? env.WRITE_LIMIT : env.READ_LIMIT;
-        const {success} = await limiter.limit({key:request.headers.get('CF-Connecting-IP') || 'unknown'});
+        const address = request.headers.get('CF-Connecting-IP') || 'unknown';
+        const {success} = await limiter.limit({key:store === COCO ? address : 'dalkom:' + address});
         if (!success) {
           headers['Retry-After'] = '60';
           return send(429, {error:'rate_limit', message:'요청이 많아요. 1분 뒤에 다시 시도해 주세요.'});
         }
       }
-      const book = env.BOOK.getByName('coconara');
+      const book = env.BOOK.getByName(store.name);
       if (method === 'GET') return send(200, await book.list(admin, parseCursor(url)));
       const input = await readJson(request);
       if (admin) {
@@ -213,7 +227,7 @@ export default {
         if (!['approve','reject','remove'].includes(action) || typeof id !== 'string' || !UUID.test(id)) bad();
         return await book.moderate(action,id) ? send(200, {action,id}) : missing();
       }
-      if (!await book.submit(validate(input))) {
+      if (!await book.submit(validate(input, store))) {
         return send(409, {error:'duplicate', message:'같은 후기가 이미 접수되었어요.'});
       }
       return send(201, {status:'pending'});

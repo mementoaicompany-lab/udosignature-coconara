@@ -16,6 +16,75 @@
   window.udoPage?.dispose(() => observer.disconnect());
 })();
 
+// Load each silent coupon clip on first view. Its photo stays in place under the video.
+(() => {
+  const section = document.querySelector('#benefits');
+  if (!section || !window.IntersectionObserver) return;
+  const toggle = section.querySelector('.ticket-toggle');
+  const films = [...section.querySelectorAll('.ticket-media video')];
+  const visible = new Set();
+  const failed = new Set();
+  const motion = document.querySelector('.udo-motion');
+  const reduced = window.matchMedia?.('(prefers-reduced-motion:reduce)');
+  const events = {signal:window.udoPage?.signal};
+  let paused = false, disposed = false;
+  function sync() {
+    if (disposed || !section.isConnected) return;
+    const still = reduced?.matches || navigator.connection?.saveData || motion?.classList.contains('udo-start');
+    const active = !still && !paused && !document.hidden && !document.querySelector('dialog[open]');
+    toggle.hidden = !!still || failed.size === films.length;
+    toggle.classList.toggle('stopped',paused);
+    toggle.setAttribute('aria-label',paused ? '혜택 영상 재생' : '혜택 영상 일시정지');
+    toggle.querySelector('span').textContent = paused ? '영상 재생' : '영상 일시정지';
+    for (const film of films) {
+      if (still || failed.has(film)) film.classList.remove('ready');
+      if (!active || !visible.has(film) || failed.has(film)) {
+        if (!film.paused) film.pause();
+      } else if (film.paused) {
+        if (!film.hasAttribute('src')) film.src = film.dataset.src;
+        film.play().catch(error => {
+          if (disposed || error.name === 'AbortError') return;
+          if (error.name === 'NotAllowedError') paused = true;
+          else failed.add(film);
+          sync();
+        });
+      }
+    }
+  }
+  const viewport = new IntersectionObserver(entries => {
+    for (const {target,isIntersecting} of entries) {
+      if (isIntersecting) visible.add(target);
+      else visible.delete(target);
+    }
+    sync();
+  });
+  for (const film of films) {
+    film.muted = true;
+    film.addEventListener('playing',()=>film.classList.add('ready'),events);
+    film.addEventListener('error',()=>{failed.add(film);sync();},events);
+    viewport.observe(film);
+  }
+  toggle.addEventListener('click',()=>{paused=!paused;sync();},events);
+  document.addEventListener('visibilitychange',sync,events);
+  reduced?.addEventListener?.('change',sync,events);
+  navigator.connection?.addEventListener?.('change',sync,events);
+  const settings = new MutationObserver(sync);
+  if (motion) settings.observe(motion,{attributeFilter:['class']});
+  for (const dialog of document.querySelectorAll('dialog')) settings.observe(dialog,{attributeFilter:['open']});
+  sync();
+  window.udoPage?.dispose(()=>{
+    disposed = true;
+    viewport.disconnect();
+    settings.disconnect();
+    for (const film of films) {
+      if (!film.hasAttribute('src')) continue;
+      film.pause();
+      film.removeAttribute('src');
+      film.load();
+    }
+  });
+})();
+
 // Broadcast and training clips open on request in a single shared dialog.
 (() => {
   const screen = document.querySelector('#cinema');
