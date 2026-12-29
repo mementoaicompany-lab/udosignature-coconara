@@ -310,34 +310,47 @@ html:has(#cinema[open]){overflow:hidden}
   margin:24px 0;padding:16px 20px;border-radius:16px;font-size:16px
 }
 .lesson-reminder svg {width:25px;height:25px}
-.lesson-guide {display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,84px);align-items:center;margin-top:clamp(30px,4vw,62px)}
-.lesson-guide h2 {font:400 clamp(28px,3vw,40px)/1.28 var(--display);letter-spacing:-.04em;margin-bottom:12px}
-.lesson-guide p {font-size:16px;line-height:1.65;color:var(--soft);text-wrap:pretty}
-.lesson-guide ul {list-style:none;padding:0;margin:20px 0 24px}
-.lesson-guide li,.lesson-guide aside span {display:flex;gap:10px;align-items:center;font-weight:800}
-.lesson-guide li {padding-block:8px;border-bottom:1px solid var(--line)}
-.lesson-guide li svg,.lesson-guide aside span {color:var(--jam)}
-.lesson-guide a.btn {background:var(--jam);color:white;box-shadow:none;border:none}
-.lesson-guide a.btn:hover {background:var(--plum)}
-.lesson-guide aside {border-radius:var(--corner);overflow:hidden;background:#fff3e1}
-.lesson-guide aside img {width:100%;aspect-ratio:2.4;object-fit:cover;object-position:50% 50%}
-.lesson-guide aside div {padding:clamp(20px,2.1vw,28px)}
-.lesson-guide aside span {font-size:14px;gap:5px}
-.lesson-guide aside h3 {margin:6px 0 10px;font-size:clamp(22px,1.9vw,29px)}
-.lesson-guide aside strong {color:#813b23}
-.lessons-page .lesson-signoff {margin-top:38px;text-align:center;font-weight:800;color:var(--jam)}
+.lesson-guide {
+  margin-top:clamp(18px,2vw,28px);padding:12px clamp(16px,2vw,28px) 18px;
+  background:#fff;border:1px solid var(--line);border-radius:var(--corner)
+}
+.lesson-guide-head,.lesson-guide-head a,.lesson-guide li {display:flex;align-items:center}
+.lesson-guide-head {justify-content:space-between;gap:0 12px;flex-wrap:wrap}
+.lesson-guide-head h2 {font-size:clamp(18px,1.8vw,25px);line-height:1.4}
+.lesson-guide-head a {min-height:44px;gap:4px;font-size:15px;font-weight:800;color:var(--jam)}
+.lesson-guide-head a:hover {text-decoration:underline}
+.lesson-guide ul {
+  list-style:none;padding:0;margin:10px 0 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px
+}
+.lesson-guide li {gap:8px;font-weight:800;font-size:clamp(15px,1.35vw,18px);line-height:1.4}
+.lesson-guide li svg {color:var(--jam);width:1.25em;height:1.25em}
+.lesson-guide p {border-top:1px dashed var(--line);padding-top:13px;font-size:15px;line-height:1.6;color:var(--soft);text-wrap:pretty}
+.lesson-guide p strong {color:var(--plum);margin-right:6px}
+.lessons-page .lesson-signoff {margin-top:26px;text-align:center;font-weight:800;color:var(--jam)}
 @media(max-width:800px){
-  .lesson-guide {grid-template-columns:1fr}
-  .lesson-guide a.btn {width:100%;justify-content:center}
-  .lessons-page .lesson-reminder,.lesson-guide p {font-size:15px}
-  .lessons-page .lesson-reminder {align-items:flex-start;padding:16px}
+  .lesson-guide ul {grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+  .lesson-guide li {gap:6px;font-size:14px}
+  .lesson-guide p,.lesson-guide-head a {font-size:14px}
+  .lessons-page .lesson-reminder {align-items:flex-start;padding:16px;font-size:15px}
+}
+@media(max-width:370px){
+  .lesson-guide {padding:10px 12px 14px}
+  .lesson-guide-head {column-gap:6px}
+  .lesson-guide-head h2 {font-size:17px}
+  .lesson-guide li {font-size:13px}
 }
 
-/* Keep the entire 16:9 master, including its corner code and credit strips. */
-.coco-reel{width:100%;position:relative;isolation:isolate;background:#080608;color:#fff}
+/* Keep the entire 16:9 master inside the same margins as the vehicle grid. */
+.coco-reel{
+  position:relative;isolation:isolate;overflow:hidden;border-radius:var(--corner);
+  margin-block:clamp(16px,2.4vw,34px);background:#080608;color:#fff
+}
 .coco-reel video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;cursor:pointer}
-.coco-reel:fullscreen{display:grid;place-items:center}
-.coco-reel:fullscreen video{height:100vh}
+.coco-reel:fullscreen{
+  display:grid;place-items:center;grid-template:100% / 100%;
+  width:100%;max-width:none;height:100%;margin:0;border-radius:0;background:#000
+}
+.coco-reel:fullscreen video{height:100%;min-width:0;min-height:0}
 .reel-fallback{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);padding:12px 20px;display:flex;align-items:center;gap:6px;color:#fff;background:#311727ed;white-space:nowrap;font-weight:800;border-radius:40px}
 .reel-controls{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:8px;padding:24px 2.8% 1.4%;background:linear-gradient(transparent,#110e1f9c);font-weight:800}
 .reel-controls button{flex:none;width:45px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#fff;background:#24151eab;backdrop-filter:blur(6px)}
@@ -385,7 +398,7 @@ html:has(#cinema[open]){overflow:hidden}
 }
 @media(max-width:600px){
  .reel-controls{gap:3px;padding:12px 6px 2px}
- .reel-controls button{width:40px}
+ .reel-controls button{width:44px}
  .reel-time{font-size:11px;margin:0 4px}
  .reel-seek{margin-right:6px}
  .day-heading h1 em{display:block}

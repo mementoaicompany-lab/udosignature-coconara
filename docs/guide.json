@@ -77,9 +77,10 @@
     "오시는길": "https://coconara.udosignature.com/location/",
     "취소·환불": "https://coconara.udosignature.com/refund/",
     "예약": "https://coconara.udosignature.com/reservation/",
-    "교육영상": "https://coconara.udosignature.com/training/"
+    "교육영상": "https://coconara.udosignature.com/training/",
+    "리뷰": "https://coconara.udosignature.com/reviews/"
   },
-  "pickupAndReturn": "https://coconara.udosignature.com/reservation/#pickup",
+  "pickupAndReturn": "https://coconara.udosignature.com/location/#arrival",
   "returnDeadline": "https://coconara.udosignature.com/reservation/#return-time",
   "map": "https://map.naver.com/p/entry/place/1159900207",
   "talk": "https://talk.naver.com/ct/w4zolf?frm=mnmb#nafullscreen",

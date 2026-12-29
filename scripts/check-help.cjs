@@ -58,7 +58,7 @@ try {
     assert.equal(q('#answer-title'),d.activeElement);
     assert.equal(q('#answer-title').textContent,summary.textContent);
     assert.equal(select('#answer-copy p').map(p=>p.textContent).join('\n'),q(selector+' p').textContent);
-    if(id==='reviews')assert.equal(q('.answer-action').getAttribute('href'),'/reservation/#reviews');
+    if(id==='reviews')assert.equal(q('.answer-action').getAttribute('href'),'/reviews/');
     const related=q('.help-more button span').textContent;
     click('.help-more button');
     assert.equal(q('#answer-title').textContent,related);

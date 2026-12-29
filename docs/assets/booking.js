@@ -77,6 +77,54 @@
     };
   }
 
+  // Keep the rules readable inline when native dialogs aren't available.
+  function setupLimits(events) {
+    const rules = el('ride-rules'), dialog = document.createElement('dialog');
+    if (!rules || typeof dialog.showModal !== 'function') return;
+    const links = [...document.querySelectorAll('a[href="#ride-rules"]')];
+    const close = rules.querySelector('.sheet-close');
+    dialog.id = 'limit-dialog';
+    dialog.className = 'rental-sheet';
+    dialog.setAttribute('aria-labelledby', 'ride-limits');
+    rules.before(dialog);
+    rules.removeAttribute('tabindex');
+    dialog.append(rules);
+    close.hidden = false;
+    close.autofocus = true;
+    function open(link) {
+      if (dialog.open) return;
+      link?.focus({preventScroll:true});
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    }
+    for (const link of links) {
+      link.setAttribute('aria-haspopup', 'dialog');
+      link.setAttribute('aria-controls', dialog.id);
+      link.addEventListener('click', e => {
+        if (e.ctrlKey || e.shiftKey || e.metaKey || e.altKey || e.button) return;
+        e.preventDefault();
+        open(link);
+      });
+    }
+    close.onclick = () => dialog.close();
+    dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
+    const deepLink = () => ['#ride-rules','#conditions'].includes(location.hash);
+    dialog.onclose = () => {
+      if (deepLink() && dialog.isConnected) history.replaceState(history.state,'',location.pathname+location.search);
+    };
+    function fromLink() {
+      if (deepLink()) {
+        links[0]?.scrollIntoView({block:'center',behavior:'instant'});
+        open(links[0]);
+      } else if (dialog.open) dialog.close();
+    }
+    window.addEventListener('hashchange',fromLink,events);
+    if (window.udoPage) {
+      window.udoPage.ready(fromLink);
+      window.udoPage.dispose(() => { if (dialog.open) dialog.close(); });
+    } else fromLink();
+  }
+
   window.cocoBooking = (api,basket) => {
     const {config,models,maxUnits,validDay,kstDate,label,unit,money,quote,events} = api;
     const page = el('booking');
@@ -243,6 +291,7 @@
     page.hidden = false;
     el('booking-fallback').hidden = true;
     window.addEventListener('hashchange',restore,events);
+    setupLimits(events);
     window.islandTool?.({
       name:'compare_udo_rentals',
       description:'Estimate day rental at Coconara in KRW. Supply a date in Korea and at least one vehicle. Fami and Open seat two, Coco seats one. No availability check, reservation or payment.',

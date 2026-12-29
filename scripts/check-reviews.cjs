@@ -10,13 +10,22 @@ const api = 'https://feedback.udosignature.com/reviews';
 const empty = {total:0,average:null,nextCursor:null,items:[]};
 
 async function test() {
-  const {window:w} = new JSDOM(read('reservation/index.html'),{
-    url:'https://coconara.udosignature.com/reservation/', runScripts:'outside-only'
+  const {window:w} = new JSDOM(read('reviews/index.html'),{
+    url:'https://coconara.udosignature.com/reviews/', runScripts:'outside-only'
   });
   try {
     const doc = w.document;
     const q = selector => { const el = doc.querySelector(selector); assert.ok(el,selector); return el; };
     const click = selector => q(selector).click();
+    assert.equal(q('h1').id,'reviews-title');
+    assert.equal(doc.querySelectorAll('h1').length,1);
+    assert.equal(doc.querySelector('#booking'),null);
+    const moreLinks = Array.from(doc.querySelectorAll('.visitor-other a'));
+    assert.deepEqual(moreLinks.map(a=>a.href),[
+      'https://m.place.naver.com/place/1159900207/review/visitor',
+      'https://smartstore.naver.com/udorent/products/5482331427#REVIEW'
+    ]);
+    assert.ok(moreLinks.every(a=>a.target==='_blank' && a.rel.includes('noopener')));
     const form = q('#coco-review-form');
     const fields = form.elements;
     const dialog = q('#visitor-dialog');

@@ -206,19 +206,23 @@
 #review-terms {margin:6px 0 10px}
 #review-add {width:100%;min-height:52px;justify-content:center;background:var(--jam);color:white;border-radius:15px;box-shadow:none}
 #booking-review .booking-final strong {font-size:29px}
-.ride-rules,.ride-stop,.ride-changes {margin-top:clamp(40px,5vw,72px);scroll-margin-top:12px;line-height:1.68}
+.ride-rules,.ride-stop,.ride-changes {margin-top:clamp(28px,3vw,44px);scroll-margin-top:12px;line-height:1.68}
 .ride-title {display:flex;gap:0 24px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:20px}
 .ride-title h2 {font-size:clamp(28px,2.8vw,41px)}
-.ride-columns {display:grid;grid-template-columns:1fr 1fr;gap:clamp(25px,5vw,74px);margin-top:32px}
-.ride-columns h3 {font-size:clamp(21px,1.8vw,25px);margin-bottom:16px}
-.ride-columns p,.ride-changes>p,.ride-columns ul {
-  font-size:16px;color:var(--quiet)
-}
-.ride-columns ul {padding-left:1.25em}
-.ride-columns li+li {margin-top:6px}
-.ride-columns li::marker {color:var(--jam)}
-.ride-columns .same-day {padding:13px 17px;background:var(--petal);border-radius:14px;margin-top:18px;color:#822045}
-.ride-changes {border-top:1px solid var(--line);padding-top:clamp(28px,4vw,54px)}
+#limit-dialog {width:min(548px,calc(100% - 24px));margin:auto;color:var(--plum);overflow:auto}
+#limit-dialog .ride-rules {margin:0}
+.ride-rules .sheet-head {border-color:var(--line)}
+.ride-rules .sheet-head h2 {font-size:clamp(19px,4vw,23px)}
+.ride-rules .sheet-close {background:var(--petal);color:var(--jam);flex:none}
+.ride-rules .sheet-body {color:var(--quiet);font-size:clamp(15px,2vw,16px);word-break:keep-all}
+.ride-rules .rules-lead {font-weight:800;color:var(--plum);padding:18px 0 8px}
+.ride-rules ul {padding-left:1.25em;list-style:disc}
+.ride-rules li+li {margin-top:6px}
+.ride-rules li::marker {color:var(--jam)}
+.ride-rules small {font:inherit}
+.ride-rules h3 {padding-top:16px;margin:18px 0 6px;border-top:1px solid var(--line);font-size:18px;color:var(--plum)}
+.ride-rules .same-day {padding:13px 17px;background:var(--petal);border-radius:14px;margin:16px 0 5px;color:#822045;font-weight:700}
+.ride-changes {padding-top:4px}
 .ride-timeline {display:grid;grid-template-columns:repeat(3,1fr);border-radius:22px;overflow:hidden;margin-bottom:18px}
 .ride-timeline>div {padding:clamp(22px,2.5vw,36px);color:#165859;background:#dcf5f0}
 .ride-timeline>div:nth-child(2) {background:#ffe7ec;color:#982749}
@@ -252,7 +256,6 @@
   .booking-postcard b {font-size:16px}
   .booking-postcard p {font-size:13px}
   .booking-postcard br {display:none}
-  .ride-columns {grid-template-columns:1fr;gap:24px}
   .ride-timeline {grid-template-columns:1fr;border-radius:18px}
   .ride-timeline>div {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:17px 20px}
   .ride-timeline dd {font-size:21px;margin:0}
@@ -271,7 +274,6 @@
   .ride-timeline dt {font-size:14px;gap:5px}
   .ride-timeline dd {font-size:18px}
   .ride-timeline>div {padding:15px 12px}
-  .ride-columns :is(p,ul),.ride-changes>p {font-size:15px}
 }
 @media(max-width:365px) {
   .drive-tile .ride-frame {height:39px}
@@ -316,30 +318,15 @@
 .booking-limit b {color:#9a264f;white-space:nowrap}
 .booking-choose {min-height:85px}
 .check-limits {width:fit-content;min-height:44px;font-size:15px;font-weight:800;color:var(--jam);text-decoration:none}
-.ride-stop {border-top:1px solid var(--line);padding-top:clamp(28px,4vw,54px)}
-.stop-route {list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3%;padding:0;counter-reset:leg;margin:28px 0}
-.stop-route li {position:relative;counter-increment:leg}
-.stop-route h3 {display:flex;align-items:center;gap:12px;font-size:clamp(20px,1.75vw,25px);margin:0 0 14px}
-.stop-route h3:before {content:counter(leg,decimal-leading-zero);display:grid;place-items:center;width:34px;height:34px;background:var(--jam);color:#fff;border-radius:50%;font-size:15px}
-.stop-route li:not(:last-child) h3:after {content:"";flex:1;border-bottom:2px dashed #e0c9d1;margin-right:2px}
-.stop-route p {font-size:16px;color:var(--quiet)}
+.ride-stop {scroll-margin-top:80px}
 .return-day {padding:18px clamp(16px,2.4vw,32px);gap:16px 28px;flex-wrap:wrap;background:#daf3f0;color:#154e50;border-radius:20px}
 .return-day>div {display:grid;gap:2px}
 .return-day strong {font-size:clamp(23px,1.8vw,30px);line-height:1.28;letter-spacing:-.04em}
 .return-day a {margin-left:auto;color:inherit}
 .return-day[data-ferry-state="cancel"] {background:#fbe7ec;color:#852047}
-.return-months {margin-top:22px}
-.return-months summary,.ride-stop .guest-languages summary {min-height:54px;padding-block:10px;font-size:16px}
-.ride-stop .guest-languages {margin-top:0;border-top:0}
-.ride-stop .guest-languages h3 {font:800 17px/1.3 Manrope,system-ui,sans-serif;letter-spacing:normal}
-.return-months .comparison {min-width:0;width:100%;line-height:1.5}
-.return-months .comparison :is(td,th) {padding:10px;text-align:center;font-size:15px}
 @media(max-width:875px){
   .booking-alert {gap:4px;font-size:14px;margin-bottom:12px}
   .booking-alert a {min-height:44px}
-  .stop-route {grid-template-columns:1fr;gap:20px;margin:20px 0}
-  .stop-route h3 {margin:0 0 8px}
-  .stop-route li h3:after {display:none}
   .return-day {gap:8px 18px;align-items:flex-start;flex-direction:column;font-size:15px}
   .return-day a {margin-left:0}
   .booking-limit {font-size:13px}
@@ -352,5 +339,4 @@
   .booking-alert a span {font-size:13px}
   .booking-limit {gap:7px}
   .booking-choose {min-height:92px}
-  .return-months .comparison :is(td,th) {font-size:13px;padding:10px 3px}
 }

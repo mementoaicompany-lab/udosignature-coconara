@@ -5,6 +5,8 @@ from urllib.parse import urlparse,unquote
 import json,re,xml.etree.ElementTree as ET
 R=Path(__file__).resolve().parents[1];D=R/'docs';C=json.loads((R/'site.config.json').read_text());BASE=C['baseUrl'];prefix=urlparse(BASE).path
 meta=json.loads((R/('pages.json' if (R/'pages.json').exists() else 'seo.pages.json')).read_text());errors=[]
+PLACE_REVIEW='https://m.place.naver.com/place/1159900207/review/visitor'
+STORE_REVIEW='https://smartstore.naver.com/udorent/products/5482331427#REVIEW'
 class Page(HTMLParser):
  def __init__(self,s):super().__init__();self.tags=[];self.ids=[];self.feed(s)
  def handle_starttag(self,t,attrs):
@@ -31,27 +33,36 @@ for route,m in meta.items():
  if route not in ('','faq/','training/'):
   check(not re.search(r'달콤아재|훈데르트|섬소나이|우도\s*시그니처|제휴|쿠폰',local),route+': unrelated promotion')
  if route=='training/':
-  check('href="https://guide.udosignature.com/"' in s and '안전한 곳에 정차' in s and '달콤아재' in s, 'Customer travel guide')
+  guide=re.search(r'<section class="lesson-guide".*?</section>',s,flags=re.S)
+  check(guide and guide.end()<=s.find('class="training-reel"') and 'href="https://guide.udosignature.com/"' in guide[0] and '안전한 곳에 정차' in s, 'Customer travel guide before lessons')
+  check(guide and '<img' not in guide[0] and all(marker in guide[0] for marker in ('달콤아재','종이 쿠폰','20%')), 'Text-only coupon note')
   local=local.replace('href="https://guide.udosignature.com/"','')
   local=re.sub(r'href="https://guide[.]udosignature[.]com/training/(?:fami|coco|open)[.]mp4[?]v=[0-9a-f]+"', '',local)
  if route=='':
   local=re.sub(r'href="https://guide[.]udosignature[.]com/(?:promo/coconara|broadcast/(?:exchange|change-days))[.]mp4"', '',local)
  check(not re.search(r'https?://(?!coconara\.)(?:[a-z0-9-]+\.)?udosignature\.com',local),route+': another brand website')
- # Only permit the native dialog form that collects guest reviews.
- commerce=s
- if route=='reservation/':
-  commerce=commerce.replace('<form method="dialog" id="coco-review-form" autocomplete="off">','',1).replace('<button type="submit" id="visitor-send" class="visitor-primary">','',1)
- check(not re.search('smartstore[.]naver|booking[.]naver|nt_detail|booking_click|checkout[.]js|<form|type="submit"',commerce),route+': booking must remain disabled')
+ # The sole form is a local dialog. No checkout, reservation form or external review writer.
+ forms=[a for t,a in p.tags if t=='form']
+ submits=[a.get('id') for t,a in p.tags if t in ('button','input') and a.get('type','').lower()=='submit']
+ check(forms==([{'id':'coco-review-form','method':'dialog','autocomplete':'off'}] if route=='reviews/' else []),route+': unexpected form')
+ check(submits==(['visitor-send'] if route=='reviews/' else []),route+': unexpected submit button')
+ for review_url in (PLACE_REVIEW,STORE_REVIEW):
+  links=[a for t,a in p.tags if t=='a' and a.get('href')==review_url]
+  check(len(links)==int(route=='reviews/') and all(a.get('target')=='_blank' and 'noopener' in a.get('rel','').split() for a in links),route+': check external review source '+review_url)
+ commerce=s.replace('href="'+STORE_REVIEW+'"','',1) if route=='reviews/' else s
+ check(not re.search(r'smartstore[.]naver|booking[.]naver|nt_detail|booking_click|checkout[.]js|formaction|m[.]place[.]naver[.]com/my/checkin|order[.]pay[.]naver[.]com/home',commerce,re.I),route+': booking and checkout must remain disabled')
+ for marker in ('id="reviews"','id="visitor-dialog"','/assets/reviews.js?','/assets/reviews.css?'):
+  check(s.count(marker)==int(route=='reviews/'),route+': review board isolation '+marker)
  if redirect:
   check(redirect in meta and not meta[redirect].get('redirect'),route+': missing local redirect destination')
   check('location.replace' in s and 'http-equiv="refresh"' in s,route+': redirect fallback')
  else:
   check(s.count('class="udo-panorama"')==1 and s.count('class="udo-motion"')==1,route+': expected one local motion banner')
   nav=[a['href'] for t,a in p.tags if t=='a' and a.get('data-placement')=='category']
-  check(nav==['/','/reservation/','/training/','/location/','/faq/'],route+': local menu mismatch')
+  check(nav==['/','/reservation/','/training/','/location/','/reviews/','/faq/'],route+': local menu mismatch')
   models=[a['href'] for t,a in p.tags if t=='a' and a.get('data-placement')=='models']
   check(not models and 'id="fleet-nav"' not in s,route+': stale vehicle menu')
-  check(re.findall(r'data-placement="category"[^>]*>([^<]+)</a>',s)==['홈','예약','교육영상','오시는길','FAQ'],route+': local categories')
+  check(re.findall(r'data-placement="category"[^>]*>([^<]+)</a>',s)==['홈','예약','교육영상','오시는길','리뷰','FAQ'],route+': local categories')
   check(s.count('id="rental-data"')==1 and s.count('id="basket-open"')==1 and s.count('id="rental-basket"')==1,route+': rental basket')
   check('<button type="button" class="btn" disabled>예약 준비 중</button>' in s,route+': check disabled reservation')
   check('id="rental-calculator"' not in s and 'data-guests=' not in s,route+': unexpected legacy calculator')
@@ -78,7 +89,7 @@ check(len(titles)==len(set(titles)),'Duplicate page titles');check(len(descs)==l
 home=(D/'index.html').read_text()
 check('/assets/home.css?' in home and 'data-port-notice' in home and '/assets/ferry.js?' in home,'Missing port status')
 check(set(re.findall(r'href="/reservation/[?]model=(.*?)" class="line-pick"',home))==set(C['pricing']['vehicles']),'Model quote links')
-check(home.count('data-cinema=')==2 and home.count('class="coco-reel"')==1 and 'promo/coconara.mp4' in home and 'muted playsinline' in home and home.count('<strong>20%</strong>')==3,'Missing film or partner benefit')
+check(home.count('data-cinema=')==2 and sum({'coast-inner','coco-reel'}<=set(a.get('class','').split()) for t,a in files[D/'index.html'].tags)==1 and 'promo/coconara.mp4' in home and 'muted playsinline' in home and home.count('<strong>20%</strong>')==3,'Missing film or partner benefit')
 training=(D/'training/index.html').read_text()
 for film_page in (training,home):
  check(film_page.count('id="cinema"')==1 and film_page.count('preload="none"')>=1,'On-demand player missing')
@@ -89,16 +100,20 @@ check('type="checkbox"' in booking and '예약 준비 중' in booking,'Booking a
 faq=(D/'faq/index.html').read_text()
 check('/assets/help.js?' in faq and faq.count('<details id="faq-')>=26,'FAQ search or questions missing')
 check('id="booking-copy"' not in booking and 'id="booking-reserve"' in booking,'Reservation preview button')
-for marker in ('id="reviews"','id="coco-review-form"','id="visitor-send"','/assets/reviews.js?','/assets/reviews.css?'):
- check(marker in booking and not re.search('m[.]place[.]naver[.]com/(?:my/checkin|place/.+?/review/visitor)|order[.]pay[.]naver[.]com/home',booking), 'Check on-site review board: '+marker)
-check('id="ride-rules"' in booking and '당일 취소·미방문' in booking and '배 결항·매장 운행 중단' in booking, 'Rental terms')
+check('aria-controls="booking-review"' in booking and 'id="booking-review"' in booking and 'id="booking-note"' in booking, 'Reservation preview only')
+check('href="#ride-rules"' in booking and 'id="ride-limits"' in booking and '전 차종 공통 탑승 제한' in booking, 'Accessible restrictions fallback')
+check('당일 취소·미방문' in booking and '환불 불가' in booking and '배 결항·매장 운행 중단' in booking and '당일도 전액 환불' in booking, 'Rental terms')
+for stale in ('class="stop-route"','class="return-months"','id="languages"','id="safety"','장바구니에만 담은 일정','날짜나 차종을 바꾸려면','href="#reviews"'):
+ check(stale not in booking,'Removed reservation detail: '+stale)
+location=(D/'location/index.html').read_text()
+check(all(marker in location for marker in ('id="voyage"', 'id="arrival"', 'data-transport', '/assets/voyage.js?', '/assets/voyage.css?', '하우목동항', '천진항')), 'Port voyage and walking guide')
+check(re.findall(r'data-stage="(\d+)"',location)==['1','2','3','4'],'Four voyage steps')
 check('id="guide-sections"' not in ''.join(f.read_text() for f in D.rglob('*.html')), 'Stale guidance subnav')
 for model in ('fami-pink','open-pink','pink-coco-journey'):
  check(f'src="/assets/{model}.webp"' in training and f'src="/assets/{model}.webp"' in booking,'Matching illustrated riders')
  check((D/'assets'/(model+'.webp')).is_file(), 'Missing selectable car artwork '+model)
-guest=booking
 check('/reservation/#pickup' in (D/'customer-guide/index.html').read_text(), 'Old guide fallback')
-for fragment in ('ride-rules','pickup','safety','languages','cancellation','return-time'):
+for fragment in ('ride-rules','pickup','cancellation','return-time'):
  check(f'id="{fragment}"' in booking,'Missing reservation section '+fragment)
 check('booking-limit' in booking and 'data-ferry-return' in booking and '/assets/ferry.js?' in booking,'Vehicle limits and deadline')
 check('id="help-answer"' in faq and faq.count('<details id="faq-')>=44,'Question popup and TalkTalk answers')
@@ -107,8 +122,6 @@ for model in ('fami','open','coco'):
  for file in (f'drive-{model}.mp4',f'drive-{model}.webp',f'lesson-{model}.webp'):
   asset=D/'assets'/file
   check(asset.is_file() and 0 < asset.stat().st_size < 750000,'Missing or oversized vehicle media: '+file)
-for lang in ('en','ja','ms','zh-Hant'):
- check(f'<div lang="{lang}">' in guest,'Missing customer guidance: '+lang)
 for pattern in ('barcode_*','coupon-*','share-partners*'):
  check(not list((D/'assets').glob(pattern)),'Unexpected promotion asset: '+pattern)
 check(len(files)==len(meta),'Unexpected stale HTML files')
@@ -123,6 +136,8 @@ for f in (D/'assets').glob('*.js'):
   check('if-match' in text and 'host === HOSTS[site]' in text,'Visitor concurrency and host checks')
   continue
  music=f.read_text()
+ if f.name in ('booking.js','basket.js','rental.js'):
+  check(not re.search(r'fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|[.]submit\s*\(|requestSubmit',music),f.name+': estimates and basket must stay on-device')
  if f.name=='island-family.js':
   for choice in ("window.localStorage.setItem('udo:music:v1', enabled ? 'on' : 'off')",
                  "window.sessionStorage.setItem('udo:music-position:v1', String(audio.currentTime))"):

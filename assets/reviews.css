@@ -1,13 +1,27 @@
-.visitor-board {margin-top:clamp(40px,5vw,72px);scroll-margin-top:12px;background:#fff;border:1px solid #ecd5df;border-radius:26px;color:var(--plum)}
-.visitor-cover {display:flex;align-items:center;gap:clamp(18px,2.5vw,36px);padding:clamp(22px,3vw,42px);background:#ffe7ee;border-radius:25px 25px 0 0}
-.visitor-post {flex:none;width:clamp(76px,9vw,116px);transform:rotate(-3deg)}
-.visitor-intro h2 {font-size:clamp(26px,2.8vw,41px);color:var(--plum)}
-.visitor-intro p {font-size:16px;line-height:1.6;color:#624655;margin-top:9px}
+.visitor-board {scroll-margin-top:12px;background:linear-gradient(#fff4f7,#fffcf7 46%);padding:clamp(22px,3vw,42px) 0 clamp(56px,6vw,92px);color:var(--plum)}
+.visitor-board .wrap {max-width:1164px}
+.visitor-cover {display:grid;grid-template-columns:1fr 46%;align-items:center;gap:3%;padding:clamp(26px,4vw,56px);background:linear-gradient(122deg,#ffe5ed 14%,#ffd5e1 64%,#fff0d4);border-radius:28px;overflow:clip}
+.visitor-intro h1 {font-size:clamp(34px,3.7vw,54px);color:var(--plum)}
+.visitor-intro p {font-size:clamp(16px,1.3vw,18px);line-height:1.6;color:#624655;margin-top:12px;text-wrap:pretty}
+.visitor-album {position:relative;isolation:isolate;aspect-ratio:2.18}
+.visitor-album img {position:absolute;object-fit:cover;background:#fffcf6;border:clamp(5px,.65vw,10px) solid #fffdfa;border-bottom-width:clamp(12px,1.7vw,24px);border-radius:9px;box-shadow:0 15px 32px -15px #66154166,0 2px 4px #77365522;width:58%;aspect-ratio:1.38}
+.visitor-album img:first-child {top:0;left:0;transform:rotate(-10deg)}
+.visitor-album img:nth-child(2) {bottom:0;right:0;transform:rotate(8deg)}
+.visitor-post {position:absolute;width:21%;left:39%;top:-11%;transform:rotate(12deg);filter:drop-shadow(0 4px 2px #6c12331a)}
+.visitor-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,30%);gap:clamp(30px,5vw,74px);margin-top:clamp(30px,3.6vw,54px)}
+.visitor-stats {display:flex;align-items:baseline;gap:8px 24px;justify-content:space-between;flex-wrap:wrap;padding-bottom:16px;border-bottom:2px solid var(--plum)}
+.visitor-stats h2 {font-size:clamp(23px,2.15vw,31px)}
+.visitor-other {align-self:start;line-height:1.45}
+.visitor-other h2 {font:800 19px/1.45 IslandText,sans-serif;margin-bottom:12px}
+.visitor-other a {display:flex;align-items:center;gap:9px;min-height:54px;border-top:1px solid var(--line);text-decoration:none;font-size:16px;font-weight:800}
+.visitor-other a:last-child {border-bottom:1px solid var(--line)}
+.visitor-other a svg:first-child {color:#137253}
+.visitor-other a svg:last-of-type {margin-left:auto}
 .visitor-primary,#visitor-more {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;padding:10px 22px;background:var(--jam);color:white;font-weight:800;font-size:17px}
-#visitor-write {margin-left:auto;min-width:160px;flex:none}
-.visitor-feed {padding:0 clamp(22px,3vw,42px)}
-#visitor-message:not(:empty) {font-size:16px;color:var(--quiet);padding-block:26px;text-align:center}
-.visitor-meta {display:flex;align-items:center;gap:16px;padding-block:20px;font-size:15px;color:var(--quiet)}
+#visitor-write {margin-top:22px;min-width:164px}
+.visitor-feed {min-width:0;overflow-wrap:anywhere}
+#visitor-message:not(:empty) {font-size:16px;color:var(--quiet);padding-block:30px 20px;text-align:center}
+.visitor-meta {display:flex;align-items:center;gap:16px;font-size:15px;color:var(--quiet)}
 .visitor-meta strong {font-size:20px;color:var(--plum)}
 .visitor-meta strong span:first-child,.visitor-score {color:var(--jam)}
 #visitor-items article {border-top:1px solid var(--line);padding:22px 0}
@@ -57,20 +71,26 @@ html:has(#visitor-dialog[open]) {overflow:hidden}
   .visitor-primary:hover {background:#8d1d47}
   #visitor-more:hover,#visitor-close:hover {background:#f7d4e2}
   .visitor-stars:hover label span {background:#d7baca}
+  .visitor-other a:hover {color:#137253;text-decoration:underline}
   .visitor-stars:hover label:has(~ label:hover) span,.visitor-stars:hover label:hover span {background:#c7285c}
 }
-@media (max-width:720px) {
-  .visitor-cover {display:grid;grid-template-columns:auto 1fr;gap:12px 16px}
-  .visitor-post {width:66px}
-  #visitor-write {width:100%;grid-column:1/-1;margin-top:6px}
+@media (max-width:820px) {
+  .visitor-layout {grid-template-columns:1fr;gap:26px}
+  .visitor-cover {padding:28px;grid-template-columns:1fr 40%}
+  .visitor-intro h1 {font-size:30px}
   .visitor-intro p,#visitor-message:not(:empty) {font-size:15px}
   #visitor-items article time {width:100%;margin:0}
 }
+@media (max-width:630px) {
+  .visitor-cover {grid-template-columns:1fr;gap:22px;padding:24px 20px 28px;text-align:center}
+  .visitor-album {width:min(96%,320px);margin:auto}
+  #visitor-write {margin-top:16px}
+  .visitor-stats {padding-bottom:12px}
+  .visitor-intro p {text-wrap:balance}
+}
 @media (max-width:480px) {
-  .visitor-post {width:52px}
-  .visitor-intro {display:contents}
-  .visitor-intro h2 {font-size:24px}
-  .visitor-intro p {grid-column:1/-1;margin-top:0}
+  .visitor-cover {border-radius:22px}
+  .visitor-intro h1 {font-size:clamp(25px,7.6vw,32px)}
   #visitor-dialog {padding:0 18px 18px;max-height:95dvh}
   .visitor-top {padding-top:10px}
   .visitor-top h3 {font-size:21px}
@@ -78,8 +98,15 @@ html:has(#visitor-dialog[open]) {overflow:hidden}
   .visitor-fields :is(select,input) {padding-inline:7px}
 }
 @media (prefers-reduced-motion:no-preference) {
+  body:not(:has(.udo-start)) .visitor-post {animation:visitor-stamp .5s .22s cubic-bezier(.23,1.48,.51,1) both}
+  body:not(:has(.udo-start)) .visitor-album img {animation:visitor-snapshot .53s cubic-bezier(.18,.79,.29,1) both}
+  body:not(:has(.udo-start)) .visitor-album img:nth-child(2) {animation-delay:.09s}
+  .visitor-other a svg:last-of-type {transition:transform .2s ease}
+  .visitor-other a:hover svg:last-of-type {transform:translate(2px,-2px)}
   body:not(:has(.udo-start)) #visitor-dialog[open],body:not(:has(.udo-start)) #visitor-done:not([hidden]) {animation:visitor-in .24s ease-out}
   body:not(:has(.udo-start)) .visitor-stars label span {transition:background-color .12s,transform .18s}
   .visitor-stars label:has(:checked) span {transform:scale(1.1)}
 }
 @keyframes visitor-in {from{opacity:.3;transform:translateY(12px)}}
+@keyframes visitor-snapshot {from{opacity:0;translate:0 30px;rotate:6deg}}
+@keyframes visitor-stamp {from{opacity:0;translate:0 -6px;scale:1.46}}

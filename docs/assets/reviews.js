@@ -73,7 +73,7 @@
       el('summary').hidden = !data.total;
       el('average').textContent = data.total ? data.average.toFixed(1) + ' / 5' : '';
       el('count').textContent = '후기 ' + data.total.toLocaleString('ko-KR') + '개';
-      message.textContent = data.total ? '' : '아직 공개된 후기가 없어요. 첫 후기를 남겨 주세요.';
+      message.textContent = data.total ? '' : '아직 공개된 후기가 없어요. 첫 후기를 기다리고 있어요.';
       cursor = data.nextCursor;
       more.hidden = !cursor;
       more.textContent = '후기 더 보기';

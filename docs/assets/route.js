@@ -2,6 +2,10 @@
 // visitor counter live for the whole document. Each category owns its effects.
 (() => {
   'use strict';
+  if (location.pathname === '/reservation/' && location.hash === '#reviews') {
+    location.replace('/reviews/' + location.search);
+    return;
+  }
   // Keep previously shared quote and driver links usable.
   if ((location.pathname === '/' && location.hash === '#selection') ||
        /^\/(?:faq\/|udo-(?:electric-car|scooter)\/)?$/.test(location.pathname) && location.hash.startsWith('#selection~')) {
@@ -10,7 +14,7 @@
   }
   if (!window.fetch || !window.AbortController || !history.pushState || window.udoPage) return;
   const routes = {
-    coco: /^\/(?:(?:reservation|training|udo-electric-car|udo-scooter|udo-ferry|location|faq|refund|privacy)\/)?$/,
+    coco: /^\/(?:(?:reservation|training|reviews|udo-electric-car|udo-scooter|udo-ferry|location|faq|refund|privacy)\/)?$/,
     cafe: /^\/(?:(?:menu|story|shop|visit|privacy)\/)?$/,
     ferry: /^\/(?:(?:en|ja|ms|zh-hk|zh-tw)\/)?(?:(?:about|fares|timetable|weather|vehicle|seongsan-port|jongdal-port)\/)?$/
   };
@@ -42,7 +46,7 @@
   let scope = page(true);
   const keep = /^\/(?:assets\/(?:route|visitor-count|island-family)|ferry-status)\.js(?:\?|$)/;
   // Only run local category entry points. Never evaluate text from a response.
-  const allowed = /^\/(?:assets\/(?:site|island|basket|booking|reviews|help|rental|drive|navigation|reveal|ferry|brand|menu|shop|scoops)|i18n|main|motion|journey|map\/start)\.js(?:\?v=[a-f0-9]+)?$/;
+  const allowed = /^\/(?:assets\/(?:site|island|basket|booking|reviews|voyage|help|rental|drive|navigation|reveal|ferry|brand|menu|shop|scoops)|i18n|main|motion|journey|map\/start)\.js(?:\?v=[a-f0-9]+)?$/;
   function scripts(next) {
     const items = [];
     // Inline UI modules on the first load execute before deferred scripts.
