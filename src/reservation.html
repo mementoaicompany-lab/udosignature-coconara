@@ -1,0 +1,78 @@
+<section class="booking-page" id="selection" aria-labelledby="booking-title" tabindex="-1">
+  <div class="wrap">
+    <div class="booking-head">
+      <h1 id="booking-title">차량 예약</h1>
+      <p>종일 대여 · 마지막 배 출항 1시간 전까지 반납</p>
+    </div>
+    <div id="booking-fallback">
+      <p>1대 정상가 · 파미 {{REGULAR_FAMI}} / 오픈카 {{REGULAR_OPEN}} / 코코 {{REGULAR_COCO}}</p>
+      <p>예약 준비 중입니다.<noscript> 자바스크립트를 켜면 날짜와 대수에 따른 예상 요금을 확인할 수 있어요.</noscript></p>
+    </div>
+    <div id="booking" hidden>
+      <section class="booking-calendar" aria-labelledby="booking-date-title">
+        <div class="booking-section-head">
+          <h2 id="booking-date-title">이용일</h2>
+          <button type="button" id="booking-reset">[[icon:calendar-days]] 이번 달</button>
+        </div>
+        <div class="booking-month">
+          <button type="button" id="booking-prev" aria-label="이전 달">[[icon:arrow-left]]</button>
+          <strong id="booking-month-label" aria-live="polite"></strong>
+          <button type="button" id="booking-next" aria-label="다음 달">[[icon:arrow-right]]</button>
+        </div>
+        <div class="booking-days" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+        <div id="booking-grid" role="group" aria-labelledby="booking-date-title booking-month-label"></div>
+        <p class="booking-note">한국시간 기준 · 실시간 잔여 대수는 표시되지 않아요.</p>
+      </section>
+      <section class="booking-fleet" aria-labelledby="booking-model-title">
+        <div class="booking-section-head">
+          <h2 id="booking-model-title">차량과 대수</h2>
+          <span>여러 차종 선택 가능</span>
+        </div>
+        <div id="booking-options">
+          <div id="fami"></div><div id="open"></div><div id="coco"></div>
+        </div>
+        <template id="booking-option">
+          <div class="booking-option">
+            <label class="booking-choose">
+              <input type="checkbox">
+              <span aria-hidden="true">[[icon:check]]</span>
+              <img width="1536" height="1024" alt="차량 일러스트">
+              <span class="booking-model">
+                <b></b><span></span>
+                <span class="booking-unit"><s></s><strong></strong></span>
+              </span>
+            </label>
+            <div class="booking-stepper">
+              <button type="button" data-step="-1">[[icon:minus]]</button>
+              <input type="number" min="0" step="1" inputmode="numeric" value="0">
+              <button type="button" data-step="1">[[icon:plus]]</button>
+            </div>
+          </div>
+        </template>
+        <p id="booking-terms" class="booking-note"></p>
+        <div class="booking-receipt">
+          <div id="booking-total" role="status" aria-atomic="true">
+            <p id="booking-error" hidden></p>
+            <div id="booking-estimate">
+              <div class="booking-line booking-trip"><b id="booking-date"></b><span id="booking-count"></span></div>
+              <div class="booking-line" id="booking-base"><span>정상가 합계</span><s id="book-regular"></s></div>
+              <div class="booking-line" id="booking-discount"><span>한정 할인 <b id="booking-percent"></b></span><b id="book-saving"></b></div>
+              <div class="booking-line booking-final"><b id="booking-amount-label"></b><strong id="book-amount"></strong></div>
+            </div>
+          </div>
+          <div class="booking-actions">
+            <button type="button" id="booking-copy">[[icon:copy]] 요금 복사</button>
+            <button type="button" id="basket-add" aria-haspopup="dialog" aria-controls="rental-basket" hidden>[[icon:shopping-bag]] 장바구니 담기</button>
+          </div>
+          <p id="booking-feedback" role="status"></p>
+          <textarea id="booking-manual" hidden readonly rows="6" aria-label="복사할 요금과 링크"></textarea>
+          <p class="booking-note"><strong>예약 준비 중</strong> · 장바구니에 담아도 예약이나 결제는 진행되지 않아요.</p>
+        </div>
+      </section>
+    </div>
+    <div class="booking-guide">
+      <p>운전자 만 21~64세 · 1대마다 2종 보통 이상 면허를 갖춘 운전자 1명이 필요해요.</p>
+      <a href="/customer-guide/#conditions">차종별 탑승 조건 [[icon:chevron-right]]</a>
+    </div>
+  </div>
+</section>

@@ -27,17 +27,26 @@ for(const [month,last] of [[1,1020],[2,1020],[3,1050],[4,1080],[5,1110],[6,1110]
 (async()=>{
  const status={textContent:''},returns={},label={},last={},first={},checkTime={},countdown={hidden:false},handlers={},intervals=[];
  const button={textContent:'',addEventListener:(event,fn)=>{handlers.refresh=fn;}};
- const fields={'[data-ferry-status]':status,'[data-ferry-countdown]':countdown,'[data-ferry-refresh]':button,
+ const notice={};
+ const fields={'[data-port-notice]':notice,'[data-ferry-status]':status,'[data-ferry-countdown]':countdown,'[data-ferry-refresh]':button,
   '[data-ferry-return]':returns,'[data-return-label]':label,'[data-ferry-last]':last,'.outgoing [data-first]':first,'[data-ferry-checked]':checkTime};
  const panel={dataset:{},querySelectorAll:key=>fields[key]?[fields[key]]:[]};
- let clock=now,calls=0;
+ let clock=now,calls=0,source={...normal,status:'cancel'};
  class TestDate extends Date{static now(){return clock;}}
- const live={window:{addEventListener:()=>{}},document:{hidden:false,querySelectorAll:key=>key==='[data-closure]'?[{dataset:{closure:'2026-12-20'}}]:[panel],querySelector:()=>({content:'https://example.test/status.json'}),addEventListener:()=>{}},Date:TestDate,AbortSignal:{timeout:()=>undefined},setInterval:fn=>intervals.push(fn),fetch:async(url,options)=>{eq(options.method,'GET');eq(options.credentials,'omit');if(calls++)throw new Error('Offline');return{ok:true,headers:{get:()=>null},json:async()=>({...normal,status:'cancel'})};}};
+ const live={window:{addEventListener:()=>{}},document:{hidden:false,querySelectorAll:key=>key==='[data-closure]'?[{dataset:{closure:'2026-12-20'}}]:[panel],querySelector:()=>({content:'https://example.test/status.json'}),addEventListener:()=>{}},Date:TestDate,AbortSignal:{timeout:()=>undefined},setInterval:fn=>intervals.push(fn),fetch:async(url,options)=>{eq(options.method,'GET');eq(options.credentials,'omit');if(calls++)throw new Error('Offline');return{ok:true,headers:{get:()=>null},json:async()=>source};}};
  vm.runInNewContext(code,live);await new Promise(setImmediate);
- eq(panel.dataset.ferryState,'cancel');eq(countdown.hidden,true);
- await handlers.refresh();eq(panel.dataset.ferryState,'cancel');eq(status.textContent,'결항 안내');
+ eq(panel.dataset.ferryState,'cancel');eq(countdown.hidden,true);eq(notice.textContent,'오늘 결항');
+ await handlers.refresh();eq(panel.dataset.ferryState,'cancel');eq(status.textContent,'결항 안내');eq(notice.textContent,'결항 공지 · 재확인 중');
+ for (const [record,message] of [
+   [normal,'정상 운항'],[{...normal,status:'shortened',lastDeparture:'17:15'},'단축 운항 · 막배 17:15'],
+   [null,'오늘 공지 없음 · 선사 확인 필요'],[{...normal,date:'2026-09-19'},'오늘 공지 없음 · 선사 확인 필요']
+ ]) {
+   calls=0;source=record;await handlers.refresh();eq(notice.textContent,message);
+ }
+ await handlers.refresh();
  clock=Date.parse('2026-09-21T00:00:00Z');intervals[0]();eq(panel.dataset.ferryState,'normal');eq(countdown.hidden,false);
  eq(last.textContent,'18:00');eq(returns.textContent,'17:00까지');eq(first.textContent,'07:30');
+ eq(notice.textContent,'운항 조회 지연 · 선사 확인 필요');
  clock=Date.parse('2026-12-19T15:00:00Z');intervals[0]();
  eq(last.textContent,'17:00');eq(countdown.hidden,true);eq(returns.textContent,'오늘 휴무');eq(label.textContent,'코코나라 차량 대여');
  eq(checkTime.textContent,'2026-12-20 · 한국시간 조회 지연');

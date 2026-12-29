@@ -64,6 +64,7 @@
     "postalCode": "63365"
   },
   "booking": {
+    "url": "https://coconara.udosignature.com/reservation/",
     "enabled": false,
     "status": "preview_only",
     "notice": "예약 준비 중입니다. 날짜별 요금을 확인하고 이 브라우저의 장바구니에 담을 수 있습니다. 신청 접수와 결제는 지원하지 않습니다."
@@ -72,9 +73,11 @@
     "홈": "https://coconara.udosignature.com/",
     "우도 전기차": "https://coconara.udosignature.com/udo-electric-car/",
     "우도 스쿠터": "https://coconara.udosignature.com/udo-scooter/",
-    "Q&A": "https://coconara.udosignature.com/faq/",
+    "FAQ": "https://coconara.udosignature.com/faq/",
     "오시는길": "https://coconara.udosignature.com/location/",
-    "취소·환불": "https://coconara.udosignature.com/refund/"
+    "취소·환불": "https://coconara.udosignature.com/refund/",
+    "예약": "https://coconara.udosignature.com/reservation/",
+    "교육영상": "https://coconara.udosignature.com/training/"
   },
   "pickupAndReturn": "https://coconara.udosignature.com/customer-guide/",
   "returnDeadline": "https://coconara.udosignature.com/udo-ferry/",
@@ -84,19 +87,19 @@
     {
       "model": "fami",
       "title": "파미 교육영상",
-      "url": "https://coconara.udosignature.com/customer-guide/#lesson-fami",
+      "url": "https://coconara.udosignature.com/training/#lesson-fami",
       "duration": "2:42"
     },
     {
       "model": "open",
       "title": "오픈카 교육영상",
-      "url": "https://coconara.udosignature.com/customer-guide/#lesson-open",
+      "url": "https://coconara.udosignature.com/training/#lesson-open",
       "duration": "2:15"
     },
     {
       "model": "coco",
       "title": "코코 교육영상",
-      "url": "https://coconara.udosignature.com/customer-guide/#lesson-coco",
+      "url": "https://coconara.udosignature.com/training/#lesson-coco",
       "duration": "1:44"
     }
   ],

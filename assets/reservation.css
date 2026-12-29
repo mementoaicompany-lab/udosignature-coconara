@@ -127,3 +127,24 @@ html:has(.rental-sheet[open]){overflow:hidden}
  #week button,#month-grid button,.reserve-actions .btn,#basket-open{transition:background-color .18s,color .18s,border-color .18s}
 }
 @media print{#day-strip,.reserve-actions,.rental-sheet{display:none}}
+
+/* The basket editor accepts one date and a quantity for each vehicle. */
+#rental-basket .basket-fields {grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#rental-basket .basket-fields label:first-child {grid-column:1/-1}
+#rental-basket .basket-buttons {flex-wrap:wrap}
+#rental-basket .basket-row p {margin:5px 0}
+#rental-basket {
+ --navy:var(--plum);--deep:var(--plum);--pink:var(--jam);
+ --sky:var(--petal);--quiet:#655763;--basket-rule:#eadbe2;
+ font-variant-numeric:tabular-nums
+}
+#rental-basket::backdrop {background:#30212e75}
+#rental-basket :is(.sheet-head,.basket-end,.basket-fields input,#basket-lines li) {border-color:var(--basket-rule)}
+#rental-basket :is(.basket-row img,.basket-help) {background:var(--foam)}
+#rental-basket .basket-fields input {font-size:16px}
+#rental-basket .basket-row+.basket-buttons button:last-child,
+#rental-basket .basket-end button:disabled {background:#f3eff1;color:var(--quiet)}
+@media (hover:hover) {
+ #rental-basket :is(#basket-more,.sheet-close,.basket-buttons button:enabled):hover,
+ #basket-open:hover {background:var(--jam);color:white}
+}

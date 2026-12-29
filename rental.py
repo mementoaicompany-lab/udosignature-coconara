@@ -39,7 +39,7 @@ def rate(v):
     return f'''<div class="rate"><span>1대 정상가 <b>{money(v["regular"])}</b></span>
       <span class="limited">1대 한정 할인가 <b>{money(v["discount"])}</b></span></div>'''
 def comparison(prices):
-    def spread(key, seats, scene):
+    def spread(key, seats, scene, tip):
         v=prices['vehicles'][key]
         name=v['name']
         path='/assets/coast-'+key
@@ -49,15 +49,15 @@ def comparison(prices):
             <span>[[icon:plus]]</span>
           </a>
           <h2><a href="{LINKS[key]}" data-event="vehicle_detail_click" data-vehicle="{key}">{name} [[icon:arrow-up-right]]</a></h2>
-          <p>{seats}</p>
+          <p>{seats}</p><p class="vehicle-hint">{tip}</p>
           <div class="coast-price"><span><span class="sr-only">정상가 </span>{money(v['regular'])}</span>
             <b class="limited"><small>한정</small><span class="sr-only"> 할인가 </span>{money(v['discount'])}</b></div>
-          <button type="button" class="line-pick" data-model="{key}" hidden>{name} 선택 [[icon:arrow-right]]</button>
+          <a href="/reservation/?model={key}" class="line-pick" data-model="{key}">{name} 선택 [[icon:arrow-right]]</a>
         </article>'''
     return '<div class="coast-spread">'+''.join([
-        spread('coco','1인승 · 스쿠터','해안길을 각자 한 대씩 달리는 코코 전기스쿠터'),
-        spread('fami','2인승 · 앞뒤로','지붕이 있는 분홍색 파미에 앞뒤로 앉은 두 사람'),
-        spread('open','2인승 · 나란히','바다가 보이는 길에서 나란히 앉아 달리는 오픈카')])+'''</div>
+        spread('coco','1인승 · 스쿠터','해안길을 각자 한 대씩 달리는 코코 전기스쿠터','자전거에 익숙하다면 한 사람에 한 대씩'),
+        spread('fami','2인승 · 앞뒤로','지붕이 있는 분홍색 파미에 앞뒤로 앉은 두 사람','지붕과 앞유리가 햇볕과 바람을 막아줘요'),
+        spread('open','2인승 · 나란히','바다가 보이는 길에서 나란히 앉아 달리는 오픈카','옆이 트여 두 사람이 함께 바다를 봐요')])+'''</div>
         <dialog id="coast-gallery" aria-labelledby="coast-name">
           <div class="coast-view"><img width="1600" height="900" alt="선택한 차량의 해안도로 주행 장면">
             <button type="button" aria-label="사진 닫기" autofocus>[[icon:x]]</button>
@@ -83,31 +83,12 @@ def models(prices, detail):
           <figure data-reveal="photo"><img src="/assets/{photo}.webp" width="{w}" height="{h}" alt="{alt}" loading="lazy"></figure>
           <div class="model-title"><h2>{v["name"]}</h2><span>{v["style"]}</span></div>
           <p>{PROSE[key]}</p>{rate(v)}<p class="limit">{v["limit"]}</p>
-          <a class="detail-link" href="/customer-guide/#lesson-{key}">{v["name"]} 교육영상</a></article>'''
+          <a class="detail-link" href="/reservation/?model={key}">{v["name"]} 요금 계산</a> <a class="detail-link" href="/training/#lesson-{key}">{v["name"]} 교육영상</a></article>'''
     return '<div class="line-up">'+''.join(model(k) for k in ['fami','open'])+'</div><p class="fine illustration">코코나라 차량 사진입니다. 배정되는 차량의 색상은 달라질 수 있어요.</p>'
 
 def components(source, route, cfg, read):
     p=cfg['pricing']
     v=p['vehicles']
-    if not route or route in ('udo-electric-car/','udo-scooter/','faq/'):
-        picker=read('picker').replace('{{CALENDAR}}',read('calendar'))
-        scooter=route=='udo-scooter/'
-        picker=picker.replace('{{DEFAULT_COCO}}',' checked' if scooter else '').replace('{{DEFAULT_FAMI}}','' if scooter else ' checked')
-        # Keep the no-JS prices and default controls in step with each example.
-        trio=route=='faq/'
-        cars={'fami':1,'coco':1} if trio else {'coco':2} if scooter else {'fami':1}
-        picker=picker.replace('{{PAIR}}','' if trio else ' checked').replace('{{TRIO_SELECTED}}',' checked' if trio else '')
-        picker=picker.replace('{{BASE_CARS}}',' + '.join(v[k]['name']+' '+str(n)+'대' for k,n in cars.items()))
-        picker=picker.replace('{{BASE_COUNT}}',str(sum(cars.values())))
-        picker=picker.replace('{{BASE_TOTAL}}',money(sum(v[k]['regular']*n for k,n in cars.items())))
-        if route:
-            picker=f'''<details class="quick-quote" id="quote">
-              <summary><svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.2M12 12h.2M16 12h.2M8 16h.2M12 16h.2M16 16h.2"/></svg>인원·날짜별 요금 미리보기</summary>
-              <div class="picker">{picker}</div></details>'''
-            source=source.replace('{{DETAIL_QUOTE}}',picker)
-        else:
-            source=source.replace('{{PICKER}}',picker).replace('{{COAST}}',read('coast'))
-            source=source.replace('{{STAGE}}','<div class="scene-car" id="scene-car" data-ids="fami">'+art('fami',True)+'</div>')
     data={**p,'closures':cfg['closures'],'conditions':cfg['rules'],'quoteUrl':cfg['baseUrl']+route}
     data['art']={k:list(ART[k]) for k in ART}
     source+='<script type="application/json" id="rental-data">'+dumps(data,ensure_ascii=False).replace('<','\\u003c')+'</script>'
@@ -119,6 +100,6 @@ def components(source, route, cfg, read):
                   ('TRIO',money(v['fami']['regular']+v['coco']['regular'])),
                   ('FOUR',money(2*v['fami']['regular'])),('FOUR_SALE',money(2*v['fami']['discount'])),
                   ('TRIO_SALE',money(v['fami']['discount']+v['coco']['discount'])),
-                  ('REGULAR_COCO',money(v['coco']['regular'])),('REGULAR_FAMI',money(v['fami']['regular']))]:
+                  ('REGULAR_OPEN',money(v['open']['regular'])),('REGULAR_COCO',money(v['coco']['regular'])),('REGULAR_FAMI',money(v['fami']['regular']))]:
         source=source.replace('{{'+key+'}}',t)
     return source

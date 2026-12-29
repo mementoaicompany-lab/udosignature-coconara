@@ -48,6 +48,11 @@
    write(panel,'[data-ferry-note]',s.status==='cancel'?'오늘 결항 안내가 게시되었습니다. 대여 예약은 코코나라로 문의해 주세요.':s.status==='closed'?'오늘 마지막 배 시간이 지났습니다. 다음 이용일의 운항은 항구에 확인해 주세요.':s.confirmed?'오늘 운항 공지를 반영했습니다. 실제 출항은 기상·만선·항구 상황에 따라 달라질 수 있습니다.':'오늘 확인된 운항 공지가 없어요. 배에 오르기 전, 도착항과 실제 시각을 선사에 확인해 주세요.');
    const checked=receivedAt ? new Date(receivedAt+offset+KST).toISOString() : '';
    const stamp=checked.startsWith(s.date) ? checked.slice(11,16)+' 확인' : failed?'조회 지연':'조회 중';
+   const notice = failed ? (s.confirmed && canceled ? '결항 공지 · 재확인 중' : '운항 조회 지연 · 선사 확인 필요')
+     : !checked.startsWith(s.date) ? '운항 공지 확인 중…'
+     : !s.confirmed ? '오늘 공지 없음 · 선사 확인 필요'
+     : {normal:'정상 운항',shortened:'단축 운항 · 막배 '+time(s.last),cancel:'오늘 결항',closed:'오늘 운항 종료'}[s.status];
+   write(panel,'[data-port-notice]',notice);
    write(panel,'[data-ferry-checked]',s.date+' · 한국시간 '+stamp+(failed && checked.startsWith(s.date)?' · 재연결 중':''));
    write(panel,'[data-ferry-memo]',s.memo);panel.querySelectorAll('[data-ferry-memo]').forEach(el=>el.hidden=!s.memo);
   });

@@ -1,35 +1,39 @@
-<section class="wrap page-intro illustrated-intro"><img src="/assets/share-faq.webp" width="672" height="378" alt="바닷가의 핑크색 파미와 질문 말풍선 그림" decoding="async" fetchpriority="low"><h1>대여와 예약에 관한 질문</h1>
-<div class="searchbox" hidden><label for="question">궁금한 점을 찾아보세요</label>
-<input id="question" type="search" placeholder="예) 3인승, 4인 가족, 면허, 환불" autocomplete="off" maxlength="60">
-<div class="quick-questions" role="group" aria-label="자주 찾는 질문">
-  <button type="button" aria-pressed="false">3인승</button>
-  <button type="button" aria-pressed="false">4인승</button>
-  <button type="button" aria-pressed="false">면허</button>
-  <button type="button" aria-pressed="false">반납</button>
-  <button type="button" aria-pressed="false">환불</button>
-  <button type="button" aria-pressed="false">차량 수령</button>
+<div class="help-page">
+  <div class="wrap help-layout">
+    <div class="help-intro">
+      <h1>자주 묻는 질문</h1>
+      <div class="help-hello" hidden>
+        <img src="/assets/udo/coco-still.webp" width="336" height="300" alt="똘똘씨">
+        <p>어떤 점이 궁금하세요?</p>
+      </div>
+      <div class="help-search" role="search" hidden>
+        <label class="sr-only" for="help-query">코코나라 질문과 답변 검색</label>
+        <div class="help-field">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+          <input type="search" id="help-query" placeholder="면허, 3인승, 반려동물 등 검색" autocomplete="off" maxlength="80" enterkeyhint="search" aria-controls="questions">
+          <button type="button" id="help-clear" aria-label="검색어 지우기" hidden>[[icon:x]]</button>
+        </div>
+      </div>
+    </div>
+    <div class="help-results" id="questions">
+      <div class="help-topics" role="group" aria-label="질문 주제" hidden>
+        <button type="button" aria-pressed="true">[[icon:circle-help]]<span>인기 질문</span></button>
+        <button type="button" aria-pressed="false">[[icon:calendar-days]]<span>예약·변경·환불</span></button>
+        <button type="button" aria-pressed="false">[[icon:ship]]<span>배편·날씨·매장</span></button>
+        <button type="button" aria-pressed="false">[[icon:car-front]]<span>차량·탑승 조건</span></button>
+      </div>
+      <div class="help-filters" role="group" aria-label="세부 주제" hidden></div>
+      <p class="help-count sr-only" role="status" aria-atomic="true"></p>
+      <div class="help-miss" hidden>
+        <p>찾는 질문이 없어요. 짧은 단어로 검색하거나 톡톡으로 문의해 주세요.</p>
+      </div>
+      {{FAQ}}
+      <button type="button" class="help-all" hidden>질문 전체 보기 [[icon:chevron-down]]</button>
+    </div>
+    <aside class="help-contact" aria-labelledby="help-more">
+      <strong id="help-more">매장에 직접 물어보세요</strong>
+      <a class="help-talk" href="{{INQUIRY}}" target="_blank" rel="noopener noreferrer" data-event="inquiry_click">[[icon:message-circle]] 네이버 톡톡 문의 [[icon:arrow-up-right]]</a>
+      <a class="help-call" href="tel:0507-1373-2359" data-event="inquiry_click">[[icon:phone]] 0507-1373-2359</a>
+    </aside>
+  </div>
 </div>
-<p id="found" role="status"></p></div></section>
-<section class="wrap faq-seats" id="selection" aria-labelledby="seat-guide">
-  <div class="seat-copy">
-    <h2 id="seat-guide">3명, 4명은 어떻게 나눠 타나요?</h2>
-    <p>코코나라는 1인승과 2인승만 대여해요. 세 분 이상이면 운전면허가 있는 분이 최소 두 명 필요해요.</p>
-  </div>
-  <div class="group-offers">
-    <div class="group-package" data-party="3">
-      <b>3명</b><span>전기차 1대 + 스쿠터 1대</span>
-      <strong>{{TRIO}}</strong><button hidden type="button" aria-label="3명 요금 계산" aria-controls="quote">요금 계산</button>
-    </div>
-    <div class="group-package" data-party="4">
-      <b>4명</b><span>2인승 전기차 2대</span>
-      <strong>{{FOUR}}</strong><button hidden type="button" aria-label="4명 요금 계산" aria-controls="quote">요금 계산</button>
-    </div>
-    <p class="fine">종일 정상가 기준이에요. 예약 전 동승자 조건을 확인해 주세요.</p>
-  </div>
-  <div class="quote-companion" id="quote-fleet" hidden></div>
-  {{DETAIL_QUOTE}}
-</section>
-{{FAQ}}
-<section class="section wrap contact-panel"><h2>상황에 맞는 안내가 필요하신가요?</h2>
-<p>매장 위치나 차량 이용 조건이 궁금하시면 문의해 주세요.</p>
-<div class="actions"><a class="btn secondary" href="{{INQUIRY}}">네이버 톡톡</a><a href="tel:0507-1373-2359">0507-1373-2359</a></div></section>

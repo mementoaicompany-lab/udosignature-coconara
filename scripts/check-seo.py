@@ -65,10 +65,13 @@ assert guide['returnDeadline']==C['baseUrl']+'udo-ferry/'
 assert guide['pages']=={p['label']:C['baseUrl']+r for r,p in P.items() if not p.get('noindex')}
 assert guide['booking']['enabled'] is False and guide['booking']['status']=='preview_only'
 assert 'product' not in guide['booking'] and '예약 준비 중' in guide['booking']['notice']
-for route in ('','udo-electric-car','udo-scooter','faq'):
- page=(R/'docs'/route/'index.html').read_text()
- assert page.count('id="rental-preview"')==1 and 'class="btn preview-locked" disabled' in page
- assert '예약 준비 중' in page and '예약 미리보기' in page
+assert guide['booking']['url']==C['baseUrl']+'reservation/'
+assert all(item['url']==C['baseUrl']+'training/#lesson-'+item['model'] for item in guide['training'])
+for route,p in P.items():
+ if p.get('redirect'):continue
+ page=(R/'docs'/route if route.endswith('.html') else R/'docs'/route/'index.html').read_text()
+ assert page.count('id="booking-grid"')==int(route=='reservation/')
+ assert 'class="btn" disabled>예약 준비 중' in page and 'id="rental-preview"' not in page
 
 # Check that different customer questions no longer share one preview.
 previews=set()

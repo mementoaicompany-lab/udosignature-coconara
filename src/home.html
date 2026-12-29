@@ -1,58 +1,82 @@
-<section class="lookbook" id="vehicles" aria-labelledby="opening" tabindex="-1">
-  <div class="catalog-wrap">
-    <div class="look-title">
-      <div><p>우도 전기차 · 스쿠터 대여</p>
-        <h1 id="opening">나에게 맞는 <em>한 대는?</em></h1>
+<div class="coast-home">
+  <div class="port-band" data-ferry>
+    <div class="port-inner">
+      <img src="/assets/ferry-emoji.svg" alt="여객선" width="54" height="38">
+      <div class="port-copy">
+        <b>오늘 성산항 ↔ 우도</b>
+        <span role="status" data-port-notice>운항 여부는 선사에 확인해 주세요</span>
+        <small data-ferry-checked></small>
       </div>
-      <div class="pass-mark" aria-hidden="true"><span>COCONARA</span>종일권<span>UDO ISLAND</span></div>
+      <a href="/udo-ferry/">배시간·반납<span> 안내</span> [[icon:chevron-right]]</a>
     </div>
+  </div>
+  <section class="island-start">
+    <div class="coast-inner departure">
+      <div class="trip-intro">
+        <a href="/location/">[[icon:map-pin]] 하우목동항에서 도보 1분 [[icon:chevron-right]]</a>
+        <h1>우도 전기차<span>·</span><wbr>스쿠터<br> <em>종일 대여</em></h1>
+        <p>하루 두 번 세척하고 점검한 차량으로<br>마지막 배가 떠나기 한 시간 전까지 달려요.</p>
+        <div class="start-actions">
+          <a class="btn" href="/reservation/">[[icon:calendar-days]] 날짜·대수 선택</a>
+          <a href="#vehicles">차량 비교 [[icon:chevron-down]]</a>
+        </div>
+      </div>
+      <a href="https://guide.udosignature.com/promo/coconara.mp4" class="movie ad-film" data-cinema="코코나라 광고영상" aria-label="코코나라 광고영상 재생, 1분 55초">
+        <img width="896" height="504" src="/assets/drive-fami.webp" fetchpriority="high" alt="해안길에서 분홍색 파미를 타고 달리는 두 사람">
+        <video class="drive-glimpse" aria-hidden="true" muted playsinline preload="none" disablepictureinpicture width="896" height="504"></video>
+        <span class="play-mark"></span>
+        <span class="film-title">코코나라 광고영상</span><span class="runtime">1:55</span>
+      </a>
+    </div>
+  </section>
+  <section class="coast-inner coast-block" id="vehicles" aria-labelledby="compare-heading">
+    <div class="beach-heading">
+      <h2 id="compare-heading">대여 차량 비교</h2>
+      <a href="/customer-guide/#conditions">면허·탑승 조건 [[icon:chevron-right]]</a>
+    </div>
+    <p>종일 1대 기준 · 선착순 한정 수량에 한해 대당 1만 원 할인</p>
     {{MODELS}}
-    <div class="catalog-end">
-      <p>종일권 1대 기준 · 할인은 선착순 한정 수량<span data-offer="{{END}}"> 코코 할인 이용일 {{PERIOD}}</span></p>
-      <div class="party-options" id="party"><span>여럿이 타세요?</span>
-        <button type="button" data-guests="3" hidden>3명 조합 [[icon:arrow-right]]</button>
-        <button type="button" data-guests="4" hidden>4명 조합 [[icon:arrow-right]]</button>
+    <div class="coast-notes">
+      <p><span data-offer>코코 할인가 적용일 <strong>{{PERIOD}}</strong> · </span>파미와 오픈카는 이용일별 선착순 할인</p>
+      <p>AI 연출 이미지로 실제 차량과 색상이 다를 수 있어요.</p>
+    </div>
+  </section>
+  <section class="ticket-bay" id="benefits">
+    <div class="coast-inner coast-block">
+      <h2>코코나라 예약 혜택</h2>
+      <p>예약 고객 안내에서 배시간과 여행 지도를 확인하세요. 대여 중에는 매장에 짐을 맡길 수 있어요.<br>대여료 할인과 별도로 아래 세 곳에서 각각 20% 할인받을 수 있어요.</p>
+      <div class="ticket-roll">
+        <article>
+          <img loading="lazy" src="/assets/visit/peanut.webp" width="1060" height="1060" alt="달콤아재 아이스크림">
+          <div><h3>달콤아재</h3><p>아이스크림·라떼·마그넷 등 전 품목</p></div>
+          <footer><strong>20%</strong><p>코코나라 카운터에서 종이 쿠폰을 받아 주문 전에 보여 주세요.</p></footer>
+        </article>
+        <article>
+          <img loading="lazy" src="/assets/visit/winds.webp" width="960" height="540" alt="바다가 보이는 훈데르트윈즈 카페의 음료">
+          <div><h3>훈데르트윈즈</h3><p>카페 음료</p></div>
+          <footer><strong>20%</strong><p>결제 전에 예약 고객 안내에서 카페 할인 바코드를 보여 주세요.</p></footer>
+        </article>
+        <article>
+          <img loading="lazy" src="/assets/visit/park-detail.webp" width="1000" height="667" alt="훈데르트바서파크의 푸른 돔과 건물">
+          <div><h3>훈데르트바서파크</h3><p>대인·소인 입장료</p></div>
+          <footer><strong>20%</strong><p>매표소에서 예약 고객 안내의 대인·소인별 바코드를 보여 주세요.</p></footer>
+        </article>
       </div>
     </div>
-    <p class="catalog-credit">AI 연출 이미지 · 실제 배정 차량의 색상은 다를 수 있어요.</p>
-  </div>
-</section>
-<section class="first-stop" aria-label="요금과 예약">
-  <div class="garage">
-    <div class="drive-theatre">
-      <div class="test-ride" data-vehicle="fami">
-        <div class="illustrated-coast">
-          {{COAST}}
-          {{STAGE}}
-        </div>
-        <div class="ride-clip" hidden>
-          <video muted playsinline preload="none" disablepictureinpicture aria-label="파미를 타고 우도 해안도로를 달리는 모습"></video>
-          <span>AI 연출 영상</span>
-          <button class="ride-player" type="button" aria-label="주행 영상 재생">
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M5 2.5v15l13-7.5z"/><path d="M5 3h3v14H5zm7 0h3v14h-3z"/></svg>
-          </button>
-        </div>
-        <button type="button" class="ride-switch" hidden>주행 영상 보기</button>
-        <div class="film-caption">
-          <div>
-            <p class="film-index" aria-hidden="true"><b>02</b><i></i>03</p>
-            <strong class="film-title" aria-hidden="true">파미</strong>
-            <p class="film-seats" aria-hidden="true">앞뒤로 앉는 2인승 전기차</p>
-            <span id="model-caption" class="sr-only">파미 · 앞뒤로 앉는 2인승 전기차</span>
-          </div>
-          <div class="film-steps" hidden>
-            <button type="button" aria-label="이전 차종">[[icon:arrow-left]]</button>
-            <button type="button" aria-label="다음 차종">[[icon:arrow-right]]</button>
-          </div>
-        </div>
-        <div class="film-progress" hidden><i></i></div>
-      </div>
+  </section>
+  <section class="coast-inner coast-block broadcasts" id="broadcast">
+    <h2>방송에 나온 코코나라</h2>
+    <div class="shows">
+      <a href="https://guide.udosignature.com/broadcast/exchange.mp4" data-cinema="환승연애 시즌 3">
+        <span class="movie"><img loading="lazy" src="/assets/visit/exchange.webp" width="960" height="540" alt="환승연애 우도 촬영 장면"><span class="play-mark"></span><span class="runtime">0:59</span></span>
+        <h3>환승연애 <span>시즌 3</span></h3>
+      </a>
+      <a href="https://guide.udosignature.com/broadcast/change-days.mp4" data-cinema="체인지 데이즈 시즌 2">
+        <span class="movie"><img loading="lazy" src="/assets/visit/change-days.webp" width="960" height="540" alt="체인지 데이즈 우도 촬영 장면"><span class="play-mark"></span><span class="runtime">1:59</span></span>
+        <h3>체인지 데이즈 <span>시즌 2</span></h3>
+      </a>
     </div>
-    <div class="picker" id="selection" tabindex="-1">
-      {{PICKER}}
-    </div>
-  </div>
-</section>
-<section class="wrap review-line" id="customer-reviews">
-  <div><h2>방송에서 만난 코코나라</h2><p>〈환승연애 시즌 3〉와 〈체인지 데이즈 시즌 2〉에 소개됐어요.</p></div><div class="actions">
-<a href="https://m.place.naver.com/place/1159900207/review/visitor" rel="noopener noreferrer" target="_blank">네이버 방문자 리뷰 [[icon:arrow-up-right]]</a></div></section>
+    <a class="read-visits" href="https://m.place.naver.com/place/1159900207/review/visitor" target="_blank" rel="noopener">네이버에서 방문자 후기 보기 [[icon:arrow-up-right]]</a>
+  </section>
+</div>
+{{CINEMA}}

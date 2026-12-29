@@ -31,7 +31,7 @@ def couple_photo(lazy=True):
 
 def faq_content():
  groups=json.loads((ROOT/'content/faq.json').read_text())
- return ''.join('<section class="section wrap faq-group"><div class="faq"><h2>'+esc(label)+'</h2>'+''.join('<details><summary>'+esc(q)+'</summary><p>'+esc(a)+'</p></details>' for q,a in items)+'</div></section>' for label,items in groups)
+ return ''.join('<section class="section wrap faq-group"><div class="faq"><h2>'+esc(label)+'</h2>'+''.join('<details id="faq-'+esc(slug)+'"><summary>'+esc(q)+'</summary><p>'+esc(a)+'</p></details>' for q,a,slug in items)+'</div></section>' for label,items in groups)
 
 PAGES=json.loads((ROOT/'seo.pages.json').read_text())
 # Owner-hosted training films. Leave the full videos unloaded until requested.
@@ -45,13 +45,13 @@ def lesson_rows():
  for key in LINKS:
   duration,version,note=LESSONS[key]
   name=C['pricing']['vehicles'][key]['name']
-  caption=f'<span class="lesson-play" aria-hidden="true"></span><b>{name}</b><span class="lesson-time">{duration}</span>'
-  result.append(f'''<details id="lesson-{key}" class="lesson" name="training">
-    <summary>{caption}</summary>
-    <video controls muted playsinline preload="none" aria-label="{name} 탑승 전 교육영상, 한국어 자막 포함" width="1280" height="720"
-        src="https://guide.udosignature.com/training/{key}.mp4?v={version}" poster="/assets/lesson-{key}.webp"></video>
-    <p>{note}</p>
-   </details>''')
+  result.append(f"""<article id="lesson-{key}" class="lesson-tile">
+    <a href="https://guide.udosignature.com/training/{key}.mp4?v={version}" class="movie" data-cinema="{name} 교육영상" aria-label="{name} 교육영상 재생, {duration}">
+      <img width="1280" height="720" src="/assets/lesson-{key}.webp" alt="{name} 교육영상 장면">
+      <span class="play-mark"></span><span class="runtime">{duration}</span>
+    </a>
+    <h2>{name}</h2><p>{note}</p>
+  </article>""")
  return ''.join(result)
 
 def render(route,p):
@@ -60,21 +60,14 @@ def render(route,p):
   target=BASE+p['redirect']
   return f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>{esc(p["title"])}</title><meta name="description" content="{esc(p["description"])}"><meta name="robots" content="noindex,follow"><link rel="canonical" href="{target}"><meta http-equiv="refresh" content="0;url={target}"></head><body><h1>코코나라 이용 안내</h1><a href="{target}">차량 수령과 반납 안내 보기</a><script>location.replace({json.dumps(target)}+location.search)</script></body></html>'
  active=route
- if route in ('udo-scooter/','udo-electric-car/'):active='#vehicles'
+ if route in ('udo-scooter/','udo-electric-car/'):active=''
  if route in ('refund/','udo-ferry/'):active='customer-guide/'
  def navlink(r,label):
   current=' aria-current="page"' if r==active else ''
   return f'<a href="{url(r)}" data-event="content_click" data-placement="category"{current}>{label}</a>'
- fleet_links = [
-  ('#vehicles','세 차종 비교','종일 대여 요금'),
-  ('udo-scooter/','코코','1인승 스쿠터'),
-  ('udo-electric-car/#fami','파미','2인승 · 앞뒤로'),
-  ('udo-electric-car/#open','오픈카','2인승 · 나란히')]
- fleet_menu=''.join(f'<a href="{url(r)}" data-event="content_click" data-placement="models"><b>{name}</b><span>{desc}</span></a>' for r,name,desc in fleet_links)
- current=' class="here"' if active=='#vehicles' else ''
- nav=navlink('','홈')+f'<details id="fleet-nav"{current}><summary>차량 종류 [[icon:chevron-down]]</summary><div>{fleet_menu}</div></details>'
- nav+=''.join(navlink(r,label) for r,label in [
-  ('#selection','요금·예약'),('customer-guide/','이용 안내'),('location/','오시는 길'),('faq/','FAQ')])
+ nav=''.join(navlink(r,label) for r,label in [
+  ('','홈'),('reservation/','예약'),('training/','교육영상'),
+  ('customer-guide/','이용안내'),('location/','오시는길'),('faq/','FAQ')])
  b=C['business']
  details={**b,'address':b['address']+' ('+b['addressStructured']['postalCode']+')'}
  business=''.join(f'<div><dt>{label}</dt><dd>{esc(details.get(k) or "확인 중")}</dd></div>' for k,label in [('name','상호'),('representative','대표자'),('registrationNumber','사업자등록번호'),('address','사업장 주소'),('mailOrderNumber','통신판매업 신고번호')])
@@ -89,16 +82,16 @@ def render(route,p):
   offers=[{'@type':'Offer','name':C['pricing']['vehicles'][m]['name']+' 정상가 대여','price':C['pricing']['vehicles'][m]['regular'],'priceCurrency':'KRW','itemOffered':{'@type':'Service','name':C['pricing']['vehicles'][m]['name']+' 대여','description':C['pricing']['rentalPeriod']}} for m in models]
   schema.append({'@type':'Service','name':'코코나라 '+(p['label'] if route else '우도 전기차·스쿠터')+' 대여','url':canonical,'provider':{'@id':BASE+'#organization'},'areaServed':{'@type':'Place','name':'우도'},'hasOfferCatalog':{'@type':'OfferCatalog','name':'정상 대여 요금','itemListElement':offers}})
  if route=='faq/':
-  schema.append({'@type':'FAQPage','@id':canonical+'#questions','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for _,items in json.loads((ROOT/'content/faq.json').read_text()) for q,a in items]})
+  schema.append({'@type':'FAQPage','@id':canonical+'#questions','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for _,items in json.loads((ROOT/'content/faq.json').read_text()) for q,a,*_ in items]})
  if route and not p.get('noindex'):schema.append({'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'코코나라','item':BASE},{'@type':'ListItem','position':2,'name':p['label'],'item':canonical}]})
  schema=enrich(schema,C,route,p)
  body=(ROOT/'src'/p['file']).read_text().replace('{{REFUND}}',(ROOT/'src/refund.fragment.html').read_text())
  if active=='customer-guide/':
-  steps=[('customer-guide/#conditions','탑승 조건'),('customer-guide/#training','교육 영상'),('customer-guide/#pickup','수령·반납'),('udo-ferry/','반납 시간'),('refund/','변경·환불')]
+  steps=[('customer-guide/#conditions','탑승 조건'),('customer-guide/#pickup','수령·반납'),('udo-ferry/','반납 시간'),('refund/','변경·환불')]
   tabs=''.join(f'<a href="{url(r)}">{label}</a>' for r,label in steps)
   body=f'<nav id="guide-sections" aria-label="이용 안내 목차">{tabs}</nav>'+body
- if route=='customer-guide/':
-  body=body.replace('{{TRAINING}}',read('training').replace('{{LESSONS}}',lesson_rows()))
+ if route=='training/':body=body.replace('{{LESSONS}}',lesson_rows())
+ if route in ('','training/'):body=body.replace('{{CINEMA}}',read('cinema'))
  body=components(body,route,C,read)
  if route in ('udo-scooter/','udo-electric-car/'):
   body+='<div id="questions" class="wrap detail-next"><a href="/#vehicles">[[icon:arrow-left]] 세 차종 비교</a><a href="/faq/">자주 묻는 질문 [[icon:arrow-right]]</a></div>'
@@ -113,20 +106,24 @@ def render(route,p):
  verification=f'<meta name="naver-site-verification" content="{esc(C["naverVerification"])}">' if C['naverVerification'] else ''
  verification+=f'<meta name="google-site-verification" content="{esc(C["googleVerification"])}">' if C.get("googleVerification") else ""
  extras=f'<link rel="stylesheet" href="{asset_url("assets/visitor-count.css")}"><script src="{asset_url("assets/visitor-count.js")}" defer></script>'
- if route=='udo-ferry/':extras+=f'<meta name="udosignature-ferry-source" content="{esc(C["ferrySource"])}">'
- if route=='udo-ferry/':extras+=f'<script src="{asset_url("assets/ferry.js")}" defer></script>'
+ if route in ('','udo-ferry/'):extras+=f'<meta name="udosignature-ferry-source" content="{esc(C["ferrySource"])}">'
+ if route in ('','udo-ferry/'):extras+=f'<script src="{asset_url("assets/ferry.js")}" defer></script>'
  if route=='udo-ferry/':
   extras+=f'<link rel="stylesheet" href="{asset_url("assets/travel.css")}">'
+ if route=='reservation/':extras+=f'<script src="{asset_url("assets/booking.js")}" defer></script>'
+ if route=='faq/':extras+=f'<script src="{asset_url("assets/help.js")}" defer></script>'
  extras+=f'<script src="{asset_url("assets/basket.js")}" defer></script><script src="{asset_url("assets/rental.js")}" defer></script>'
- if route in ('','customer-guide/'):
+ if route in ('','training/'):
   extras+=f'<script src="{asset_url("assets/drive.js")}" defer></script>'
  extras+=f'<script src="{asset_url("assets/navigation.js")}" defer></script><script src="{asset_url("assets/reveal.js")}" defer></script>'
- showroom=f'<link rel="stylesheet" href="{asset_url("assets/showroom.css")}">' if not route else ""
+ showroom=''
  extras+=f'<link rel="stylesheet" href="{asset_url("assets/island-family.css")}"><script src="{asset_url("assets/island-family.js")}" defer></script>'
  showroom+=f'<link rel="stylesheet" href="{asset_url("assets/reservation.css")}">'
  showroom+=f'<link rel="stylesheet" href="{asset_url("assets/catalog.css")}">'
  if active=='customer-guide/' or route=='location/':
   showroom+=f'<link rel="stylesheet" href="{asset_url("assets/guidesteps.css")}">'
+ page_style={'':'home','training/':'home','faq/':'help','reservation/':'booking'}.get(route)
+ if page_style:showroom+=f'<link rel="stylesheet" href="{asset_url("assets/"+page_style+".css")}">'
  header=family('coco', not route)+read('header').replace('{{NAV}}',nav)
  footer=read('footer').replace('{{COUNTER}}',widget(C['visitorCounter']['site'],PATH,route=='404.html')).replace('{{BUSINESS}}',business).replace('{{HOURS}}',esc(b["openingHours"]))
  help_link='' if route in ('faq/','refund/') else f'<a href="{C["inquiryUrl"]}" data-event="inquiry_click">톡톡 문의</a>'
@@ -138,6 +135,8 @@ def render(route,p):
  assert '[[icon:' not in header+body+footer
  # The same card describes the page in previews and the WebPage node.
  card,alt={
+  "reservation/":("reservation","우도 해안도로를 달리는 분홍색 파미"),
+  "training/":("training","우도 해안도로를 달리는 코코 전기스쿠터"),
   "faq/":("faq","바닷가의 핑크색 파미와 질문 말풍선 그림"),
   "refund/":("refund","우도행 여객선과 예약 변경 달력 그림"),
   'location/':('location','하우목동항 앞 코코나라 매장 입구와 차량 수령대'),
@@ -154,11 +153,11 @@ for route,p in PAGES.items():
  target=D/route if route.endswith('.html') else D/route/'index.html';target.parent.mkdir(parents=True,exist_ok=True);target.write_text(render(route,p))
 facts={'name':C['name'],'url':BASE,'language':'ko','lastUpdated':PAGES['']['updatedAt'],'currency':'KRW',
  'knownExceptions':C['closures'],'pricing':C['pricing'],'conditions':C['rules'],'store':{k:C['business'][k] for k in ('address','phone','openingHours')},
- 'booking':{'enabled':False,'status':'preview_only','notice':'예약 준비 중입니다. 날짜별 요금을 확인하고 이 브라우저의 장바구니에 담을 수 있습니다. 신청 접수와 결제는 지원하지 않습니다.'},
+ 'booking':{'url':BASE+'reservation/','enabled':False,'status':'preview_only','notice':'예약 준비 중입니다. 날짜별 요금을 확인하고 이 브라우저의 장바구니에 담을 수 있습니다. 신청 접수와 결제는 지원하지 않습니다.'},
  'pages':{p['label']:BASE+r for r,p in PAGES.items() if not p.get('noindex')},
  'pickupAndReturn':BASE+'customer-guide/','returnDeadline':BASE+'udo-ferry/','map':C['mapUrl'],'talk':C['inquiryUrl']}
 facts['training']=[dict(model=v, title=C['pricing']['vehicles'][v]['name']+' 교육영상',
- url=BASE+'customer-guide/#lesson-'+v, duration=values[0]) for v,values in LESSONS.items()]
+ url=BASE+'training/#lesson-'+v, duration=values[0]) for v,values in LESSONS.items()]
 facts['store']['postalCode']=C['business']['addressStructured']['postalCode']
 # The public guide lists examples, never claims about stock or eligibility.
 v=C['pricing']['vehicles']

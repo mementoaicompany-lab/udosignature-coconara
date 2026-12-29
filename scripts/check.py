@@ -28,9 +28,12 @@ for route,m in meta.items():
  local=re.sub(r'<nav class="udo-route"[^>]*>.*?</nav>', '',s,flags=re.S)
  if not redirect:
   check(local!=s,route+': missing shared route bar')
- check(not re.search(r'달콤아재|훈데르트|섬소나이|우도\s*시그니처|제휴|쿠폰',local),route+': unrelated promotion')
- if route=='customer-guide/':
-  local=re.sub(r'<video [^>]*src="https://guide[.]udosignature[.]com/training/(?:fami|coco|open)[.]mp4[?]v=[0-9a-f]+"', '',local)
+ if route not in ('','faq/'):
+  check(not re.search(r'달콤아재|훈데르트|섬소나이|우도\s*시그니처|제휴|쿠폰',local),route+': unrelated promotion')
+ if route=='training/':
+  local=re.sub(r'href="https://guide[.]udosignature[.]com/training/(?:fami|coco|open)[.]mp4[?]v=[0-9a-f]+"', '',local)
+ if route=='':
+  local=re.sub(r'href="https://guide[.]udosignature[.]com/(?:promo/coconara|broadcast/(?:exchange|change-days))[.]mp4"', '',local)
  check(not re.search(r'https?://(?!coconara\.)(?:[a-z0-9-]+\.)?udosignature\.com',local),route+': another brand website')
  check(not re.search('smartstore[.]naver|booking[.]naver|nt_detail|booking_click|checkout[.]js|<form|type="submit"',s),route+': booking must remain disabled')
  if redirect:
@@ -39,13 +42,13 @@ for route,m in meta.items():
  else:
   check(s.count('class="udo-panorama"')==1 and s.count('class="udo-motion"')==1,route+': expected one local motion banner')
   nav=[a['href'] for t,a in p.tags if t=='a' and a.get('data-placement')=='category']
-  check(nav==['/','/#selection','/customer-guide/','/location/','/faq/'],route+': local menu mismatch')
+  check(nav==['/','/reservation/','/training/','/customer-guide/','/location/','/faq/'],route+': local menu mismatch')
   models=[a['href'] for t,a in p.tags if t=='a' and a.get('data-placement')=='models']
-  check(models==['/#vehicles','/udo-scooter/','/udo-electric-car/#fami','/udo-electric-car/#open'],route+': vehicle menu')
+  check(not models and 'id="fleet-nav"' not in s,route+': stale vehicle menu')
+  check(re.findall(r'data-placement="category"[^>]*>([^<]+)</a>',s)==['홈','예약','교육영상','이용안내','오시는길','FAQ'],route+': local categories')
   check(s.count('id="rental-data"')==1 and s.count('id="basket-open"')==1 and s.count('id="rental-basket"')==1,route+': rental basket')
   check('<button type="button" class="btn" disabled>예약 준비 중</button>' in s,route+': check disabled reservation')
-  if 'id="rental-calculator"' in s:
-   check('id="month-grid"' in s and 'id="basket-add"' in s,route+': missing reservation calendar')
+  check('id="rental-calculator"' not in s and 'data-guests=' not in s,route+': unexpected legacy calculator')
   schema=re.findall(r'<script type="application/ld\+json">(.*?)</script>',s);check(bool(schema),route+': structured data')
   for payload in schema:check(json.loads(payload).get('@context')=='https://schema.org',route+': schema JSON')
  for t,a in p.tags:
@@ -67,14 +70,23 @@ for route,m in meta.items():
  check('firebase-app' not in s and 'firebase-auth' not in s,route+': copied admin runtime')
 check(len(titles)==len(set(titles)),'Duplicate page titles');check(len(descs)==len(set(descs)),'Duplicate page descriptions')
 home=(D/'index.html').read_text()
-check('/assets/showroom.css?' in home and home.count('class="film-steps" hidden')==1, 'Rental film controls')
-check(set(re.findall(r'button type="button" class="line-pick" data-model="(.*?)"',home))==set(C['pricing']['vehicles']),'Model quote shortcuts')
-check(set(re.findall(r'button type="button" data-guests="(.*?)"',home))=={'3','4'},'Group quote shortcuts')
+check('/assets/home.css?' in home and 'data-port-notice' in home and '/assets/ferry.js?' in home,'Missing port status')
+check(set(re.findall(r'href="/reservation/[?]model=(.*?)" class="line-pick"',home))==set(C['pricing']['vehicles']),'Model quote links')
+check(home.count('data-cinema=')==3 and home.count('<strong>20%</strong>')==3,'Missing film or partner benefit')
+training=(D/'training/index.html').read_text()
+for film_page in (training,home):
+ check(film_page.count('id="cinema"')==1 and film_page.count('preload="none"')>=1,'On-demand player missing')
+booking=(D/'reservation/index.html').read_text()
+for key in ('booking-grid','booking-options','book-regular','book-saving','book-amount','basket-add'):
+ check(f'id="{key}"' in booking, 'Missing booking item: '+key)
+check('type="checkbox"' in booking and '예약 준비 중' in booking,'Booking availability or presentation')
+faq=(D/'faq/index.html').read_text()
+check('/assets/help.js?' in faq and faq.count('<details id="faq-')>=26,'FAQ search or questions missing')
 for model in ('fami-pink','open-pink','pink-coco'):
  check((D/'assets'/(model+'.webp')).is_file(), 'Missing selectable car artwork '+model)
 guest=(D/'customer-guide/index.html').read_text()
 for model in ('fami','open','coco'):
- check(f'id="lesson-{model}"' in guest and f'guide.udosignature.com/training/{model}.mp4?' in guest, 'Missing lesson: '+model)
+ check(f'id="lesson-{model}"' in training and f'guide.udosignature.com/training/{model}.mp4?' in training, 'Missing lesson: '+model)
  for file in (f'drive-{model}.mp4',f'drive-{model}.webp',f'lesson-{model}.webp'):
   asset=D/'assets'/file
   check(asset.is_file() and 0 < asset.stat().st_size < 750000,'Missing or oversized vehicle media: '+file)
