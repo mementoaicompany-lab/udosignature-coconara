@@ -10,29 +10,41 @@
       <a href="/udo-ferry/">배시간·반납<span> 안내</span> [[icon:chevron-right]]</a>
     </div>
   </div>
-  <section class="island-start">
-    <div class="coast-inner departure">
-      <div class="trip-intro">
-        <a href="/location/">[[icon:map-pin]] 하우목동항에서 도보 1분 [[icon:chevron-right]]</a>
-        <h1>우도 전기차<span>·</span><wbr>스쿠터<br> <em>종일 대여</em></h1>
-        <p>하루 두 번 세척하고 점검한 차량으로<br>마지막 배가 떠나기 한 시간 전까지 달려요.</p>
-        <div class="start-actions">
-          <a class="btn" href="/reservation/">[[icon:calendar-days]] 날짜·대수 선택</a>
-          <a href="#vehicles">차량 비교 [[icon:chevron-down]]</a>
-        </div>
-      </div>
-      <a href="https://guide.udosignature.com/promo/coconara.mp4" class="movie ad-film" data-cinema="코코나라 광고영상" aria-label="코코나라 광고영상 재생, 1분 55초">
-        <img width="896" height="504" src="/assets/drive-fami.webp" fetchpriority="high" alt="해안길에서 분홍색 파미를 타고 달리는 두 사람">
-        <video class="drive-glimpse" aria-hidden="true" muted playsinline preload="none" disablepictureinpicture width="896" height="504"></video>
-        <span class="play-mark"></span>
-        <span class="film-title">코코나라 광고영상</span><span class="runtime">1:55</span>
-      </a>
+  <section class="coco-reel" aria-label="코코나라 광고영상">
+    <video width="1280" height="720" muted playsinline controls loop preload="none"
+           poster="/assets/drive-fami.webp" aria-label="코코나라와 달리는 우도 해안도로, 광고영상 1분 55초"></video>
+    <a class="reel-fallback" href="https://guide.udosignature.com/promo/coconara.mp4">코코나라 광고영상 보기 [[icon:arrow-up-right]]</a>
+    <div class="reel-controls" hidden>
+      <button class="reel-toggle" type="button" aria-label="광고영상 재생">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3L21 12 6 21Z"/><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg>
+      </button>
+      <button class="reel-sound" type="button" aria-label="광고영상 소리 켜기">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9H6L11 5V19L6 15H2Z"/><path d="M16 10l5 5m0-5-5 5"/><path d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg>
+      </button>
+      <span class="reel-time" aria-hidden="true">0:00 / 1:55</span>
+      <input class="reel-seek" type="range" min="0" max="115" value="0" step="1" aria-label="광고영상 재생 위치">
+      <button class="reel-full" type="button" aria-label="광고영상 전체 화면">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg>
+      </button>
     </div>
   </section>
+  <section class="island-day" aria-labelledby="why-here">
+    <div class="coast-inner">
+      <div class="day-heading"><h1 id="why-here"><span class="sr-only">우도 코코나라 전기차·스쿠터 종일 대여. </span>배에서 내리면, <em>내 차가 기다려요</em></h1>
+      <a href="/reservation/">내 날짜로 요금 보기 [[icon:arrow-right]]</a></div>
+      <ol class="day-route">
+        <li><strong>도보 <b>1</b>분</strong><h3>하우목동항 바로 앞</h3><p>예약을 확정하면 도착 시간에 맞춰 차를 준비해요. 짐은 매장에 맡기세요.</p></li>
+        <li><strong>하루 <b>2</b>번</strong><h3>아침저녁 세척과 점검</h3><p>운전이 처음이라면 직원과 함께 출발과 정지, 주차까지 연습해요.</p></li>
+        <li><strong>종일</strong><h3>시간당 추가 요금 없이</h3><p>마지막 배 출항 한 시간 전까지 반납해 주세요. 현장도 온라인과 같은 요금이에요.</p></li>
+        <li><strong><b>20</b>%</strong><h3>세 곳에서 각각 할인</h3><p>아이스크림부터 전시까지, 제휴 할인 비용은 코코나라가 부담해요.</p><a href="#benefits">쿠폰 사용법 [[icon:chevron-down]]</a></li>
+      </ol>
+    </div>
+  </section>
+  {{BOARDWALK}}
   <section class="coast-inner coast-block" id="vehicles" aria-labelledby="compare-heading">
     <div class="beach-heading">
       <h2 id="compare-heading">대여 차량 비교</h2>
-      <a href="/customer-guide/#conditions">면허·탑승 조건 [[icon:chevron-right]]</a>
+      <a href="/reservation/#driver-check">면허·탑승 조건 [[icon:chevron-right]]</a>
     </div>
     <p>종일 1대 기준 · 선착순 한정 수량에 한해 대당 1만 원 할인</p>
     {{MODELS}}
@@ -44,7 +56,7 @@
   <section class="ticket-bay" id="benefits">
     <div class="coast-inner coast-block">
       <h2>코코나라 예약 혜택</h2>
-      <p>예약 고객 안내에서 배시간과 여행 지도를 확인하세요. 대여 중에는 매장에 짐을 맡길 수 있어요.<br>대여료 할인과 별도로 아래 세 곳에서 각각 20% 할인받을 수 있어요.</p>
+      <p>대여료 할인과 별도로 받을 수 있어요. 매장마다 쿠폰을 보여 주는 방법이 달라요.</p>
       <div class="ticket-roll">
         <article>
           <img loading="lazy" src="/assets/visit/peanut.webp" width="1060" height="1060" alt="달콤아재 아이스크림">
@@ -76,7 +88,7 @@
         <h3>체인지 데이즈 <span>시즌 2</span></h3>
       </a>
     </div>
-    <a class="read-visits" href="https://m.place.naver.com/place/1159900207/review/visitor" target="_blank" rel="noopener">네이버에서 방문자 후기 보기 [[icon:arrow-up-right]]</a>
+    <a class="read-visits" href="/reservation/#reviews">코코나라 이용 후기 보고 쓰기 [[icon:arrow-right]]</a>
   </section>
 </div>
 {{CINEMA}}

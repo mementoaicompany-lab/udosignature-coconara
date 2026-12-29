@@ -1,4 +1,4 @@
-// Test all six on-demand films without contacting the guide or playing audio.
+// Test five dialog films and the inline ad without contacting the guide or playing audio.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {JSDOM}=require('jsdom');
@@ -37,8 +37,47 @@ function test(route,today){
       assert(!cinema.open);
       assert(!video.hasAttribute('src'));
     }
-    assert.equal(plays,3);
+    assert.equal(plays,route ? 3 : 2);
+    if (!route) {
+      const ad = q('.coco-reel video');
+      assert(ad.muted && !ad.getAttribute('src')); // Motion reduction is respected.
+      click('.reel-toggle');
+      assert(ad.src.endsWith('/promo/coconara.mp4'));
+      assert.equal(plays,3);
+    }
     if(!route){
+      function scene(model) {
+        assert.equal(q('.boardwalk').dataset.ride,model);
+        assert.equal(q('[data-driving]').dataset.car,model);
+        assert.equal(d.querySelectorAll('[data-driving]').length,1);
+        assert.equal(q('[data-pick][aria-pressed=true]').dataset.pick,model);
+        assert.equal(q('[data-spec]:not([hidden])').dataset.spec,model);
+        const link=q('.board-control .btn');
+        assert.equal(link.getAttribute('href'),'/reservation/?model='+model);
+        assert.ok(link.getAttribute('aria-label').includes(q('[data-pick][aria-pressed=true]').textContent));
+      }
+      function swipe(dx,dy) {
+        const target=q('.board-scene');
+        target.setPointerCapture=()=>{}; // jsdom has no hardware pointer to capture.
+        const emit=(type,clientX,clientY)=>{
+          const e=new w.MouseEvent(type,{clientX,clientY});
+          Object.defineProperty(e,'isPrimary',{value:true});
+          target.dispatchEvent(e);
+        };
+        emit('pointerdown',100,100);
+        emit('pointerup',100+dx,100+dy);
+      }
+      scene('fami');
+      click('.board-switch button:last-child');scene('open');
+      click('[data-pick="coco"]');scene('coco');
+      assert.equal(q('[data-spec="coco"] strong').hidden,today.startsWith('2027'));
+      q('[data-pick="coco"]').dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowRight'}));
+      scene('fami');
+      assert.equal(d.activeElement,q('[data-pick="fami"]'));
+      click('.board-switch button:first-child');scene('coco');
+      swipe(-60,130);scene('coco');
+      swipe(-60,1);scene('fami');
+      swipe(70,0);scene('coco');
       assert.equal(q('#coco .limited').hidden,today.startsWith('2027'));
       assert.equal(q('#fami .limited').hidden,false);
       assert.equal(d.querySelectorAll('.coast-model').length,3);
@@ -59,4 +98,4 @@ function test(route,today){
 test('','2026-12-28T15:20:00Z');
 test('','2027-02-28T15:00:00Z');
 test('training/','2026-12-28T15:20:00Z');
-console.log('PASS: homepage, gallery, model links, discount expiry and six on-demand videos');
+console.log('PASS: vehicle selection, swipe, keys, homepage, gallery, model links, discount expiry and inline promotion and five on-demand videos');

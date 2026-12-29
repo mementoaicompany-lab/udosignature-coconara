@@ -38,6 +38,35 @@ def sales(prices,route):
 def rate(v):
     return f'''<div class="rate"><span>1대 정상가 <b>{money(v["regular"])}</b></span>
       <span class="limited">1대 한정 할인가 <b>{money(v["discount"])}</b></span></div>'''
+def boardwalk(source,prices):
+    frames,picks,details=[],[],[]
+    for key,lettering,layout in (
+        ('fami','Fami','앞뒤로 앉는 2인승'),
+        ('open','Open','나란히 앉는 2인승'),
+        ('coco','Coco','1인승 전기스쿠터')
+    ):
+        vehicle=prices['vehicles'][key]
+        name=vehicle['name']
+        first=key=='fami'
+        frames.append(f'''<div class="board-car" data-car="{key}"{" data-driving" if first else ""}>
+          <span class="board-letter" lang="en">{lettering}</span>
+          <span class="ride-frame">{art(key,stage=first)}</span>
+        </div>''')
+        picks.append(f'<button type="button" data-pick="{key}" aria-pressed="{str(first).lower()}">{name}</button>')
+        period='<small>선택한 날짜에 할인 수량이 남아 있을 때 적용돼요.</small>'
+        if key=='coco':
+            period=f'<small data-offer>할인 이용일 {prices["discountStart"].replace("-",".")}~{prices["discountEnd"].replace("-",".")}</small>'
+        details.append(f'''<div data-spec="{key}"{'' if first else ' hidden'}>
+          <h2><a href="{LINKS[key]}" data-event="vehicle_detail_click" data-vehicle="{key}">{name} [[icon:arrow-up-right]]</a></h2>
+          <p>{layout}</p>
+          <div class="board-rate">종일 1대 <span><span class="sr-only">정상가 </span>{money(vehicle["regular"])}</span>
+            <strong{' data-offer' if key=='coco' else ''}><small>선착순 한정</small> {money(vehicle["discount"])}</strong>
+          </div>{period}
+        </div>''')
+    return (source.replace('{{BOARD_ART}}',''.join(frames))
+                  .replace('{{BOARD_PICKS}}',''.join(picks))
+                  .replace('{{BOARD_DETAILS}}',''.join(details)))
+
 def comparison(prices):
     def spread(key, seats, scene, tip):
         v=prices['vehicles'][key]
@@ -88,7 +117,11 @@ def models(prices, detail):
 
 def components(source, route, cfg, read):
     p=cfg['pricing']
+    if not route:source=boardwalk(source,p)
     v=p['vehicles']
+    if route=='reservation/':
+        limits=''.join(f'<li>{escape(info["name"])} · {escape(info["limit"])}</li>' for info in v.values())
+        source=source.replace('{{LIMIT_SUMMARY}}',f'<ul>{limits}</ul>')
     data={**p,'closures':cfg['closures'],'conditions':cfg['rules'],'quoteUrl':cfg['baseUrl']+route}
     data['art']={k:list(ART[k]) for k in ART}
     source+='<script type="application/json" id="rental-data">'+dumps(data,ensure_ascii=False).replace('<','\\u003c')+'</script>'

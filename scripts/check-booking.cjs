@@ -42,7 +42,7 @@ function page({route='reservation/',hash='',raw,mode,now='2026-12-19T14:59:59Z'}
   assert.equal(q('#basket-more').getAttribute('href'),'/reservation/');
   assert.equal(q('#basket-open').hidden,false);
   assert.equal(q('.basket-end button').disabled,true);
-  assert.equal(d.querySelector('form'),null);
+  assert.equal(d.querySelector('form:not(#coco-review-form)'),null);
   const count=()=>Number(q('#basket-count').textContent);
   const saved=()=>w.localStorage.getItem(key);
   return {w,d,q,click,change,count,saved,time,tool};
@@ -53,6 +53,19 @@ async function run(){
   const date=day=>'#booking-grid [data-day="'+day+'"]';
   assert.equal(q('#booking').hidden,false);
   assert.equal(q('#booking-fallback').hidden,true);
+  const info=JSON.parse(q('#rental-data').textContent);
+  for (const [id,vehicle] of Object.entries(info.vehicles)) {
+    const note=q('#'+id+' .booking-limit');
+    assert.equal(note.id,'limits-'+id);
+    assert.equal(note.querySelector('span').textContent,vehicle.limit.replace(/ 이용 제한$/,''));
+    for(const control of d.querySelectorAll('#'+id+' input,#'+id+' button')) {
+      assert.equal(control.getAttribute('aria-describedby'),note.id);
+    }
+  }
+  assert.equal(d.querySelectorAll('.ride-rules .vehicle-limits').length,0);
+  assert.ok(q('.booking-alert').textContent.includes('2종 보통'));
+  assert.ok(q('#pickup').textContent.includes('보증용'));
+  assert.ok(q('#cancellation').textContent.includes('환불 불가'));
   assert.ok(q('#booking-prev').disabled);
   assert.equal(q('#booking-grid [aria-pressed=true]').dataset.day,'2026-12-21');
   for (const n of [18,20,26])assert.ok(q(date('2026-12-'+n)).disabled);
@@ -93,7 +106,7 @@ async function run(){
   assert.equal(q('#review-regular').textContent,'140,000원');
   assert.equal(q('#review-saving').textContent,'−40,000원');
   assert.equal(q('#review-amount').textContent,'100,000원');
-  assert.equal(q('#review-terms').getAttribute('href'),'/customer-guide/#conditions');
+  assert.equal(q('#review-terms').getAttribute('href'),'#driver-check');
   assert.equal(w.localStorage.getItem(key),null);
   click('#booking-review .sheet-close');
   assert.ok(!review.open);

@@ -54,7 +54,7 @@
 .booking-calendar .booking-note {border-top:1px solid var(--line);padding-top:14px;text-align:center}
 #booking-options {display:grid;gap:9px;margin-top:14px}
 .booking-option {
-  display:flex;gap:7px;align-items:center;border:1px solid var(--booking-rule);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:7px;align-items:center;border:1px solid var(--booking-rule);
   border-radius:16px;min-height:88px;padding:0 clamp(11px,1.1vw,16px);
 }
 .booking-option:has(input:checked) {background:#fff4f7;border-color:var(--jam);box-shadow:inset 0 0 0 .5px var(--jam)}
@@ -133,7 +133,7 @@
   #booking {border-radius:20px}
   .booking-choose {grid-template-columns:auto 72px 1fr;gap:7px}
   .booking-choose input+span {width:20px;height:20px;border-radius:6px}
-  .booking-option {gap:4px;padding:0 10px}
+  .booking-option {column-gap:4px;padding:0 10px}
   .booking-model {font-size:12px}
   .booking-model b {font-size:17px}
   .booking-unit {gap:0 4px}
@@ -156,7 +156,7 @@
 /* The selected vehicle follows the date. On narrow screens the day pass
    lists the return rule under the calendar without separating the inputs. */
 .booking-hints {display:flex;align-items:center;gap:clamp(14px,2vw,26px)}
-.booking-hints a,.ride-rules a,.ride-changes a,.ride-reviews a,#review-terms {
+.booking-hints a,.ride-rules a,.ride-stop a,.ride-changes a,#review-terms {
   color:var(--jam);display:inline-flex;align-items:center;gap:5px;font-size:15px;
   font-weight:800;text-decoration:none;min-height:44px
 }
@@ -193,7 +193,7 @@
   height:2px;bottom:9%;left:0;width:calc(100% + 19px);
   background:repeating-linear-gradient(to right,#fffbe1 0 10px,transparent 10px 19px);
 }
-.booking-option {min-height:94px}
+.booking-option {min-height:94px;grid-template-rows:auto auto}
 .booking-actions button:active {transform:scale(.98)}
 #booking-review {width:min(460px,calc(100% - 24px));margin:auto;line-height:1.55}
 #booking-review::backdrop {background:#24132580;backdrop-filter:blur(5px)}
@@ -206,29 +206,17 @@
 #review-terms {margin:6px 0 10px}
 #review-add {width:100%;min-height:52px;justify-content:center;background:var(--jam);color:white;border-radius:15px;box-shadow:none}
 #booking-review .booking-final strong {font-size:29px}
-.ride-rules,.ride-changes,.ride-reviews {margin-top:clamp(40px,5vw,72px);scroll-margin-top:12px;line-height:1.68}
+.ride-rules,.ride-stop,.ride-changes {margin-top:clamp(40px,5vw,72px);scroll-margin-top:12px;line-height:1.68}
 .ride-title {display:flex;gap:0 24px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:20px}
-.ride-title h2,.ride-reviews h2 {font-size:clamp(28px,2.8vw,41px)}
-.driver-check {
-  display:flex;align-items:center;gap:15px;
-  background:#daf3f0;color:#154e50;padding:20px 25px;border-radius:16px
-}
-.driver-check svg {flex:none}
+.ride-title h2 {font-size:clamp(28px,2.8vw,41px)}
 .ride-columns {display:grid;grid-template-columns:1fr 1fr;gap:clamp(25px,5vw,74px);margin-top:32px}
 .ride-columns h3 {font-size:clamp(21px,1.8vw,25px);margin-bottom:16px}
-.ride-columns p,.ride-changes>p,.ride-reviews p,.ride-columns ul {
+.ride-columns p,.ride-changes>p,.ride-columns ul {
   font-size:16px;color:var(--quiet)
 }
 .ride-columns ul {padding-left:1.25em}
 .ride-columns li+li {margin-top:6px}
 .ride-columns li::marker {color:var(--jam)}
-.ride-columns .vehicle-limits {margin:0 0 12px}
-.ride-columns .vehicle-limits>div {
-  display:grid;grid-template-columns:4.5em 1fr;
-  padding-block:12px;border-bottom:1px solid var(--line);font-size:16px
-}
-.ride-columns .vehicle-limits>div:first-child {border-top:1px solid var(--line)}
-.ride-columns dt {font-weight:800}
 .ride-columns .same-day {padding:13px 17px;background:var(--petal);border-radius:14px;margin-top:18px;color:#822045}
 .ride-changes {border-top:1px solid var(--line);padding-top:clamp(28px,4vw,54px)}
 .ride-timeline {display:grid;grid-template-columns:repeat(3,1fr);border-radius:22px;overflow:hidden;margin-bottom:18px}
@@ -237,19 +225,8 @@
 .ride-timeline>div:last-child {background:#fff1c6;color:#714412}
 .ride-timeline dt {display:flex;align-items:center;gap:8px;font-weight:800;font-size:clamp(15px,1.28vw,18px)}
 .ride-timeline dd {margin-top:9px;font:400 clamp(23px,2.15vw,32px)/1.3 var(--display);letter-spacing:-.045em}
-.ride-reviews {
-  padding:clamp(24px,3.4vw,48px);background:#412638;color:#fff;border-radius:24px;
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(232px,29%);align-items:center;gap:7%;
-}
-.ride-reviews h2 {color:#fff}
-.ride-reviews p {margin-top:12px;color:#ffe9f2;max-width:32em}
-.ride-reviews a {color:#ffce9d}
-.ride-reviews small {display:block;font-size:14px;color:#ebd9e2}
-.review-links {display:grid;gap:10px}
-.review-links a {background:white;color:var(--plum);justify-content:center;font-size:16px;min-height:52px;border-radius:14px;gap:8px}
-.review-links a:last-child {color:#143e39;background:#8ae8c6}
 @media (hover:hover) {
-  :is(.booking-hints,.ride-rules,.ride-changes,.ride-reviews) a:hover {text-decoration:underline}
+  :is(.booking-hints,.ride-rules,.ride-changes) a:hover {text-decoration:underline}
   #review-add:hover {background:#851b45}
 }
 @media (prefers-reduced-motion:no-preference) {
@@ -259,8 +236,7 @@
   @keyframes rule-pop {40%{transform:translateY(-2px) rotate(-10deg) scale(1.08)} 75%{transform:rotate(4deg)}}
   .booking-choose:has(:checked) .ride-frame {animation:take-off .52s cubic-bezier(.22,.7,.28,1),coast-cruise 3s .52s ease-in-out infinite}
   .booking-choose:has(:checked) .drive-tile:after {animation:mini-road .66s linear infinite}
-  .booking-actions button,.review-links a {transition:transform .18s ease-out,background-color .22s}
-  .review-links a:hover {transform:translateY(-2px)}
+  .booking-actions button {transition:transform .18s ease-out,background-color .22s}
   #booking-grid button[aria-pressed=true] {animation:day-on .26s ease-out}
   @keyframes day-on {from{transform:scale(.88)} 60%{transform:scale(1.04)}}
   @keyframes take-off {from{transform:translateX(-15%) rotate(-4deg)} 68%{transform:translateX(3%)}}
@@ -276,16 +252,15 @@
   .booking-postcard b {font-size:16px}
   .booking-postcard p {font-size:13px}
   .booking-postcard br {display:none}
-  .ride-columns,.ride-reviews {grid-template-columns:1fr;gap:24px}
+  .ride-columns {grid-template-columns:1fr;gap:24px}
   .ride-timeline {grid-template-columns:1fr;border-radius:18px}
   .ride-timeline>div {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:17px 20px}
   .ride-timeline dd {font-size:21px;margin:0}
   .ride-title {margin-bottom:10px}
-  .driver-check {padding:16px;font-size:16px;gap:10px}
-  .driver-check svg {width:23px}
 }
 @media(max-width:490px) {
   .booking-hints a {font-size:14px}
+  .booking-head .booking-hints{width:100%;justify-content:space-between;gap:3px 8px;flex-wrap:wrap}
   .booking-page :is(.ride-rules,.ride-changes) {margin-inline:6px}
   .booking-option {position:relative;min-height:96px}
   .drive-tile {height:68px}
@@ -296,10 +271,86 @@
   .ride-timeline dt {font-size:14px;gap:5px}
   .ride-timeline dd {font-size:18px}
   .ride-timeline>div {padding:15px 12px}
-  .ride-columns :is(p,ul),.ride-changes>p,.ride-reviews p {font-size:15px}
+  .ride-columns :is(p,ul),.ride-changes>p {font-size:15px}
 }
 @media(max-width:365px) {
   .drive-tile .ride-frame {height:39px}
   .drive-tile {height:61px}
   #booking .booking-actions #basket-add {padding-inline:11px}
+}
+
+/* Continue the selected vehicle's approach in the day pass. */
+#booking[data-preview="fami"] .coastal-road{--day:#ffd8e0;--haze:#fff3d2;--lagoon:#4cc3c6}
+#booking[data-preview="open"] .coastal-road{--day:#ffcfaa;--haze:#fff4c6;--lagoon:#28afbd}
+#booking[data-preview="coco"] .coastal-road{--day:#a4e7f2;--haze:#e9ffee;--lagoon:#23b6bb}
+@media(prefers-reduced-motion:no-preference){
+  body:not(:has(.udo-motion.udo-start)) #booking[data-preview="fami"] .road-cast .on-fami,
+  body:not(:has(.udo-motion.udo-start)) #booking[data-preview="open"] .road-cast .on-open,
+  body:not(:has(.udo-motion.udo-start)) #booking[data-preview="coco"] .road-cast .on-coco{
+    animation:pass-arrive .52s cubic-bezier(.21,.68,.24,1), coast-cruise 3.7s .52s ease-in-out infinite
+  }
+  @keyframes pass-arrive{
+    from{transform:translateX(-70%);opacity:.25}
+    72%{transform:translateX(3%)}
+    to{transform:translateX(-2%)}
+  }
+  body:has(.udo-motion.udo-start) .booking-postcard .ride-frame{transition:none}
+}
+
+/* The restrictions belong to their vehicle and share the same selection state. */
+.booking-alert,.booking-alert p,.booking-alert a,.booking-alert a span,.booking-limit,.check-limits,.return-day {
+  display:flex;align-items:center;gap:8px
+}
+.booking-alert {
+  flex-wrap:wrap;justify-content:space-between;gap:10px 22px;
+  color:#175654;font-size:15px;line-height:1.5;margin:0 4px 18px
+}
+.booking-alert svg {flex-shrink:0}
+.booking-alert a {color:#882742;font-weight:800;text-decoration:none;min-height:36px}
+.booking-alert a span {gap:1px;white-space:nowrap;font-size:14px}
+.booking-alert a:hover,.ride-stop a:hover,.check-limits:hover {text-decoration:underline}
+.booking-limit {
+  grid-column:1/-1;align-items:baseline;line-height:1.5;font-size:14px;color:#59404b;
+  padding:7px 0 10px;border-top:1px dashed #e0d0d8
+}
+.booking-limit b {color:#9a264f;white-space:nowrap}
+.booking-choose {min-height:85px}
+.check-limits {width:fit-content;min-height:44px;font-size:15px;font-weight:800;color:var(--jam);text-decoration:none}
+.ride-stop {border-top:1px solid var(--line);padding-top:clamp(28px,4vw,54px)}
+.stop-route {list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3%;padding:0;counter-reset:leg;margin:28px 0}
+.stop-route li {position:relative;counter-increment:leg}
+.stop-route h3 {display:flex;align-items:center;gap:12px;font-size:clamp(20px,1.75vw,25px);margin:0 0 14px}
+.stop-route h3:before {content:counter(leg,decimal-leading-zero);display:grid;place-items:center;width:34px;height:34px;background:var(--jam);color:#fff;border-radius:50%;font-size:15px}
+.stop-route li:not(:last-child) h3:after {content:"";flex:1;border-bottom:2px dashed #e0c9d1;margin-right:2px}
+.stop-route p {font-size:16px;color:var(--quiet)}
+.return-day {padding:18px clamp(16px,2.4vw,32px);gap:16px 28px;flex-wrap:wrap;background:#daf3f0;color:#154e50;border-radius:20px}
+.return-day>div {display:grid;gap:2px}
+.return-day strong {font-size:clamp(23px,1.8vw,30px);line-height:1.28;letter-spacing:-.04em}
+.return-day a {margin-left:auto;color:inherit}
+.return-day[data-ferry-state="cancel"] {background:#fbe7ec;color:#852047}
+.return-months {margin-top:22px}
+.return-months summary,.ride-stop .guest-languages summary {min-height:54px;padding-block:10px;font-size:16px}
+.ride-stop .guest-languages {margin-top:0;border-top:0}
+.ride-stop .guest-languages h3 {font:800 17px/1.3 Manrope,system-ui,sans-serif;letter-spacing:normal}
+.return-months .comparison {min-width:0;width:100%;line-height:1.5}
+.return-months .comparison :is(td,th) {padding:10px;text-align:center;font-size:15px}
+@media(max-width:875px){
+  .booking-alert {gap:4px;font-size:14px;margin-bottom:12px}
+  .booking-alert a {min-height:44px}
+  .stop-route {grid-template-columns:1fr;gap:20px;margin:20px 0}
+  .stop-route h3 {margin:0 0 8px}
+  .stop-route li h3:after {display:none}
+  .return-day {gap:8px 18px;align-items:flex-start;flex-direction:column;font-size:15px}
+  .return-day a {margin-left:0}
+  .booking-limit {font-size:13px}
+}
+@media(max-width:490px){
+  .booking-head .booking-hints a {font-size:13px}
+  .booking-alert p {align-items:flex-start}
+  .booking-alert p svg {width:24px;height:24px}
+  .booking-alert a {gap:4px;font-size:13px}
+  .booking-alert a span {font-size:13px}
+  .booking-limit {gap:7px}
+  .booking-choose {min-height:92px}
+  .return-months .comparison :is(td,th) {font-size:13px;padding:10px 3px}
 }

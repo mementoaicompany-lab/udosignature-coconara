@@ -61,16 +61,16 @@ def render(route,p):
  canonical=BASE+route
  if p.get('redirect'):
   target=BASE+p['redirect']
-  return f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>{esc(p["title"])}</title><meta name="description" content="{esc(p["description"])}"><meta name="robots" content="noindex,follow"><link rel="canonical" href="{target}"><meta http-equiv="refresh" content="0;url={target}"></head><body><h1>코코나라 이용 안내</h1><a href="{target}">차량 수령과 반납 안내 보기</a><script>location.replace({json.dumps(target)}+location.search)</script></body></html>'
+  return f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>{esc(p["title"])}</title><meta name="description" content="{esc(p["description"])}"><meta name="robots" content="noindex,follow"><link rel="canonical" href="{target}"><meta http-equiv="refresh" content="0;url={target}#pickup"></head><body><h1>코코나라 이용 안내</h1><a href="{target}#pickup">차량 수령과 반납 안내 보기</a><script>const hash=location.hash;const lessons=/^#(?:training$|lesson-)/.test(hash);location.replace((lessons?{json.dumps(BASE+"training/")}:{json.dumps(target)})+location.search+(hash||"#pickup"))</script></body></html>'
  active=route
  if route in ('udo-scooter/','udo-electric-car/'):active=''
- if route in ('refund/','udo-ferry/'):active='customer-guide/'
+ if route in ('refund/','udo-ferry/'):active='reservation/'
  def navlink(r,label):
   current=' aria-current="page"' if r==active else ''
   return f'<a href="{url(r)}" data-event="content_click" data-placement="category"{current}>{label}</a>'
  nav=''.join(navlink(r,label) for r,label in [
   ('','홈'),('reservation/','예약'),('training/','교육영상'),
-  ('customer-guide/','이용안내'),('location/','오시는길'),('faq/','FAQ')])
+  ('location/','오시는길'),('faq/','FAQ')])
  b=C['business']
  details={**b,'address':b['address']+' ('+b['addressStructured']['postalCode']+')'}
  business=''.join(f'<div><dt>{label}</dt><dd>{esc(details.get(k) or "확인 중")}</dd></div>' for k,label in [('name','상호'),('representative','대표자'),('registrationNumber','사업자등록번호'),('address','사업장 주소'),('mailOrderNumber','통신판매업 신고번호')])
@@ -89,6 +89,7 @@ def render(route,p):
  if route and not p.get('noindex'):schema.append({'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'코코나라','item':BASE},{'@type':'ListItem','position':2,'name':p['label'],'item':canonical}]})
  schema=enrich(schema,C,route,p)
  body=(ROOT/'src'/p['file']).read_text().replace('{{REFUND}}',(ROOT/'src/refund.fragment.html').read_text())
+ if not route:body=body.replace('{{BOARDWALK}}',read('boardwalk'))
  if route=='reservation/':
   cast=''.join(f'<span class="ride-frame on-{key}">{art(key)}</span>' for key in LINKS)
   body=body.replace('{{RIDE_GUIDE}}',read('ride-guide')).replace('{{DAY_DRIVE}}',read('coastal-road').replace('{{CAST}}',cast))
@@ -100,22 +101,23 @@ def render(route,p):
  body=components(body,route,C,read)
  if route in ('udo-scooter/','udo-electric-car/'):
   body+='<div id="questions" class="wrap detail-next"><a href="/#vehicles">[[icon:arrow-left]] 세 차종 비교</a><a href="/faq/">자주 묻는 질문 [[icon:arrow-right]]</a></div>'
- if route in ('','udo-electric-car/','udo-scooter/','location/','udo-ferry/'):
+ if route in ('','udo-electric-car/','udo-scooter/','location/','udo-ferry/','reservation/'):
   closures=''.join(f'<p class="closure" data-closure="{cl["date"]}" hidden>{cl["date"].replace("-",".")} 코코나라 휴무 · <a href="{cl["source"]}">네이버 영업일 확인</a></p>' for cl in C.get('closures',[]))
   if closures:
    # Resolve the banner before parsing the main content, then let site.js maintain it at midnight.
    body=closures+('<script>(()=>{const day=new Date(Date.now()+32400000).toISOString().slice(0,10);'
        'document.querySelectorAll("[data-closure]").forEach(row=>{row.hidden=row.dataset.closure<day})})()</script>')+body
- replacements={'BASE':PATH,'CONDITIONS':read('conditions'),'VEHICLE_LIMITS':read('vehicle-limits'),'COMMON_LIMITS':read('common-limits'),'COUPLE':couple_photo(False),'REFUND':read('refund.fragment'),'FAQ':faq_content(),'INQUIRY':C['inquiryUrl']}
+ replacements={'BASE':PATH,'LANGUAGES':read('languages'),'RETURN_TABLE':read('return-table'),'COMMON_LIMITS':read('common-limits'),'COUPLE':couple_photo(False),'REFUND':read('refund.fragment'),'FAQ':faq_content(),'INQUIRY':C['inquiryUrl']}
  for k,v in replacements.items():body=body.replace('{{'+k+'}}',v)
  verification=f'<meta name="naver-site-verification" content="{esc(C["naverVerification"])}">' if C['naverVerification'] else ''
  verification+=f'<meta name="google-site-verification" content="{esc(C["googleVerification"])}">' if C.get("googleVerification") else ""
  extras=f'<link rel="stylesheet" href="{asset_url("assets/visitor-count.css")}"><script src="{asset_url("assets/visitor-count.js")}" defer></script>'
- if route in ('','udo-ferry/'):extras+=f'<meta name="udosignature-ferry-source" content="{esc(C["ferrySource"])}">'
- if route in ('','udo-ferry/'):extras+=f'<script src="{asset_url("assets/ferry.js")}" defer></script>'
+ if route in ('','udo-ferry/','reservation/'):extras+=f'<meta name="udosignature-ferry-source" content="{esc(C["ferrySource"])}">'
+ if route in ('','udo-ferry/','reservation/'):extras+=f'<script src="{asset_url("assets/ferry.js")}" defer></script>'
  if route=='udo-ferry/':
   extras+=f'<link rel="stylesheet" href="{asset_url("assets/travel.css")}">'
  if route=='reservation/':extras+=f'<script src="{asset_url("assets/booking.js")}" defer></script>'
+ if route=='reservation/':extras+=f'<script src="{asset_url("assets/reviews.js")}" defer></script>'
  if route=='faq/':extras+=f'<script src="{asset_url("assets/help.js")}" defer></script>'
  extras+=f'<script src="{asset_url("assets/basket.js")}" defer></script><script src="{asset_url("assets/rental.js")}" defer></script>'
  if route in ('','training/'):
@@ -125,12 +127,13 @@ def render(route,p):
  extras+=f'<link rel="stylesheet" href="{asset_url("assets/island-family.css")}"><script src="{asset_url("assets/island-family.js")}" defer></script>'
  showroom+=f'<link rel="stylesheet" href="{asset_url("assets/reservation.css")}">'
  showroom+=f'<link rel="stylesheet" href="{asset_url("assets/catalog.css")}">'
- if active=='customer-guide/' or route=='location/':
+ if route in ('location/','udo-ferry/','refund/'):
   showroom+=f'<link rel="stylesheet" href="{asset_url("assets/guidesteps.css")}">'
  page_style={'':'home','training/':'home','faq/':'help','reservation/':'booking'}.get(route)
  if page_style:showroom+=f'<link rel="stylesheet" href="{asset_url("assets/"+page_style+".css")}">'
  if route in ('reservation/','training/','faq/'):
   showroom+=f'<link rel="stylesheet" href="{asset_url("assets/coast-motion.css")}">'
+ if route=='reservation/':showroom+=f'<link rel="stylesheet" href="{asset_url("assets/reviews.css")}">'
  header=family('coco', not route)+read('header').replace('{{NAV}}',nav)
  footer=read('footer').replace('{{COUNTER}}',widget(C['visitorCounter']['site'],PATH,route=='404.html')).replace('{{BUSINESS}}',business).replace('{{HOURS}}',esc(b["openingHours"]))
  help_link='' if route in ('faq/','refund/') else f'<a href="{C["inquiryUrl"]}" data-event="inquiry_click">톡톡 문의</a>'
@@ -162,7 +165,7 @@ facts={'name':C['name'],'url':BASE,'language':'ko','lastUpdated':PAGES['']['upda
  'knownExceptions':C['closures'],'pricing':C['pricing'],'conditions':C['rules'],'store':{k:C['business'][k] for k in ('address','phone','openingHours')},
  'booking':{'url':BASE+'reservation/','enabled':False,'status':'preview_only','notice':'예약 준비 중입니다. 날짜별 요금을 확인하고 이 브라우저의 장바구니에 담을 수 있습니다. 신청 접수와 결제는 지원하지 않습니다.'},
  'pages':{p['label']:BASE+r for r,p in PAGES.items() if not p.get('noindex')},
- 'pickupAndReturn':BASE+'customer-guide/','returnDeadline':BASE+'udo-ferry/','map':C['mapUrl'],'talk':C['inquiryUrl']}
+ 'pickupAndReturn':BASE+'reservation/#pickup','returnDeadline':BASE+'reservation/#return-time','map':C['mapUrl'],'talk':C['inquiryUrl']}
 facts['training']=[dict(model=v, title=C['pricing']['vehicles'][v]['name']+' 교육영상',
  url=BASE+'training/#lesson-'+v, duration=values[0]) for v,values in LESSONS.items()]
 facts['store']['postalCode']=C['business']['addressStructured']['postalCode']

@@ -44,7 +44,7 @@ try{
   click('.basket-edit');change('.basket-fields input','2027-04-01');
   click('.basket-fields~.basket-buttons button:first-child');
   assert.equal(q('#basket-sale').textContent,'70,000원');
-  for(const route of ['','training/','location/','customer-guide/','udo-scooter/','udo-electric-car/','udo-ferry/','refund/','privacy/','faq/']){
+  for(const route of ['','training/','location/','udo-scooter/','udo-electric-car/','udo-ferry/','refund/','privacy/','faq/']){
     const p=page({route,raw:saved()});
     assert.equal(p.count(),2);
     p.click('#basket-open');
@@ -80,5 +80,5 @@ try{
     p.click('.basket-buttons button:last-child');
     assert.equal(p.count(),0);
   }
-  console.log('Rental basket OK · edits, duplicate prevention, legacy migration, storage fallback, 11 routes');
+  console.log('Rental basket OK · edits, duplicate prevention, legacy migration, storage fallback, 10 routes');
 }finally{close();}

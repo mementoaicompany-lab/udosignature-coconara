@@ -3,12 +3,19 @@
     <div class="booking-head">
       <h1 id="booking-title">차량 예약</h1>
       <div class="booking-hints">
-        <a href="#ride-rules">탑승 제한·환불 [[icon:chevron-down]]</a>
+        <a href="#ride-rules">탑승 조건</a>
+        <a href="#pickup">수령·반납</a>
+        <a href="#cancellation">변경·환불</a>
         <a href="#reviews">[[icon:message-circle]] 리뷰 보기·쓰기</a>
       </div>
     </div>
+    <div class="booking-alert" id="driver-check" tabindex="-1">
+      <p>{{LICENSE}} <span>운전자 <strong>만 21~64세</strong> · 1대당 1명, 각자 <strong>2종 보통 이상 면허증</strong> 지참</span></p>
+      <a href="#cancellation">[[icon:info]] 당일 취소·미방문은 환불 불가 <span>예외 확인 [[icon:chevron-right]]</span></a>
+    </div>
     <div id="booking-fallback">
       <p>1대 정상가 · 파미 {{REGULAR_FAMI}} / 오픈카 {{REGULAR_OPEN}} / 코코 {{REGULAR_COCO}}</p>
+      {{LIMIT_SUMMARY}}
       <p>예약 준비 중입니다.<noscript> 자바스크립트를 켜면 날짜와 대수에 따른 예상 요금을 확인할 수 있어요.</noscript></p>
     </div>
     <div id="booking" hidden>
@@ -58,9 +65,11 @@
               <input type="number" min="0" step="1" inputmode="numeric" value="0">
               <button type="button" data-step="1">[[icon:plus]]</button>
             </div>
+            <div class="booking-limit"><b>탑승 제한</b><span></span></div>
           </div>
         </template>
         <p id="booking-terms" class="booking-note"></p>
+        <a class="check-limits" href="#ride-rules">전 차종 공통 탑승 제한 확인 [[icon:chevron-down]]</a>
         <div class="booking-receipt">
           <div id="booking-total" role="status" aria-atomic="true">
             <p id="booking-error" tabindex="-1" hidden></p>
@@ -97,7 +106,7 @@
           <div class="booking-line booking-final"><b id="review-amount-label"></b><strong id="review-amount"></strong></div>
           <p class="booking-note" id="review-limit">선착순 할인 수량이 소진되면 정상가가 적용돼요.</p>
         </div>
-        <a class="text-link" id="review-terms" href="/customer-guide/#conditions">면허와 탑승 조건 확인 [[icon:chevron-right]]</a>
+        <a class="text-link" id="review-terms" href="#driver-check">면허와 탑승 조건 확인 [[icon:chevron-right]]</a>
         <button type="button" class="btn" id="review-add" aria-haspopup="dialog" aria-controls="rental-basket" hidden>[[icon:shopping-bag]] 장바구니 담기</button>
       </div>
     </dialog>

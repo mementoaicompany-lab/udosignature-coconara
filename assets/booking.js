@@ -103,6 +103,10 @@
       row.querySelector('.booking-model b+span').textContent = {
         fami:'2인승 · 앞뒤로', open:'2인승 · 나란히', coco:'1인승 · 스쿠터'
       }[id];
+      const limit = row.querySelector('.booking-limit');
+      limit.id = 'limits-' + id;
+      limit.querySelector('span').textContent = v.limit.replace(/ 이용 제한$/, '');
+      for (const input of [tick,field,minus,plus]) input.setAttribute('aria-describedby',limit.id);
       tick.id = 'book-' + id;
       tick.setAttribute('aria-label',v.name+' 선택');
       field.id = 'units-' + id;

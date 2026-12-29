@@ -60,8 +60,8 @@ print(f'SEO verification: {count} pages, visible FAQ parity, canonical graph, 2 
 guide=json.loads((R/'docs/guide.json').read_text())
 assert guide['url']==C['baseUrl'] and guide['language']=='ko'
 assert 'partners' not in guide and 'ferry' not in guide
-assert guide['pickupAndReturn']==C['baseUrl']+'customer-guide/'
-assert guide['returnDeadline']==C['baseUrl']+'udo-ferry/'
+assert guide['pickupAndReturn']==C['baseUrl']+'reservation/#pickup'
+assert guide['returnDeadline']==C['baseUrl']+'reservation/#return-time'
 assert guide['pages']=={p['label']:C['baseUrl']+r for r,p in P.items() if not p.get('noindex')}
 assert guide['booking']['enabled'] is False and guide['booking']['status']=='preview_only'
 assert 'product' not in guide['booking'] and '예약 준비 중' in guide['booking']['notice']

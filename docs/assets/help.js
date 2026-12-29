@@ -10,23 +10,26 @@
   const all = find('.help-all');
   const count = find('.help-count');
   const groups = [...root.querySelectorAll('.faq-group')];
-  const popular = new Set(['price', 'late', 'refund', 'wrong-port', 'return', 'license', 'three']);
+  const popular = new Set(['price', 'late', 'refund', 'wrong-port', 'return', 'license', 'three', 'time', 'today']);
   const sections = [
     [],
-    [['요금·예약', 'price discount preview opening today'], ['시간·대수', 'quantity late'], ['변경·환불', 'reschedule change refund']],
-    [['항구·보관', 'port wrong-port hours luggage'], ['날씨·반납', 'ferry rain return overnight'], ['쿠폰·매장', 'benefits help reviews']],
-    [['면허·나이', 'license age deposit foreign'], ['차량 선택', 'models pair two three four drivers limits training bikes'], ['동반 탑승', 'baby passenger pet']]
+    [['요금·예약', 'price discount preview opening today onsite required'], ['시간·대수', 'quantity late time'], ['변경·환불', 'reschedule change refund']],
+    [['항구·보관', 'port wrong-port hours luggage pickup'], ['날씨·반납', 'ferry rain return overnight cancel'], ['쿠폰·매장', 'benefits help reviews']],
+    [['면허·나이', 'license age deposit foreign missing'], ['차량 선택', 'models pair two three four drivers limits training bikes space'], ['동반 탑승', 'baby passenger pet']]
   ];
   const aliases = {
     price:'요금 가격 비용 금액 정상가 일일 대여료', discount:'가격 요금 이벤트 특가 할인 2만원 3만원',
-    preview:'온라인 사이트 예약 장바구니 결제 네이버예약 코코예약', opening:'일정 오픈 마감 달력', today:'지금 현장 결제 당일예약 오늘',
-    quantity:'네이버 인원 인원수 차량 대수 수량 몇대', late:'지각 도착 늦게 탑승시간 배시간 미정',
+    preview:'온라인 사이트 예약 장바구니 결제 네이버예약 코코예약', opening:'일정 오픈 마감 달력', today:'지금 당일예약 오늘',
+    time:'배시간 시간애매 미정 미확정 예상시간 몇시 예약시간 이전 이후', onsite:'현장결제 동일가격 매진 품절 현장예약 요금차이',
+    required:'예약필수 사전예약 꼭 예약없이 워크인', pickup:'인수 수령 출발 준비물 대여방법', cancel:'결항 환불 취소 기상악화 연락',
+    missing:'면허증 분실 운전면허증 깜빡 미지참 잊어버림 면허증없음', space:'덩치 체격 키 몸무게 넓은차 좁은차 좁아요 공간',
+    quantity:'네이버 인원 인원수 차량 대수 수량 몇대', late:'지각 도착 늦게 탑승시간 예약시간변경 방문시간변경 늦어요',
     reschedule:'예약변경 날짜변경 일정변경', change:'예약변경 차량변경', refund:'예약취소 취소수수료 취소환불 환불규정',
     port:'위치 주소 지도 오시는길 가는길 배시간 하우목동항', 'wrong-port':'천진항 천진항에내렸어요 다른항구',
     hours:'영업시간 운영시간 오픈시간 휴무', luggage:'짐보관 캐리어보관 가방', ferry:'운항 결항 배시간 시간표 비가와요 바람 날씨',
     rain:'비가와요 비오면 우천 날씨', return:'반납시간 이용시간 마감 막배', overnight:'숙박 이틀',
     benefits:'혜택 쿠폰 할인 제휴 20% 달콤아재 훈데르트', help:'사고 고장 긴급 문의 전화 연락처', reviews:'리뷰 후기 쓰기 작성',
-    license:'운전면허증 무면허 원동기', age:'나이 연령 미성년자 20살 20세', deposit:'면허증 분실 신분증 보증',
+    license:'운전면허증 무면허 원동기', age:'나이 연령 미성년자 20살 20세', deposit:'면허증 보증 신분증 몇개 차키',
     foreign:'국제면허 외국인', models:'차종 비교 차량비교 차이 종류 추천', pair:'2인 동승 스쿠터 2인승',
     two:'2인 가격 요금', three:'3인 가족 가격 요금', four:'4인 가족 가격 요금', drivers:'운전자 혼자 동행',
     limits:'몸무게 체중 신장 키제한 탑승조건', baby:'아기 아이 어린이 유아 동승', passenger:'임신 노인 동승',
@@ -35,11 +38,16 @@
   const actions = [
     ['price discount preview quantity two three four', '/reservation/', '날짜별 요금 보기'],
     ['port wrong-port hours luggage', '/location/', '오시는 길'],
-    ['ferry rain return late', '/udo-ferry/', '배시간 안내'],
-    ['reschedule refund', '/refund/', '취소·환불 안내'],
+    ['ferry rain late time', '/udo-ferry/', '배시간 안내'],
+    ['return overnight','/reservation/#return-time','오늘 반납 시간 보기'],
+    ['pickup','/reservation/#pickup','수령·반납 안내'],
+    ['reschedule refund change cancel', '/reservation/#cancellation', '취소·환불 안내'],
     ['benefits', '/#benefits', '제휴 혜택 보기'],
-    ['license age foreign deposit limits baby passenger pet', '/customer-guide/#conditions', '탑승 조건 보기'],
-    ['models pair drivers bikes', '/#vehicles', '차량 비교하기'],
+    ['license age', '/reservation/#driver-check', '운전자 조건 보기'],
+    ['limits', '/reservation/#booking-options', '차종별 제한 보기'],
+    ['deposit', '/reservation/#pickup', '차량 수령 안내'],
+    ['foreign baby passenger pet', '/reservation/#ride-rules', '탑승 조건 보기'],
+    ['models pair drivers bikes space', '/#vehicles', '차량 비교하기'],
     ['training', '/training/', '교육영상 보기'],
     ['reviews', '/reservation/#reviews', '리뷰 보기·쓰기'],
     ['help', '.help-call', '매장에 전화하기']
@@ -132,43 +140,82 @@
       topics[0].focus({preventScroll:true});
     };
   }
+  const popup = find('#help-answer');
+  const canShow = typeof popup?.showModal === 'function';
+  const title = find('#answer-title');
+  const copy = find('#answer-copy');
+  const dismiss = find('.help-cap button');
+  const more = find('.help-more button');
+  let trigger;
+  function closeAnswer() {
+    if (popup.open) popup.close();
+    trigger?.focus({preventScroll:true});
+  }
+  dismiss.onclick = closeAnswer;
+  popup.addEventListener('click',event => {
+    if (event.target !== popup) return;
+    const {left,top,right,bottom} = popup.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) closeAnswer();
+  });
+  popup.addEventListener('cancel',event => { event.preventDefault(); closeAnswer(); });
+  window.udoPage?.dispose?.(() => { if (popup.open) popup.close(); });
   function reveal(entry) {
     if (!entry) return;
     input.value = '';
     show(entry.topic);
-    entry.node.open = true;
-    entry.node.querySelector('summary').focus({preventScroll:true});
     entry.node.scrollIntoView({block:'start'});
+    entry.node.querySelector('summary').focus({preventScroll:true});
+    if (canShow) answer(entry);
+    else entry.node.open = true;
   }
   // Offer a useful next step even if it belongs to a different topic.
   const relatedQuestions = {
-    price:'discount', discount:'preview', preview:'opening', opening:'today', today:'hours',
-    quantity:'drivers', late:'return', reschedule:'refund', change:'reschedule', refund:'rain',
+    price:'discount', discount:'preview', preview:'opening', opening:'today', today:'onsite',
+    quantity:'drivers', late:'return', time:'late', onsite:'today', required:'onsite',
+    pickup:'deposit', cancel:'refund', missing:'deposit', space:'limits', reschedule:'refund', change:'reschedule', refund:'rain',
     port:'wrong-port', 'wrong-port':'late', hours:'return', luggage:'hours', ferry:'refund',
     rain:'ferry', return:'overnight', overnight:'return', benefits:'reviews', help:'return', reviews:'benefits',
-    license:'deposit', age:'license', deposit:'foreign', foreign:'license', models:'limits', pair:'two',
+    license:'deposit', age:'license', deposit:'missing', foreign:'license', models:'limits', pair:'two',
     two:'models', three:'drivers', four:'drivers', drivers:'license', limits:'passenger', baby:'passenger',
     passenger:'age', pet:'models', training:'license', bikes:'pair'
   };
-  for (const {id, node} of entries) {
-    node.setAttribute('name', 'coco-help');
-    const next = byId.get(relatedQuestions[id]);
-    const row = document.createElement('div');
-    row.className = 'help-next';
+  function answer({id, title:question, node}) {
+    if (!popup.open) trigger = node.querySelector('summary');
+    title.textContent = question;
+    copy.replaceChildren(...node.querySelector('p').textContent.split('\n').filter(Boolean).map(line => {
+      const p = document.createElement('p');
+      p.textContent = line;
+      return p;
+    }));
     const [, href, label] = actions.find(([keys]) => keys.split(' ').includes(id)) || ['', '.help-talk', '네이버 톡톡 문의'];
     const link = href.startsWith('.') ? find(href).cloneNode(false) : document.createElement('a');
     if (!href.startsWith('.')) link.href = href;
-    link.className = '';
+    link.className = 'answer-action';
     link.textContent = label;
-    row.append(link);
+    const links = find('.answer-links');
+    links.replaceChildren(link);
+    if (href !== '.help-talk') links.append(find('.help-talk').cloneNode(true));
+    const next = byId.get(relatedQuestions[id]);
+    more.parentElement.hidden = !next;
     if (next) {
-      const related = document.createElement('button');
-      related.type = 'button';
-      related.textContent = '↳ ' + next.title;
-      related.addEventListener('click', () => reveal(next));
-      row.append(related);
+      more.querySelector('span').textContent = next.title;
+      more.onclick = () => answer(next);
     }
-    node.append(row);
+    if (!popup.open) popup.showModal();
+    find('.help-scroll').scrollTop = 0;
+    title.focus({preventScroll:true});
+  }
+  for (const entry of entries) {
+    const {node} = entry;
+    node.setAttribute('name','coco-help');
+    if (!canShow) continue;
+    const summary = node.querySelector('summary');
+    summary.setAttribute('aria-controls',popup.id);
+    summary.setAttribute('aria-haspopup','dialog');
+    summary.addEventListener('click',event => {
+      event.preventDefault();
+      answer(entry);
+    });
   }
   topics.forEach((button, index) => button.addEventListener('click', () => {
     input.value = '';

@@ -1,4 +1,4 @@
-// One player per page. Only request the selected movie, in a user gesture.
+// Broadcast and training clips open on request in a single shared dialog.
 (() => {
   const screen = document.querySelector('#cinema');
   if (!screen?.showModal) return;
@@ -39,33 +39,207 @@
   });
 })();
 
-// A single three-second silent approach, never a second soundtrack.
+// Play the full owner-hosted film in place. Offscreen pauses and browser
+// restrictions must never override a visitor's explicit pause or sound choice.
 (() => {
-  const clip = document.querySelector('.drive-glimpse');
-  if (!clip || !window.IntersectionObserver || !window.matchMedia ||
-      matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return;
+  const root = document.querySelector('.coco-reel');
+  if (!root) return;
+  const el = name => root.querySelector('.reel-' + name);
+  const video = root.querySelector('video');
+  const fallback = el('fallback');
+  const controls = el('controls');
+  const toggle = el('toggle'), sound = el('sound'), full = el('full');
+  const seek = el('seek'), time = el('time');
+  const events = {signal:window.udoPage?.signal};
   const motion = document.querySelector('.udo-motion');
-  let stopped = false;
-  const stop = () => {
-    stopped = true;
-    if (!clip.paused) clip.pause();
-    observer.disconnect();
-    change.disconnect();
+  const reduced = window.matchMedia?.('(prefers-reduced-motion:reduce)');
+  const automatic = () => !navigator.connection?.saveData && !reduced?.matches &&
+    !motion?.classList.contains('udo-start');
+  let disposed = false, blocked = false, visible = false, intent = 'auto', hoverTimer;
+  const active = () => !disposed && !document.hidden && visible && !document.querySelector('dialog[open]');
+  const load = () => {
+    if (!video.getAttribute('src')) video.src = fallback.href;
   };
-  const change = new MutationObserver(() => {
-    if (motion?.classList.contains('udo-start')) stop();
+  const show = () => {
+    clearTimeout(hoverTimer);
+    root.classList.add('show-controls');
+    if (!video.paused) hoverTimer = setTimeout(()=>root.classList.remove('show-controls'),2400);
+  };
+  function indicate() {
+    const on = !video.paused;
+    root.classList.toggle('running', on);
+    toggle.setAttribute('aria-label', on ? '광고영상 일시정지' : '광고영상 재생');
+    const silent = video.muted || !video.volume;
+    root.classList.toggle('audible', !silent);
+    sound.setAttribute('aria-label', silent ? '광고영상 소리 켜기' : '광고영상 소리 끄기');
+  }
+  function play() {
+    load();
+    video.play().catch(error => {
+      if (disposed || error.name === 'AbortError') return;
+      blocked = true;
+      indicate();
+      show();
+    });
+  }
+  function sync() {
+    if (!active() || intent === 'pause' || blocked || (intent === 'auto' && !automatic())) {
+      if (!video.paused && !video.webkitDisplayingFullscreen) video.pause();
+    } else if (video.paused) play();
+  }
+  function change() {
+    if (video.paused) {
+      intent='play';
+      blocked=false;
+      play();
+    } else {
+      intent='pause';
+      video.pause();
+    }
+    show();
+  }
+  const stamp = seconds => Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');
+  function tick() {
+    const d = video.duration;
+    if (!Number.isFinite(d) || !d) return;
+    const t = video.currentTime;
+    seek.max=String(Math.ceil(d));
+    seek.value=String(Math.floor(t));
+    seek.setAttribute('aria-valuetext',stamp(t)+' / '+stamp(d));
+    seek.style.setProperty('--played',t/d*100+'%');
+    time.textContent=stamp(t)+' / '+stamp(d);
+  }
+  video.muted=true;
+  video.controls=false;
+  video.addEventListener('timeupdate',tick);
+  video.addEventListener('loadedmetadata',tick);
+  video.addEventListener('play',indicate);
+  video.addEventListener('playing',show);
+  video.addEventListener('pause',indicate);
+  video.addEventListener('volumechange',indicate);
+  video.addEventListener('error',()=>{
+    if(disposed) return;
+    controls.hidden=true;
+    fallback.hidden=false;
   });
-  const observer = new IntersectionObserver(([entry]) => {
-    if (stopped || !entry.isIntersecting || document.hidden || motion?.classList.contains('udo-start')) return;
-    observer.disconnect();
-    clip.muted = true;
-    clip.src = '/assets/drive-fami.mp4';
-    clip.play().catch(stop);
-  },{threshold:.4});
-  clip.addEventListener('playing', () => clip.classList.add('visible'), {once:true});
-  clip.addEventListener('ended', stop, {once:true});
-  document.querySelector('.ad-film').addEventListener('click',stop,{once:true});
-  if (motion) change.observe(motion,{attributeFilter:['class']});
-  observer.observe(clip);
-  window.udoPage?.dispose(stop);
+  seek.addEventListener('input',()=>{
+    load();
+    video.currentTime=Number(seek.value);
+    show();
+  });
+  toggle.addEventListener('click',change);
+  video.addEventListener('click',change);
+  sound.addEventListener('click',()=>{
+    video.muted=!video.muted;
+    if (!video.volume) video.volume=1;
+    if (!video.muted && video.paused) change();
+  });
+  document.addEventListener('fullscreenchange',()=>{
+    full.setAttribute('aria-label',document.fullscreenElement===root?'광고영상 전체 화면 닫기':'광고영상 전체 화면');
+    show();
+  },events);
+  full.hidden=!(root.requestFullscreen && document.fullscreenEnabled || video.webkitEnterFullscreen);
+  full.addEventListener('click',async()=>{
+    try {
+      if (document.fullscreenElement===root) await document.exitFullscreen();
+      else if (document.fullscreenEnabled) await root.requestFullscreen();
+      else video.webkitEnterFullscreen();
+    } catch {video.controls=true;controls.hidden=true;}
+  });
+  root.addEventListener('pointermove',show,{passive:true});
+  root.addEventListener('focusin',show);
+  document.addEventListener('visibilitychange',sync,events);
+  fallback.hidden=true;
+  controls.hidden=false;
+  indicate();
+  const observer = window.IntersectionObserver ? new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;
+    sync();
+  }) : null;
+  if (observer) observer.observe(root);
+  else {visible=true;sync();}
+  const settings = new MutationObserver(changes=>{
+    if (intent !== 'pause' && changes.some(change=>change.target===motion)) intent='auto';
+    sync();
+  });
+  if (motion) settings.observe(motion,{attributeFilter:['class']});
+  for(const dialog of document.querySelectorAll('dialog')) settings.observe(dialog,{attributeFilter:['open']});
+  const reasons = document.querySelector('.island-day');
+  const reveal = window.IntersectionObserver ? new IntersectionObserver(([entry])=>{
+    if (!entry.isIntersecting) return;
+    if (automatic()) reasons.classList.add('arriving');
+    reveal.disconnect();
+  },{threshold:.12}) : null;
+  if(reasons) reveal?.observe(reasons);
+  window.udoPage?.dispose(()=>{
+    disposed=true;
+    settings.disconnect();
+    observer?.disconnect();
+    reveal?.disconnect();
+    clearTimeout(hoverTimer);
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+  });
+})();
+
+// Only the illustration changes automatically. A choice always belongs to
+// the visitor and the existing quote link carries it to the calendar.
+(() => {
+  const page = document.querySelector('.boardwalk');
+  if (!page) return;
+  const stage = page.querySelector('.board-stage');
+  const options = [...page.querySelectorAll('[data-pick]')];
+  const controls = page.querySelector('.board-switch');
+  const link = page.querySelector('.start-actions a');
+  const keys = options.map(button => button.dataset.pick);
+  let index = keys.indexOf(page.dataset.ride);
+  function select(next, focus = false) {
+    next = (next + keys.length) % keys.length;
+    if (next !== index) {
+      index = next;
+      const key = keys[index];
+      page.classList.add('changing');
+      page.dataset.ride = key;
+      for (const car of page.querySelectorAll('[data-car]')) car.toggleAttribute('data-driving', car.dataset.car === key);
+      options.forEach((button, i) => button.setAttribute('aria-pressed', String(index === i)));
+      for (const spec of page.querySelectorAll('[data-spec]')) spec.hidden = spec.dataset.spec !== key;
+      link.href = '/reservation/?model=' + key;
+      link.setAttribute('aria-label', options[index].textContent + ' 날짜·대수 선택');
+    }
+    if (focus) options[index].focus({preventScroll:true});
+  }
+  options.forEach((button, i) => {
+    button.addEventListener('click', () => select(i));
+    button.addEventListener('keydown', event => {
+      const next = {ArrowLeft:i-1, ArrowRight:i+1, Home:0, End:keys.length-1}[event.key];
+      if (!Number.isInteger(next)) return;
+      event.preventDefault();
+      select(next,true);
+    });
+  });
+  controls.firstElementChild.onclick = () => select(index-1);
+  controls.lastElementChild.onclick = () => select(index+1);
+  let start;
+  const scene = stage.querySelector('.board-scene');
+  scene.addEventListener('pointerdown',e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    scene.setPointerCapture?.(e.pointerId);
+    start = {x:e.clientX,y:e.clientY};
+  });
+  scene.addEventListener('pointerup',e => {
+    if (!e.isPrimary || !start) return;
+    const dx=e.clientX-start.x,dy=e.clientY-start.y;
+    start=null;
+    if (Math.abs(dx)>Math.max(36,Math.abs(dy)*1.3)) select(index+(dx<0?1:-1));
+  });
+  scene.addEventListener('pointercancel',() => { start=null; });
+  controls.hidden = page.querySelector('.board-picks').hidden = false;
+  if (window.IntersectionObserver) {
+    const observer = new IntersectionObserver(([entry]) => {
+      page.classList.toggle('parked', !entry.isIntersecting);
+    });
+    observer.observe(stage);
+    window.udoPage?.dispose(() => observer.disconnect());
+  }
 })();

@@ -25,7 +25,8 @@ try {
   assert.equal(q('.help-talk').hostname, 'talk.naver.com');
   assert.equal(q('.help-topics').hidden, true);
   w.eval(fs.readFileSync(path.resolve(__dirname, '../docs/assets/help.js'), 'utf8'));
-  assert.equal(q('#faq-reviews .help-next a').getAttribute('href'),'/reservation/#reviews');
+  const popup=q('#help-answer');
+  assert.equal(popup.open,false);
   const start = visible();
   assert.ok(start.length > 0 && start.length < all.length);
   const covered = new Set();
@@ -48,16 +49,29 @@ try {
     const selector = '#faq-' + id;
     change('#help-query', q(selector + ' summary').textContent);
     assert.ok(visible().includes(id), id);
+    const summary=q(selector+' summary');
+    const before = visible();
+    summary.focus();
     click(selector + ' summary');
-    assert.equal(q(selector).open, true);
-    click(selector + ' .help-next button');
-    const next = q('.faq details[open]');
-    assert.notEqual(next.id, 'faq-' + id);
-    assert.equal(next.hidden, false);
-    assert.equal(next.querySelector('summary'), d.activeElement);
-    assert.equal(q('#help-query').value, '');
+    assert.equal(q(selector).open,false);
+    assert.equal(popup.open,true);
+    assert.equal(q('#answer-title'),d.activeElement);
+    assert.equal(q('#answer-title').textContent,summary.textContent);
+    assert.equal(select('#answer-copy p').map(p=>p.textContent).join('\n'),q(selector+' p').textContent);
+    if(id==='reviews')assert.equal(q('.answer-action').getAttribute('href'),'/reservation/#reviews');
+    const related=q('.help-more button span').textContent;
+    click('.help-more button');
+    assert.equal(q('#answer-title').textContent,related);
+    assert.notEqual(related,summary.textContent);
+    assert.equal(popup.open,true);
+    click('.help-cap button');
+    assert.equal(popup.open,false);
+    assert.equal(summary,d.activeElement);
+    assert.equal(q('#help-query').value,summary.textContent);
+    assert.deepEqual(visible(),before);
   }
   for (const [query, expected] of Object.entries({
+    '현장결제':'onsite','시간애매':'time','시간변경':'late','보증':'deposit','면허증 분실':'missing',
     '리뷰 쓰기':'reviews', '우도 전기차 3인승':'three', '세 명':'three', '4인 가족':'four', '천진항에 내렸어요':'wrong-port',
     '면허증':'license', '예약취소':'refund', '비가 와요':'rain', '강아지':'pet', '반납':'return',
     '당일 예약':'today', '짐 보관':'luggage', '가격':'price', '쿠폰':'benefits', '오늘 남은 차량':'today',
@@ -84,10 +98,13 @@ try {
     w.dispatchEvent(new w.Event('hashchange'));
   };
   hash('pet');
-  assert.equal(q('#faq-pet').open, true);
+  assert.equal(popup.open,true);
+  assert.equal(q('#answer-title').textContent,q('#faq-pet summary').textContent);
+  popup.dispatchEvent(new w.Event('cancel',{cancelable:true}));
+  assert.equal(popup.open,false);
   controller.abort();
   hash('price');
-  assert.equal(q('#faq-price').open, false);
+  assert.equal(popup.open,false);
   console.log('FAQ OK, ' + all.length + ' static answers, 9 topic filters, search, follow-ups, hash links and page cleanup');
 } finally {
   close();
