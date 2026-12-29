@@ -92,7 +92,7 @@ def comparison(prices):
           </div>
           <div class="coast-controls">
             <button type="button" aria-label="이전 사진">[[icon:arrow-left]]</button>
-            <div aria-live="polite"><strong id="coast-name"></strong><span>AI 연출 이미지</span></div>
+            <strong id="coast-name" aria-live="polite"></strong>
             <button type="button" aria-label="다음 사진">[[icon:arrow-right]]</button>
           </div>
         </dialog>'''

@@ -69,9 +69,20 @@ def render(route,p):
  if route in ('refund/','udo-ferry/'):active='reservation/'
  def navlink(r,label):
   current=' aria-current="page"' if r==active else ''
-  prompt='원하는 차는 미리 예약!'
-  note=f' class="book-ahead" data-prompt="{prompt}" aria-label="{label}, {prompt}"' if r=='reservation/' else ''
-  return f'<a href="{url(r)}" data-event="content_click" data-placement="category"{current}{note}>{label}</a>'
+  note=badge=''
+  if r in ('reservation/','training/'):
+   if r=='reservation/':
+    kind,prompt,short='book-ahead','매진 전에 미리 예약하세요!','매진 전!'
+    icon='<path fill="#ffcc4b" stroke="currentColor" stroke-width="1.8" d="M10 3V2h3v1a6 6 0 0 1 4.5 5.8c0 5.2 2.5 5.5 2.5 7.2q0 1-1 1H4q-1 0-1-1c0-1.7 2.5-2 2.5-7.2A6 6 0 0 1 10 3Z"/><path fill="currentColor" d="M8.5 19h6a3 3 0 0 1-6 0Z"/>'
+   else:
+    kind,prompt,short='watch-ahead','미리 보면 더 빠른 출발!','미리 보기'
+    icon='<circle cx="11" cy="13" r="10" fill="currentColor"/><path fill="#fff" d="M9 8.4q-.7-.4-.7.5v8.2q0 .9.7.5l7-4.1q.6-.5 0-1Z"/>'
+   note=f' class="{kind}" aria-label="{label}, {prompt}"'
+   badge=(f'<span class="nav-badge" aria-hidden="true" data-short="{short}">'
+          f'<svg viewBox="0 0 28 24" width="21" height="18" stroke-linejoin="round"><g>{icon}</g>'
+          '<path fill="currentColor" d="M23.5 0Q24 4 28 4.5Q24 5 23.5 9Q23 5 19 4.5Q23 4 23.5 0Z"/></svg>'
+          f'<span>{prompt}</span></span>')
+  return f'<a href="{url(r)}" data-event="content_click" data-placement="category"{current}{note}>{label}{badge}</a>'
  nav=''.join(navlink(r,label) for r,label in [
   ('','홈'),('reservation/','예약'),('training/','교육영상'),
   ('location/','오시는길'),('reviews/','리뷰'),('faq/','FAQ')])
@@ -139,16 +150,18 @@ def render(route,p):
  if route in ('reservation/','training/','faq/'):
   showroom+=f'<link rel="stylesheet" href="{asset_url("assets/coast-motion.css")}">'
  if route=='reviews/':showroom+=f'<link rel="stylesheet" href="{asset_url("assets/reviews.css")}">'
+ showroom+=f'<link rel="stylesheet" href="{asset_url("assets/directions.css")}">'
  header=family('coco', not route)+read('header').replace('{{NAV}}',nav)
  footer=read('footer').replace('{{COUNTER}}',widget(C['visitorCounter']['site'],PATH,route=='404.html')).replace('{{BUSINESS}}',business).replace('{{HOURS}}',esc(b["openingHours"]))
- help_link='' if route in ('faq/','refund/') else f'<a href="{C["inquiryUrl"]}" data-event="inquiry_click">톡톡 문의</a>'
- footer=footer.replace('{{CONTACTS}}',help_link)
+ address=b['address'].removeprefix(b['addressStructured']['addressRegion']+' ')
+ directions=read('directions').replace('{{ADDRESS}}',esc(address)).replace('{{MAP}}',esc(C['mapUrl']))
+ footer=footer.replace('{{DIRECTIONS}}',directions)
  header,body,footer=map(symbols,(header,body,footer))
  assert '[[icon:' not in header+body+footer
  # The same card describes the page in previews and the WebPage node.
  card,alt={
   "reservation/":("reservation","우도 해안도로를 달리는 분홍색 파미"),
-  "reviews/":("reviews","바다가 보이는 우도 해안도로를 스쿠터로 달리는 여행자들 · AI 연출"),
+  "reviews/":("reviews","바다가 보이는 우도 해안도로를 스쿠터로 달리는 여행자들"),
   "training/":("training","우도 해안도로를 달리는 코코 전기스쿠터"),
   "faq/":("faq","바닷가의 핑크색 파미와 질문 말풍선 그림"),
   "refund/":("refund","우도행 여객선과 예약 변경 달력 그림"),

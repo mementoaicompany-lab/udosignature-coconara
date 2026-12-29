@@ -1,6 +1,10 @@
 /* Local links remain reachable below the shared island scene. */
-html{scroll-padding-top:76px}
+html{scroll-padding-top:88px}
 .mast.site-header{position:sticky;top:0}
+.site-header .mast-bar{width:min(90%,1160px);margin-inline:auto;min-height:76px}
+.site-header .logo{height:44px}
+/* The 400×90 wordmark starts at x=3 and its ink is centred at y=47.5. */
+.site-header .logo img{transform:translate(-.75%,-2.778%)}
 .mast-bar nav>a[aria-current]:after{transform:scaleX(1)}
 #basket-open{
  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:32px;
@@ -8,8 +12,8 @@ html{scroll-padding-top:76px}
 }
 #basket-count{min-width:23px;padding-inline:5px;font-size:13px;line-height:23px;color:var(--navy);background:var(--sun);border-radius:18px}
 @media(max-width:940px){
- html{scroll-padding-top:102px}
- .site-header .mast-bar{width:calc(100% - 32px);gap:0 8px;padding-top:5px}
+ html{scroll-padding-top:108px}
+ .site-header .mast-bar{gap:0 8px;padding-top:8px}
  .site-header .mast-bar nav{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:0;padding:0}
  .site-header .mast-bar nav>a{border:none;min-height:44px;min-width:30px;justify-content:center;font-size:clamp(13px,3.9vw,16px);white-space:nowrap}
  .site-header .mast-bar nav>a:after{display:block;height:3px;bottom:1px}
@@ -164,44 +168,50 @@ html:has(.rental-sheet[open]){overflow:hidden}
 .basket-picture .ride-frame img {aspect-ratio:auto;background:transparent;border-radius:0}
 .basket-picture .ride-frame img[src$="/pink-coco-journey.webp"] {height:auto}
 
-/* A single reservation link keeps its full hit area even in the small masthead. */
-#site-nav .book-ahead {
-  border-radius:32px;padding:0 7px 0 15px;gap:7px;color:white;
-  background:var(--jam);white-space:nowrap;line-height:1.25
+/* Keep all six categories and their native active underline. The notes are part of each link. */
+#site-nav a {white-space:nowrap}
+#site-nav .book-ahead {color:var(--jam)}
+.nav-badge {
+  display:inline-flex;align-items:center;gap:3px;padding:4px 9px 4px 6px;
+  border-radius:9px;background:#ffe9ed;color:#9f1e49;
+  font-size:13px;font-weight:800;line-height:1.35;letter-spacing:-.032em
 }
-#site-nav .book-ahead::before {
-  content:"";width:1.2em;height:1.2em;flex:none;order:-2;
-  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4'/%3E%3C/svg%3E")
+.watch-ahead .nav-badge {color:#10625f;background:#e1f6f2}
+.nav-badge svg {width:1.6em;height:1.38em;overflow:visible}
+@media(min-width:941px) and (max-width:1320px) {
+  #site-nav {gap:clamp(16px,calc(10vw - 102px),30px)}
 }
-#site-nav .book-ahead::after {
-  content:attr(data-prompt);position:static;height:auto;transform:none;transition:none;
-  display:block;background:#fff0bd;color:#71213e;border-radius:20px;
-  padding:6px 10px;margin-left:3px;font-size:13px;line-height:1.25
+@media(max-width:710px),(min-width:941px) and (max-width:1199px) {
+  .nav-badge span {display:none}
+  .nav-badge::after {content:attr(data-short)}
+  .nav-badge {font-size:12px;padding:3px 7px 3px 5px}
 }
-#site-nav .book-ahead[aria-current] {
-  background-color:#781d40;text-decoration:underline 2px;text-underline-offset:.22em
-}
-@media(hover:hover) {
-  #site-nav .book-ahead:hover {background-color:#841c41}
-}
-@media(max-width:940px) {
-  #site-nav .book-ahead {border-block:3px solid transparent;background-clip:padding-box}
-}
-@media(max-width:600px),(min-width:941px) and (max-width:1060px) {
-  #site-nav .book-ahead {padding-inline:.72em;gap:.23em}
-  #site-nav .book-ahead::after {
-    content:"미리";order:-1;color:inherit;background:none;margin:0;padding:0;font:inherit
-  }
-}
-@media(max-width:345px) {
-  #site-nav .book-ahead::before {display:none}
+@media(max-width:500px) {
+  html {scroll-padding-top:122px}
+  #site-nav a {flex-direction:column;justify-content:flex-start;gap:1px;min-height:58px;padding-top:3px}
+  .nav-badge {font-size:clamp(11px,3vw,12px);padding:2px 5px;gap:1px;border-radius:6px}
 }
 @media(prefers-reduced-motion:no-preference) {
-  @keyframes booking-reminder {
-    0%,7%,15%,100% {transform:translateY(0)}
-    3% {transform:translateY(-3px)}
-    11% {transform:translateY(-1.5px)}
+  .nav-badge svg>path {transform-origin:23.5px 4.5px;animation:nav-sparkle 6s .45s ease-in-out infinite}
+  .book-ahead .nav-badge g {transform-origin:11px 3px;animation:nav-chime 6s .35s ease-out infinite}
+  .watch-ahead .nav-badge g {transform-origin:11px 13px;animation:nav-play 6s 2.8s ease-out infinite}
+  .watch-ahead .nav-badge svg>path {animation-delay:2.9s}
+  body:has(.udo-motion.udo-start,dialog[open]) .nav-badge svg>* {animation:none}
+  @keyframes nav-chime {
+    0%,12%,100% {transform:rotate(0)}
+    2%,6% {transform:rotate(-22deg)}
+    4% {transform:rotate(21deg)}
+    8% {transform:rotate(12deg)}
+    10% {transform:rotate(-6deg)}
   }
-  #site-nav .book-ahead:not([aria-current])::after {animation:booking-reminder 5s .65s ease-in-out infinite}
-  body:has(.udo-motion.udo-start,dialog[open]) #site-nav .book-ahead:not([aria-current])::after {animation:none}
+  @keyframes nav-sparkle {
+    0%,14%,100% {transform:scale(1)}
+    3%,11% {transform:scale(.35)}
+    7% {transform:scale(1.42)}
+  }
+  @keyframes nav-play {
+    0%,13%,100% {transform:scale(1)}
+    3% {transform:scale(.82)}
+    7% {transform:scale(1.15)}
+  }
 }

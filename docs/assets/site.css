@@ -119,7 +119,7 @@ footer .visitor-count .visitor-today{color:var(--ink)}
 .sr-only,.choices input{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;padding:0}
 .choices input:focus-visible+span{outline:3px solid #133fc1;outline-offset:3px;box-shadow:0 0 0 3px white}
 fieldset,legend{min-width:0;margin:0;padding:0;border:0}
-h1,h2,.model-title h3,.footer-top b{font:400 clamp(30px,3.08vw,45px)/1.2 var(--display);letter-spacing:-.034em;text-wrap:balance}
+h1,h2,.model-title h3{font:400 clamp(30px,3.08vw,45px)/1.2 var(--display);letter-spacing:-.034em;text-wrap:balance}
 h1{font-size:clamp(36px,4.2vw,58px)}
 h3{font-size:24px}
 h1 em,h2 em{color:var(--pink);font-style:normal}
@@ -174,18 +174,20 @@ strong,b{font-weight:800}
 .meet img{width:100%;aspect-ratio:1.4;object-fit:cover;border-radius:24px}
 .meet img{object-position:center 46%;aspect-ratio:1.3}
 .address{margin-top:24px}
-.review-line,.footer-top,.copyright{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:32px 0;border-top:1px solid var(--line)}
+.review-line{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:32px 0;border-top:1px solid var(--line)}
 .review-line h2{font-size:28px}
-.site-footer{color:var(--ink);background:var(--footer);padding:20px 0;font-size:15px}
-.footer-top{border:none}
-.footer-top b{font:400 25px var(--display)}
+.site-footer{color:var(--ink);background:var(--footer)}
+.footer-details{max-width:1160px;width:90%;padding:12px 0 22px;font-size:13px;color:var(--quiet)}
+.footer-meta,.copyright{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 20px}
+.footer-meta{margin-bottom:12px}
 .footer-links{display:flex;gap:0 24px;flex-wrap:wrap}
-.footer-links a{text-decoration:none}
-.business,.business div,.business-phones dd{display:flex;gap:6px 16px;flex-wrap:wrap}
-.business{font-size:14px;color:var(--quiet);margin-bottom:25px}
-.business div{gap:8px}
+.footer-links a{font-weight:800;text-decoration:none}
+.footer-meta :is(.visitor-count,.visitor-count strong,.visitor-today){font-size:inherit;color:inherit}
+.business,.business div,.business-phones dd{display:flex;gap:4px 16px;flex-wrap:wrap}
+.business div{gap:0 6px}
+.business small{font:inherit}
 dt{font-weight:800}
-.copyright{padding:18px 0;font-size:14px}
+.copyright{padding-top:12px;margin-top:14px;border-top:1px solid var(--line)}
 .page-intro,.page-head{padding-top:clamp(44px,5.8vw,82px);padding-bottom:38px}
 .page-intro :is(h1+p,strong){font-weight:800}
 .page-intro h1+p{font-size:19px;max-width:42em;font-weight:500}
@@ -320,7 +322,7 @@ li{margin:6px 0}
   .limit{margin:13px 0 0;padding-top:10px}
   .terms{padding:14px 15px;font-size:15px}
   .terms p{font-size:15px}
-  .review-line,.footer-top,.copyright{gap:8px;padding-block:20px}
+  .review-line{gap:8px;padding-block:20px}
   .review-line h2{font-size:24px}
   .page-intro h1+p{font-size:17px}
   .solo{padding-top:34px}
@@ -441,8 +443,6 @@ li{margin:6px 0}
 .meet img{object-position:center 45%;aspect-ratio:1.44}
 .review-line .actions{margin:0}
 .postcard{position:relative;isolation:isolate;overflow:hidden}
-.site-footer{background:var(--footer)}
-.site-footer .visitor-count{margin-top:10px}
 .quick-quote{margin-top:20px;min-width:0;border-radius:20px;border:1px solid #bfdaf1;background:white;box-shadow:var(--soft-shadow)}
 .quick-quote>summary{font-size:16px;justify-content:start;gap:10px;padding:14px 17px;color:var(--navy)}
 .quick-quote>summary:after{margin-left:auto}
@@ -763,10 +763,6 @@ body:not([data-page="home"]) main{
 .seat-plans .text-link:hover{text-decoration:underline}
 .party-options strong,.group-package b{color:var(--navy);width:fit-content;border-radius:100%;background:var(--cream);display:grid;place-items:center;aspect-ratio:1;min-width:2.45em}
 .meet img,.postcard{box-shadow:var(--soft-shadow)}
-.site-footer{background:var(--footer);border-top:4px solid var(--aqua)}
-.footer-top b{display:inline-flex;align-items:center;gap:10px}
-.footer-top b:before{content:"";width:38px;aspect-ratio:1;background:url(coconara-symbol.svg) center/contain no-repeat}
-.site-footer .copyright{border-top-color:#c3deee}
 .site-footer .visitor-separator{color:#6c8599}
 @media(max-width:800px){
  .guide-steps{grid-template-columns:minmax(0,1fr)}

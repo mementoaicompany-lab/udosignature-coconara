@@ -33,7 +33,7 @@ for route,m in meta.items():
  if route not in ('','faq/','training/'):
   check(not re.search(r'달콤아재|훈데르트|섬소나이|우도\s*시그니처|제휴|쿠폰',local),route+': unrelated promotion')
  if route=='':
-  check(s.count('class="ticket-ink"')==3 and 'class="book-ahead"' in s,'Booking navigation and all three coupon stamps')
+  check(s.count('class="ticket-ink"')==3,'All three coupon stamps')
  if route=='training/':
   guide=re.search(r'<section class="lesson-guide".*?</section>',s,flags=re.S)
   check(guide and guide.start()>s.find('class="lesson-reminder"')>s.find('class="training-reel"')>=0 and 'href="https://guide.udosignature.com/"' in guide[0] and '안전한 곳에 정차' in s, 'Customer travel guide after lessons')
@@ -73,13 +73,22 @@ for route,m in meta.items():
   footer=re.search(r'<footer class="site-footer">(.*?)</footer>',s,re.S)
   business=C['business']
   check(footer and all(item in footer[1] for item in (business['address'],business['openingHours'],'tel:'+business['phone'])),route+': store contact details in footer')
+  address=business['address'].removeprefix(business['addressStructured']['addressRegion']+' ')
+  check(footer and s.count('class="directions"')==1 and '/assets/directions.css?' in s and all(item in footer[1] for item in (
+        'id="directions-address">'+address+'</span>', 'data-copy="directions-address"', 'role="status" id="directions-status"',
+        'href="'+C['mapUrl']+'"','href="/privacy/"','href="/refund/"')),route+': shared footer directions, copy and policies')
+  check(footer and C['inquiryUrl'] not in footer[1] and '/training/' not in footer[1],route+': removed footer shortcuts')
   check(('/assets/ferry.js?' in s)==(route=='udo-ferry/'),route+': ferry module belongs on the ferry page')
   check(s.count('class="udo-panorama"')==1 and s.count('class="udo-motion"')==1,route+': expected one local motion banner')
   nav=[a['href'] for t,a in p.tags if t=='a' and a.get('data-placement')=='category']
   check(nav==['/','/reservation/','/training/','/location/','/reviews/','/faq/'],route+': local menu mismatch')
   models=[a['href'] for t,a in p.tags if t=='a' and a.get('data-placement')=='models']
   check(not models and 'id="fleet-nav"' not in s,route+': stale vehicle menu')
-  check(re.findall(r'data-placement="category"[^>]*>([^<]+)</a>',s)==['홈','예약','교육영상','오시는길','리뷰','FAQ'],route+': local categories')
+  check(re.findall(r'data-placement="category"[^>]*>([^<]+)',s)==['홈','예약','교육영상','오시는길','리뷰','FAQ'],route+': local categories')
+  prompts={a.get('href'):a['aria-label'] for t,a in p.tags if t=='a' and a.get('data-placement')=='category' and 'aria-label' in a}
+  check(prompts=={'/reservation/':'예약, 매진 전에 미리 예약하세요!', '/training/':'교육영상, 미리 보면 더 빠른 출발!'}
+        and s.count('class="nav-badge"')==2,route+': booking and lesson badges')
+  check('AI 연출' not in s and '원하는 차는 미리 예약!' not in s,route+': stale label')
   check(s.count('id="rental-data"')==1 and s.count('id="basket-open"')==1 and s.count('id="rental-basket"')==1,route+': rental basket')
   check('<button type="button" class="btn" disabled>예약 준비 중</button>' in s,route+': check disabled reservation')
   check('id="rental-calculator"' not in s and 'data-guests=' not in s,route+': unexpected legacy calculator')
@@ -112,7 +121,8 @@ home=(D/'index.html').read_text()
 home_links=main_links(home)
 for shortcut in ('/reviews/','/reservation/#driver-check','#benefits','/reservation/#return-time'):
  check(shortcut not in home_links,'Removed home shortcut: '+shortcut)
-check('id="benefits"' in home and '/reservation/' in home_links,'Keep partner coupons and reservation access')
+check('id="benefits"' in home and '/reservation/' not in home_links and '내 날짜로 요금 보기' not in home,
+      'Keep coupons and use the shared reservation tab without a duplicate home shortcut')
 check('/assets/home.css?' in home and 'id="vehicles"' in home,'Missing main vehicle comparison')
 for stale in ('port-band','data-port-notice','data-ferry','line-pick','coast-notes'):
  check(stale not in home,'Removed homepage element: '+stale)

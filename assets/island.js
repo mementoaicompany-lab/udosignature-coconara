@@ -4,15 +4,23 @@
   document.querySelectorAll('[data-copy]').forEach(button => {
     const target = document.getElementById(button.dataset.copy);
     const status = document.getElementById(button.getAttribute('aria-describedby'));
-    if (!target || !status || !navigator.clipboard?.writeText) return;
+    if (!target || !status) return;
     button.hidden = false;
     button.addEventListener('click', async () => {
-      const text = target.innerText.trim();
+      const text = target.textContent.trim();
+      status.textContent = '';
       try {
         await navigator.clipboard.writeText(text);
-        status.textContent = button.dataset.success || '복사했어요.';
+        status.textContent = button.dataset.success || '주소를 복사했어요.';
       } catch {
-        status.textContent = '내용을 길게 눌러 직접 복사해 주세요.';
+        const selection = window.getSelection();
+        if (selection) {
+          const range = document.createRange();
+          range.selectNodeContents(target);
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+        status.textContent = '자동 복사 실패 · 주소를 직접 복사해 주세요.';
       }
     });
   });

@@ -8,7 +8,8 @@ function test(route,today){
     url:'https://coconara.udosignature.com/'+route,pretendToBeVisual:true,runScripts:'outside-only'
   });
   const d=w.document,q=s=>d.querySelector(s),click=s=>q(s).click();
-  const errors=[];
+  const errors=[],cleanups=[];
+  w.udoPage={dispose(fn){cleanups.push(fn);}};
   w.addEventListener('error',e=>errors.push(e.message));
   w.Date.now=()=>Date.parse(today);
   w.HTMLElement.prototype.scrollIntoView=()=>{};
@@ -41,6 +42,7 @@ function test(route,today){
     if (!route) {
       assert.equal(q('.port-band, [data-ferry], [data-port-notice], .line-pick, .coast-notes'),null);
       assert.equal(q('.coast-model a[href^="/reservation/"]'),null);
+      assert.equal(q('#coast-gallery .coast-controls span, .day-heading a'),null);
       const ad = q('.coco-reel video');
       assert(ad.muted && !ad.getAttribute('src')); // Motion reduction is respected.
       click('.reel-toggle');
@@ -96,7 +98,10 @@ function test(route,today){
       assert.equal(q('#coast-gallery img').src,q('#fami .enlarge').href);
     }
     assert.deepEqual(errors,[]);
-  } finally {w.close();}
+  } finally {
+    for (const dispose of cleanups.reverse()) dispose();
+    w.close();
+  }
 }
 test('','2026-12-28T15:20:00Z');
 test('','2027-02-28T15:00:00Z');
