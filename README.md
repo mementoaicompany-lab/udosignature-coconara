@@ -58,9 +58,14 @@
 - Firebase에는 날짜와 총계 3개 필드만 보관합니다. 인증정보·개인 식별자·방문 URL을 저장하지 않습니다. 브라우저 저장소 초기화·다른 기기·의도적 호출까지 막는 인증 기반 분석 도구는 아니므로 수치는 참고용입니다.
 - `assets/visitor-count.js`, `assets/visitor-count.css`, `visitor_widget.py`가 이 기능의 원본입니다. 수정 후 빌드합니다. 데이터가 없으면 첫 실제 방문부터 집계하고 통신 실패는 ‘—’로 표시합니다.
 
-## 요금 공유와 FAQ
+## 예약 미리보기와 FAQ
 
-- 요금 복사의 링크는 /reservation/#fleet~YYYY-MM-DD~파미대수~오픈카대수~코코대수 순서입니다. 기존 selection 링크와 고객 안내의 lesson 링크도 지원합니다.
+- 예약하기는 현재 날짜·차량·금액 확인창만 엽니다. 장바구니는 브라우저 안에서만 관리하며 결제나 재고를 처리하지 않습니다.
+- 예약과 이용안내의 탑승 제한은 src/vehicle-limits.html과 src/common-limits.html을 공유합니다. 정책 변경 시 site.config.json, content/faq.json과 환불 문구도 대조합니다.
+- 예약 화면의 리뷰 쓰기는 네이버 MY플레이스 방문 인증과 네이버페이 구매 내역을 구분합니다. 매장에서 별도 리뷰를 수집하지 않습니다.
+- src/coastal-road.html과 assets/coast-motion.css는 예약·교육영상·FAQ에서 함께 쓰며, 상단 배너 일시정지와 동작 줄이기 설정을 따릅니다.
+
+- 기존에 공유한 요금 링크는 /reservation/#fleet~YYYY-MM-DD~파미대수~오픈카대수~코코대수 순서입니다. 기존 selection 링크와 고객 안내의 lesson 링크도 지원합니다.
 - content/faq.json에는 주제별로 질문, 답변, 고정 식별자를 저장합니다. 빌드는 화면과 FAQ 구조화 데이터에 동일한 문답을 사용합니다. 검색어와 연관 질문은 assets/help.js에서 관리합니다.
 
 ## 2026-12-20 배시간 안내

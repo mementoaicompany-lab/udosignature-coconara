@@ -4,7 +4,7 @@ from island_family import family
 from symbols import symbols
 from visitor_widget import widget
 import json,html,shutil,hashlib
-from rental import components, LINKS
+from rental import components, LINKS, art
 from seo_support import enrich
 from urllib.parse import urlparse
 ROOT=Path(__file__).resolve().parent
@@ -45,9 +45,12 @@ def lesson_rows():
  for key in LINKS:
   duration,version,note=LESSONS[key]
   name=C['pricing']['vehicles'][key]['name']
+  vehicle='<span class="ride-frame">'+art(key,stage=True)+'</span>'
+  scene=read('coastal-road').replace('{{CAST}}',vehicle)
   result.append(f"""<article id="lesson-{key}" class="lesson-tile">
     <a href="https://guide.udosignature.com/training/{key}.mp4?v={version}" class="movie" data-cinema="{name} 교육영상" aria-label="{name} 교육영상 재생, {duration}">
-      <img width="1280" height="720" src="/assets/lesson-{key}.webp" alt="{name} 교육영상 장면">
+      <img hidden width="1280" height="720" src="/assets/lesson-{key}.webp" alt="{name} 교육영상 장면">
+      {scene}
       <span class="play-mark"></span><span class="runtime">{duration}</span>
     </a>
     <h2>{name}</h2><p>{note}</p>
@@ -86,10 +89,12 @@ def render(route,p):
  if route and not p.get('noindex'):schema.append({'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'코코나라','item':BASE},{'@type':'ListItem','position':2,'name':p['label'],'item':canonical}]})
  schema=enrich(schema,C,route,p)
  body=(ROOT/'src'/p['file']).read_text().replace('{{REFUND}}',(ROOT/'src/refund.fragment.html').read_text())
- if active=='customer-guide/':
-  steps=[('customer-guide/#conditions','탑승 조건'),('customer-guide/#pickup','수령·반납'),('udo-ferry/','반납 시간'),('refund/','변경·환불')]
-  tabs=''.join(f'<a href="{url(r)}">{label}</a>' for r,label in steps)
-  body=f'<nav id="guide-sections" aria-label="이용 안내 목차">{tabs}</nav>'+body
+ if route=='reservation/':
+  cast=''.join(f'<span class="ride-frame on-{key}">{art(key)}</span>' for key in LINKS)
+  body=body.replace('{{RIDE_GUIDE}}',read('ride-guide')).replace('{{DAY_DRIVE}}',read('coastal-road').replace('{{CAST}}',cast))
+ if route=='faq/':
+  mascot='<img src="/assets/udo/coco-still.webp" width="336" height="300" alt="스쿠터를 탄 똘똘씨">'
+  body=body.replace('{{HELP_ROAD}}',read('coastal-road').replace('{{CAST}}',mascot))
  if route=='training/':body=body.replace('{{LESSONS}}',lesson_rows())
  if route in ('','training/'):body=body.replace('{{CINEMA}}',read('cinema'))
  body=components(body,route,C,read)
@@ -101,7 +106,7 @@ def render(route,p):
    # Resolve the banner before parsing the main content, then let site.js maintain it at midnight.
    body=closures+('<script>(()=>{const day=new Date(Date.now()+32400000).toISOString().slice(0,10);'
        'document.querySelectorAll("[data-closure]").forEach(row=>{row.hidden=row.dataset.closure<day})})()</script>')+body
- replacements={'BASE':PATH,'CONDITIONS':read('conditions'),'COUPLE':couple_photo(False),'REFUND':read('refund.fragment'),'FAQ':faq_content(),'INQUIRY':C['inquiryUrl']}
+ replacements={'BASE':PATH,'CONDITIONS':read('conditions'),'VEHICLE_LIMITS':read('vehicle-limits'),'COMMON_LIMITS':read('common-limits'),'COUPLE':couple_photo(False),'REFUND':read('refund.fragment'),'FAQ':faq_content(),'INQUIRY':C['inquiryUrl']}
  for k,v in replacements.items():body=body.replace('{{'+k+'}}',v)
  verification=f'<meta name="naver-site-verification" content="{esc(C["naverVerification"])}">' if C['naverVerification'] else ''
  verification+=f'<meta name="google-site-verification" content="{esc(C["googleVerification"])}">' if C.get("googleVerification") else ""
@@ -124,6 +129,8 @@ def render(route,p):
   showroom+=f'<link rel="stylesheet" href="{asset_url("assets/guidesteps.css")}">'
  page_style={'':'home','training/':'home','faq/':'help','reservation/':'booking'}.get(route)
  if page_style:showroom+=f'<link rel="stylesheet" href="{asset_url("assets/"+page_style+".css")}">'
+ if route in ('reservation/','training/','faq/'):
+  showroom+=f'<link rel="stylesheet" href="{asset_url("assets/coast-motion.css")}">'
  header=family('coco', not route)+read('header').replace('{{NAV}}',nav)
  footer=read('footer').replace('{{COUNTER}}',widget(C['visitorCounter']['site'],PATH,route=='404.html')).replace('{{BUSINESS}}',business).replace('{{HOURS}}',esc(b["openingHours"]))
  help_link='' if route in ('faq/','refund/') else f'<a href="{C["inquiryUrl"]}" data-event="inquiry_click">톡톡 문의</a>'

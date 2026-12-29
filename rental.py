@@ -3,7 +3,7 @@ from html import escape
 from datetime import date
 from json import dumps
 
-ART={'coco':('pink-coco',1536,1024),'fami':('fami-pink',1536,1024),'open':('open-pink',1362,1155)}
+ART={'coco':('pink-coco-journey',1536,1024),'fami':('fami-pink',1536,1024),'open':('open-pink',1362,1155)}
 LINKS={'coco':'/udo-scooter/','fami':'/udo-electric-car/#fami','open':'/udo-electric-car/#open'}
 TITLE={'coco':'코코','fami':'파미','open':'오픈카'}
 PROSE={

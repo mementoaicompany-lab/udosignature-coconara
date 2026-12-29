@@ -27,6 +27,11 @@ function test(route,today){
       link.click();
       assert(cinema.open);
       assert.equal(video.src,link.href);
+      if (route==='training/') {
+        const model = link.closest('article').id.slice(7);
+        assert.ok(video.poster.endsWith('/assets/lesson-'+model+'.webp'));
+        assert.ok(link.querySelector('.coastal-road .ride-frame img'));
+      }
       assert.equal(q('#cinema-title').textContent,link.dataset.cinema);
       click('#cinema button');
       assert(!cinema.open);

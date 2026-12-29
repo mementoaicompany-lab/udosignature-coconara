@@ -25,6 +25,7 @@ try {
   assert.equal(q('.help-talk').hostname, 'talk.naver.com');
   assert.equal(q('.help-topics').hidden, true);
   w.eval(fs.readFileSync(path.resolve(__dirname, '../docs/assets/help.js'), 'utf8'));
+  assert.equal(q('#faq-reviews .help-next a').getAttribute('href'),'/reservation/#reviews');
   const start = visible();
   assert.ok(start.length > 0 && start.length < all.length);
   const covered = new Set();
@@ -57,7 +58,7 @@ try {
     assert.equal(q('#help-query').value, '');
   }
   for (const [query, expected] of Object.entries({
-    '우도 전기차 3인승':'three', '세 명':'three', '4인 가족':'four', '천진항에 내렸어요':'wrong-port',
+    '리뷰 쓰기':'reviews', '우도 전기차 3인승':'three', '세 명':'three', '4인 가족':'four', '천진항에 내렸어요':'wrong-port',
     '면허증':'license', '예약취소':'refund', '비가 와요':'rain', '강아지':'pet', '반납':'return',
     '당일 예약':'today', '짐 보관':'luggage', '가격':'price', '쿠폰':'benefits', '오늘 남은 차량':'today',
     '차량 비교':'models', '늦으면 어떻게 하나요':'late', '네이버로 예약할 수 있나요?':'preview'

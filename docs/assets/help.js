@@ -25,7 +25,7 @@
     port:'위치 주소 지도 오시는길 가는길 배시간 하우목동항', 'wrong-port':'천진항 천진항에내렸어요 다른항구',
     hours:'영업시간 운영시간 오픈시간 휴무', luggage:'짐보관 캐리어보관 가방', ferry:'운항 결항 배시간 시간표 비가와요 바람 날씨',
     rain:'비가와요 비오면 우천 날씨', return:'반납시간 이용시간 마감 막배', overnight:'숙박 이틀',
-    benefits:'혜택 쿠폰 할인 제휴 20% 달콤아재 훈데르트', help:'사고 고장 긴급 문의 전화 연락처', reviews:'리뷰',
+    benefits:'혜택 쿠폰 할인 제휴 20% 달콤아재 훈데르트', help:'사고 고장 긴급 문의 전화 연락처', reviews:'리뷰 후기 쓰기 작성',
     license:'운전면허증 무면허 원동기', age:'나이 연령 미성년자 20살 20세', deposit:'면허증 분실 신분증 보증',
     foreign:'국제면허 외국인', models:'차종 비교 차량비교 차이 종류 추천', pair:'2인 동승 스쿠터 2인승',
     two:'2인 가격 요금', three:'3인 가족 가격 요금', four:'4인 가족 가격 요금', drivers:'운전자 혼자 동행',
@@ -41,7 +41,7 @@
     ['license age foreign deposit limits baby passenger pet', '/customer-guide/#conditions', '탑승 조건 보기'],
     ['models pair drivers bikes', '/#vehicles', '차량 비교하기'],
     ['training', '/training/', '교육영상 보기'],
-    ['reviews', 'https://map.naver.com/p/entry/place/1159900207', '네이버 플레이스 보기'],
+    ['reviews', '/reservation/#reviews', '리뷰 보기·쓰기'],
     ['help', '.help-call', '매장에 전화하기']
   ];
   function normalize(text) {
@@ -81,6 +81,9 @@
   function show(topic, filter = null) {
     const query = input.value.trim();
     const searching = !!query;
+    const greeting = find('.help-hello p');
+    const messages = ['어떤 점이 궁금하세요?', '일정이 바뀌셨나요?', '배 타기 전 확인해요!', '어떤 차를 타실 건가요?'];
+    greeting.textContent = searching ? '함께 찾아볼게요!' : messages[topic] || '질문을 골라 주세요.';
     const results = searching && search(query);
     const everything = topic === -1 && !searching;
     clear.hidden = !input.value;
@@ -108,7 +111,10 @@
         (topic === 0 ? popular.has(entry.id) : entry.topic === topic && (!filter?.length || filter.includes(entry.id)));
       entry.node.open = false;
       entry.node.hidden = !visible;
-      if (visible) total++;
+      if (visible) {
+        entry.node.style.setProperty('--step',String(Math.min(total,5)));
+        total++;
+      }
     }
     for (const group of groups) {
       group.hidden = !group.querySelector('details:not([hidden])');
@@ -176,6 +182,28 @@
   });
   show(0);
   for (const selector of ['.help-hello', '.help-search', '.help-topics', '.help-all']) find(selector).hidden = false;
+  // Use the banner's existing waving mascot while this illustration is visible.
+  const actor = find('.help-hello img');
+  const banner = document.querySelector('.udo-guest img[data-wave]');
+  const pause = document.querySelector('.udo-motion');
+  if (actor && banner && pause && window.IntersectionObserver && window.MutationObserver) {
+    const still = actor.src;
+    let onScreen = false;
+    function sync() {
+      const wave = onScreen && !document.hidden && !pause.classList.contains('udo-start');
+      const source = wave ? banner.dataset.wave : still;
+      if (actor.getAttribute('src') !== source) actor.src = source;
+    }
+    const view = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      sync();
+    });
+    const controls = new MutationObserver(sync);
+    controls.observe(pause,{attributes:true,attributeFilter:['class']});
+    view.observe(actor);
+    document.addEventListener('visibilitychange',sync,{signal:window.udoPage?.signal});
+    window.udoPage?.dispose?.(() => {view.disconnect(); controls.disconnect();});
+  }
   function deepLink() {
     if (location.hash.startsWith('#faq-')) reveal(byId.get(location.hash.slice(5)));
   }

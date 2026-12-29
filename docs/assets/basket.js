@@ -129,7 +129,11 @@
       text.append(node('strong',label(entry.day)),node('p',cars(entry)));
       if(q)text.append(node('span','운전자 '+q.drivers+'명 필요'));
       else text.append(node('em',closed(entry.day)?'휴무일':'이용일 지남'));
-      top.append(image,text);
+      const art = node('span',null,'basket-picture');
+      const frame = node('span',null,'ride-frame');
+      frame.append(image);
+      art.append(frame);
+      top.append(art,text);
       const buttons=node('div',null,'basket-buttons');
       const amend=action('일정 변경',()=>{
         editing=key(entry);note.textContent='';render();

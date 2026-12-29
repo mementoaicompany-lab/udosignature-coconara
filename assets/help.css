@@ -12,16 +12,28 @@
   align-items:start;
 }
 .help-intro h1 {font-size:clamp(34px,3.25vw,48px)}
-.help-hello {display:flex;align-items:center;margin:24px 0 18px;gap:12px}
-.help-hello img {width:clamp(62px,6.2vw,84px);height:auto;flex:none;margin-left:-8px}
+.help-hello {
+  position:relative;margin:20px 0 16px;border-radius:22px;overflow:hidden;
+  background:#e1f6ff;--day:#ffbacb;--haze:#ffeecf;--asphalt:#655977;
+}
+.help-hello .road-cast {height:65%;left:0;width:60%}
+.help-hello .road-cast img {width:auto;height:100%;max-width:none;position:relative}
+.help-hello .road-cast:before {width:51%}
+.help-hello .beacon,.help-hello .coast-birds {display:none}
 .help-hello p {
-  position:relative;font-weight:800;line-height:1.35;font-size:clamp(15px,1.25vw,18px);
-  padding:13px 17px;background:var(--plum);color:white;border-radius:21px 21px 21px 6px;
+  position:absolute;right:5%;top:16%;font-weight:800;font-size:clamp(14px,1.03vw,16px);
+  margin:0;padding:10px 14px;line-height:1.4;color:#fff;background:var(--plum);
+  border-radius:21px 21px 21px 4px;box-shadow:0 4px 0 #53334a1a;
 }
 .help-hello p:before {
   content:"";position:absolute;bottom:0;left:-7px;width:16px;height:13px;background:var(--plum);
   clip-path:polygon(64% 0,100% 100%,0 100%);
 }
+.help-ping {
+  display:flex;align-items:center;gap:4px;position:absolute;right:25%;top:48%;
+  background:white;border-radius:14px 14px 4px;padding:9px 11px;
+}
+.help-ping i {width:6px;height:6px;border-radius:50%;background:var(--jam)}
 .help-field {
   display:flex;align-items:center;background:white;gap:10px;
   min-height:56px;border:1.5px solid #ba8f9f;border-radius:16px;padding-inline:15px 6px;
@@ -80,6 +92,20 @@
 }
 @media (prefers-reduced-motion:no-preference) {
   .help-page .faq details[open]>p {animation:help-reply .23s cubic-bezier(.2,.75,.25,1)}
+  .help-hello .road-cast img {animation:coast-cruise 3.6s ease-in-out infinite}
+  .help-hello p {animation:hello-float 4s ease-in-out infinite}
+  .help-ping i {animation:help-typing 2s ease-in-out infinite}
+  .help-ping i:nth-child(2) {animation-delay:.12s}
+  .help-ping i:last-child {animation-delay:.24s}
+  .help-topics button,.help-page .faq summary:after {transition:background-color .2s,color .2s,transform .2s}
+  .help-topics button:active {transform:scale(.965)}
+  .help-page:not(:has(#help-query:focus)) .faq details:not([hidden]) {
+    animation:ask-in .28s cubic-bezier(.17,.72,.22,1) calc(var(--step,0) * 33ms) backwards
+  }
+  .help-page .faq details[open]>.help-next {animation:help-reply .3s ease-out}
+  @keyframes ask-in {from {transform:translateY(7px);opacity:.48}}
+  @keyframes hello-float {50% {transform:translateY(-4px)}}
+  @keyframes help-typing {0%,44%,100% {transform:none;opacity:.5} 20% {transform:translateY(-3px);opacity:1}}
   @keyframes help-reply {from {transform:translateY(-4px);opacity:.4}}
 }
 @media(max-width:1080px) {
@@ -91,9 +117,12 @@
   .help-layout {grid-template-columns:1fr;grid-template-rows:auto;gap:18px;max-width:620px}
   .help-results {grid-column:auto;grid-row:auto}
   .help-intro {position:relative}
-  .help-hello {position:absolute;top:-7px;right:0;margin:0}
-  .help-hello img {width:55px}
-  .help-hello p {display:none}
+  .help-hello {margin:12px 0}
+  .help-hello .coastal-road {aspect-ratio:auto;height:clamp(120px,36vw,175px)}
+  .help-hello .coast-sky {height:auto;bottom:0;top:auto}
+  .help-hello .road-cast {height:80%;bottom:13%;width:46%}
+  .help-hello p {top:15%;right:8%}
+  .help-ping {top:54%;right:31%}
   .help-search {margin-top:15px}
   .help-field {min-height:49px}
   .help-page .faq summary {font-size:16px;padding:15px 0}

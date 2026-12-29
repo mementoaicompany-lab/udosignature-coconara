@@ -1,26 +1,5 @@
 // Keep the local navigation separate from the shared island banner.
 (() => {
-  const page = document.body.dataset.page;
-  const events = {signal: window.udoPage?.signal};
-  const reflect = () => {
-    const hash = location.hash;
-    const guide = document.getElementById('guide-sections');
-    if (!guide) return;
-    let section = '';
-    if (page === 'customer-guide/') {
-      if (['#pickup','#safety'].includes(hash)) section='#pickup';
-      else if (hash==='#conditions' || hash==='#refund') section='#conditions';
-    }
-    for (const a of guide.querySelectorAll('a')) {
-      if (a.getAttribute('href') === '/' + page + section) a.setAttribute('aria-current', section ? 'location' : 'page');
-      else a.removeAttribute('aria-current');
-    }
-  };
-  window.addEventListener('hashchange', reflect, events);
-  window.addEventListener('coco:section', reflect, events);
-  window.addEventListener('pageshow', reflect, events);
-  reflect();
-
   const gallery = document.getElementById('coast-gallery');
   if (!gallery?.showModal) return; // Links still open the large originals.
   const view = gallery.querySelector('img');

@@ -1,0 +1,94 @@
+.coastal-road {
+  display:block;position:relative;overflow:hidden;isolation:isolate;
+  background:linear-gradient(170deg,var(--day,#70ceff),var(--haze,#e6fbff) 64%);
+  aspect-ratio:600/330;--lap:1.15s;
+}
+.coast-sky {position:absolute;inset:0;display:block;width:100%;height:100%}
+.road-cast {
+  position:absolute;height:69%;width:57%;bottom:10%;left:21.5%;
+  display:flex;align-items:center;justify-content:center;
+}
+.road-cast:before {
+  content:"";position:absolute;width:90%;height:9%;bottom:-3%;
+  border-radius:100%;background:#26203165;filter:blur(2px)
+}
+.road-cast>.ride-frame {flex:none}
+.windmill {transform-origin:111px 112px}
+[data-preview=fami] .coastal-road,#lesson-fami .coastal-road,#fami .drive-tile {--day:#87e1ce;--haze:#fffde6;--lagoon:#4abdc5;--tide:#4fd4b9;--asphalt:#536776;--lap:1.35s}
+[data-preview=open] .coastal-road,#lesson-open .coastal-road,#open .drive-tile {--day:#ffb09f;--haze:#fff0b9;--lagoon:#64baca;--tide:#73d9cb;--asphalt:#7b6271;--lap:1.25s}
+#lesson-open .windmill {stroke:#fff}
+#lesson-open .light-house {transform:translateX(38px)}
+#lesson-fami .windmill {stroke:#fff}
+#lesson-fami .coast-sky .island-view {transform:translateX(600px) scaleX(-1)}
+#lesson-fami .light-house {transform:translateX(27px)}
+#lesson-fami .road-cast {left:23%}
+#lesson-coco .light-house {transform:translateX(22px)}
+.help-hello .coast-sky .light-house {transform:translate(28px,9px)}
+.help-hello .coast-sky .coast-sun {display:none}
+.booking-postcard .coast-sky .light-house {transform:translateX(43px)}
+.booking-postcard .coast-sky .coast-sun {transform:translateX(-75px)}
+@media (prefers-reduced-motion:no-preference) {
+  .coastal-road .lane {animation:road-roll var(--lap) linear infinite}
+  .sky-drift {animation:cloud-sail 12s ease-in-out infinite alternate}
+  .coast-birds {animation:bird-soar 6.6s ease-in-out infinite alternate}
+  .sea-glint {animation:twinkle 2.1s ease-in-out infinite alternate}
+  .beacon {animation:flash-light 4.8s ease-in-out infinite}
+  .windmill {animation:mill-turn 6.7s linear infinite}
+  .road-cast>.ride-frame {animation:coast-cruise 3.7s ease-in-out infinite}
+  #lesson-open .road-cast>.ride-frame,#lesson-open .coast-sky * {animation-delay:-2s}
+  #lesson-fami .road-cast>.ride-frame,#lesson-fami .coast-sky * {animation-delay:-1.3s}
+  @keyframes road-roll {to {transform:translateX(-80px)}}
+  @keyframes cloud-sail {from{transform:translateX(-21px)} to{transform:translateX(30px)}}
+  @keyframes bird-soar {from{transform:translate(-15px,7px)} to{transform:translate(35px,-14px)}}
+  @keyframes twinkle {from {opacity:.94} to {opacity:.29;transform:translateX(10px)}}
+  @keyframes flash-light {0%,50%,100%{opacity:0} 72%{opacity:.85}}
+  @keyframes mill-turn {to {transform:rotate(360deg)}}
+  @keyframes coast-cruise {
+    0%,100% {transform:translate(-2%,0)}
+    23% {transform:translate(0,-1.1%) rotate(-.75deg)}
+    50% {transform:translate(2%,0)}
+    73% {transform:translate(.2%,-.8%) rotate(.6deg)}
+  }
+  body:has(.udo-motion.udo-start,dialog[open]) main :is(.coastal-road,.drive-tile,.help-hello,.booking-postcard) *,
+  body:has(.udo-motion.udo-start,dialog[open]) main :is(.drive-tile,.help-hello,.movie)::after {
+    animation-play-state:paused!important
+  }
+}
+
+/* Lesson posters put the play control clear of the driver. The real
+   video frame remains available to the native player on demand. */
+body[data-page="training/"] main {background:linear-gradient(#fff4f6,#fffcf7 80%)}
+.lessons-page {padding-block:clamp(30px,3.8vw,58px)}
+.lessons-page .lesson-tile {min-width:0}
+.lessons-page .movie {aspect-ratio:600/330;background:#d6f7ff;box-shadow:0 14px 22px -18px #47213472}
+.lessons-page .movie:before {display:none}
+.lessons-page .movie .play-mark {
+  inset:auto auto 7% 5%;width:clamp(42px,4vw,58px);height:auto;
+  background:#fff;color:var(--jam);box-shadow:0 2px 6px #48213530,0 0 0 5px #ffffff5c
+}
+.lessons-page .movie .runtime {bottom:7%;right:4%;font-size:13px;border-radius:9px;background:#32212feb}
+.lessons-page .movie:is(:hover,:focus-visible) .play-mark {background:var(--jam);color:#fff}
+.lessons-page .movie .ride-frame img {transform:none;object-fit:contain}
+.lessons-page .lesson-tile h2 {display:flex;align-items:center;gap:12px;margin-top:20px}
+.lessons-page .lesson-tile h2:after {
+  content:"";height:14px;width:40px;background:var(--jam);opacity:.72;
+  clip-path:polygon(0 30%,10% 30%,10% 70%,0 70%,0 50%,20% 50%,20% 6%,30% 6%,30% 94%,20% 94%,20% 50%,40% 50%,40% 18%,50% 18%,50% 82%,40% 82%,40% 50%,60% 50%,60% 0,70% 0,70% 100%,60% 100%,60% 50%,80% 50%,80% 30%,90% 30%,90% 70%,80% 70%,80% 50%,0 50%)
+}
+.lessons-page .lesson-end {margin-top:32px}
+body[data-page="training/"] #cinema::backdrop {backdrop-filter:blur(4px)}
+@media (max-width:800px) {
+  .lessons-page .lesson-tile h2 {margin-top:14px}
+  .lessons-page .movie .play-mark {width:46px}
+  .lessons-page .training-reel {gap:30px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .lessons-page .movie,.lessons-page .road-cast {transition:transform .38s cubic-bezier(.2,.75,.22,1)}
+  .lessons-page .movie:is(:focus-visible,:hover) .road-cast {transform:translateX(5%) scale(1.08)}
+  .lessons-page .movie:is(:focus-visible,:hover) {transform:translateY(-4px)}
+  .lessons-page .movie:is(:focus-visible,:hover)+h2:after {animation:coast-wave .68s ease-in-out 2 alternate}
+  .lessons-page .lesson-tile {animation:film-entry .46s cubic-bezier(.16,.8,.32,1) backwards}
+  .lessons-page .lesson-tile:nth-child(2) {animation-delay:.075s}
+  .lessons-page .lesson-tile:nth-child(3) {animation-delay:.15s}
+  @keyframes film-entry {from{opacity:.5;transform:translateY(14px)}}
+  @keyframes coast-wave {30%{transform:scaleY(.55)} 70%{transform:scaleY(1.25)}}
+}

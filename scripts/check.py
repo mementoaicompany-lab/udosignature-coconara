@@ -82,7 +82,13 @@ for key in ('booking-grid','booking-options','book-regular','book-saving','book-
 check('type="checkbox"' in booking and '예약 준비 중' in booking,'Booking availability or presentation')
 faq=(D/'faq/index.html').read_text()
 check('/assets/help.js?' in faq and faq.count('<details id="faq-')>=26,'FAQ search or questions missing')
-for model in ('fami-pink','open-pink','pink-coco'):
+check('id="booking-copy"' not in booking and 'id="booking-reserve"' in booking,'Reservation preview button')
+for href in ('https://m.place.naver.com/place/1159900207/review/visitor','https://m.place.naver.com/my/checkin','https://order.pay.naver.com/home'):
+ check('href="'+href+'"' in booking,'Missing review path '+href)
+check('id="ride-rules"' in booking and '당일 취소·미방문' in booking and '배 결항·매장 운행 중단' in booking, 'Rental terms')
+check('id="guide-sections"' not in ''.join(f.read_text() for f in D.rglob('*.html')), 'Stale guidance subnav')
+for model in ('fami-pink','open-pink','pink-coco-journey'):
+ check(f'src="/assets/{model}.webp"' in training and f'src="/assets/{model}.webp"' in booking,'Matching illustrated riders')
  check((D/'assets'/(model+'.webp')).is_file(), 'Missing selectable car artwork '+model)
 guest=(D/'customer-guide/index.html').read_text()
 for model in ('fami','open','coco'):

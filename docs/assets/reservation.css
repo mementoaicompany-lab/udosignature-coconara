@@ -84,7 +84,6 @@ html:has(.rental-sheet[open]){overflow:hidden}
 #basket-lines{padding:0;list-style:none}
 #basket-lines li{padding-block:20px 16px;border-bottom:1px dashed #b4c9df}
 .basket-row{display:grid;grid-template-columns:26% 1fr;gap:16px;align-items:center}
-.basket-row img{object-fit:contain;aspect-ratio:1.1;background:#f4f9fe;border-radius:14px}
 .basket-row strong{font-size:17px}
 .basket-row span,.basket-row em{font-size:14px;color:var(--quiet);font-style:normal}
 .basket-row em,#basket-invalid{color:var(--pink)}
@@ -140,7 +139,7 @@ html:has(.rental-sheet[open]){overflow:hidden}
 }
 #rental-basket::backdrop {background:#30212e75}
 #rental-basket :is(.sheet-head,.basket-end,.basket-fields input,#basket-lines li) {border-color:var(--basket-rule)}
-#rental-basket :is(.basket-row img,.basket-help) {background:var(--foam)}
+#rental-basket .basket-help {background:var(--foam)}
 #rental-basket .basket-fields input {font-size:16px}
 #rental-basket .basket-row+.basket-buttons button:last-child,
 #rental-basket .basket-end button:disabled {background:#f3eff1;color:var(--quiet)}
@@ -148,3 +147,19 @@ html:has(.rental-sheet[open]){overflow:hidden}
  #rental-basket :is(#basket-more,.sheet-close,.basket-buttons button:enabled):hover,
  #basket-open:hover {background:var(--jam);color:white}
 }
+
+/* One frame per vehicle. The scooter shares its original sprite sheet with
+   two walking poses, so only the first frame belongs in the aperture. */
+.ride-frame {display:block;position:relative;aspect-ratio:1.5;width:auto;height:100%;pointer-events:none}
+.ride-frame img {height:100%;width:100%;object-fit:contain}
+.ride-frame:has(img[src$="/pink-coco-journey.webp"]) {
+  overflow:hidden;aspect-ratio:476/508;
+}
+.ride-frame img[src$="/pink-coco-journey.webp"] {
+  position:absolute;width:322.69%;max-width:none;height:auto;left:-14.286%;top:-.788%;
+}
+.basket-picture {display:grid;place-items:center;background:var(--foam);border-radius:14px;aspect-ratio:1.5}
+.basket-picture .ride-frame {height:auto;width:100%}
+.basket-picture .ride-frame:has(img[src$="/pink-coco-journey.webp"]) {width:62.5%}
+.basket-picture .ride-frame img {aspect-ratio:auto;background:transparent;border-radius:0}
+.basket-picture .ride-frame img[src$="/pink-coco-journey.webp"] {height:auto}

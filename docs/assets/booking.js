@@ -81,11 +81,13 @@
     const {config,models,maxUnits,validDay,kstDate,label,unit,money,quote,events} = api;
     const page = el('booking');
     if (!page) return;
-    const copy = el('booking-copy'), add = el('basket-add');
-    const feedback = el('booking-feedback'), manual = el('booking-manual');
+    const reserve = el('booking-reserve'), add = el('basket-add');
+    const review = el('booking-review'), reviewAdd = el('review-add');
+    const closeReview = () => { if (review.open) review.close(); };
     let day = dateAt(kstDate(),1), active, shared = false;
     while (api.closed(day)) day = dateAt(day,1);
     const controls = {};
+    let previewModel;
     for (const id of models) {
       const v = config.vehicles[id];
       const row = el('booking-option').content.firstElementChild.cloneNode(true);
@@ -108,11 +110,11 @@
       field.max = String(maxUnits);
       minus.setAttribute('aria-label',v.name+' 한 대 빼기');
       plus.setAttribute('aria-label',v.name+' 한 대 추가');
-      const update = n => { field.value = n; render(); };
+      const update = n => { field.value = n; previewModel = id; render(); };
       tick.onchange = () => update(tick.checked ? 1 : 0);
       minus.onclick = () => update(Math.max(0,Math.min(maxUnits,Math.trunc(Number(field.value))-1)));
       plus.onclick = () => update(Math.min(maxUnits,Math.max(0,Math.trunc(Number(field.value)))+1));
-      field.oninput = () => render();
+      field.oninput = () => { previewModel = id; render(); };
       field.onchange = () => {
         if (!field.value && !field.validity.badInput) update(0);
         else render();
@@ -124,7 +126,17 @@
       day = chosen; setDay(day); render();
     });
     function fill(counts) {
+      previewModel = null;
       for (const id of models) controls[id].field.value = counts[id] || 0;
+    }
+    function receipt(q, section, prices) {
+      el(section+'date').textContent = label(q.day);
+      el(section+'count').textContent = '총 '+q.drivers+'대 · 운전자 '+q.drivers+'명 필요';
+      el(section+'discount').hidden = el(section+'base').hidden = !q.saving;
+      el(section+'amount-label').textContent = q.saving ? '할인 시 예상 결제금액' : '예상 결제금액';
+      el(prices+'regular').textContent = money(q.regular);
+      el(prices+'saving').textContent = '−'+money(q.saving);
+      el(prices+'amount').textContent = money(q.estimated);
     }
     function render() {
       const counts = {};
@@ -146,33 +158,30 @@
         actual.textContent = money(price);
         tick.setAttribute('aria-label',config.vehicles[id].name+' 선택, 1대 '+money(price)+(price < regular?' 할인 시':''));
       }
+      // Keep the last chosen model in the scene for mixed reservations.
+      if (!(counts[previewModel] > 0)) previewModel = models.find(id => counts[id] > 0);
+      page.dataset.preview = previewModel || '';
       const q = quote({day,quantities:counts});
-      if (q?.link !== active?.link) {
-        feedback.textContent=''; manual.value=''; manual.hidden=true;
-      }
+      const changed = review.open && q?.link !== active?.link;
+      if (changed) closeReview();
       active = q;
       el('booking-terms').textContent = '1대 기준 · 할인은 선착순 한정 수량이에요.' +
         (unit('coco',day) < config.vehicles.coco.regular
           ? ' 코코 할인은 '+config.discountEnd.replaceAll('-','.')+' 이용분까지예요.'
           : ' 이 날짜는 코코 정상가가 적용돼요.');
-      copy.disabled = add.disabled = !q;
+      reserve.disabled = add.disabled = !q;
       el('booking-estimate').hidden = !q;
       const error = el('booking-error');
       error.hidden = !!q;
       if (!q) {
         error.textContent = !validDay(day) ? '이용할 수 없는 날짜예요. 달력에서 다른 날을 골라 주세요.'
           : invalid ? '차종별로 0~'+maxUnits+' 사이의 정수를 입력해 주세요.' : '차량을 한 대 이상 선택해 주세요.';
+        if (changed) error.focus();
         return;
       }
-      el('booking-date').textContent = label(day);
-      el('booking-count').textContent = '총 '+q.drivers+'대 · 운전자 '+q.drivers+'명 필요';
-      el('book-regular').textContent = money(q.regular);
-      el('book-saving').textContent = '−'+money(q.saving);
+      receipt(q,'booking-','book-');
       const percent = 100 * q.saving / q.regular;
       el('booking-percent').textContent = (Number.isInteger(percent) ? '' : '약 ') + Math.round(percent) + '%';
-      el('booking-discount').hidden = el('booking-base').hidden = !q.saving;
-      el('booking-amount-label').textContent = q.saving ? '할인 시 예상 결제금액' : '예상 결제금액';
-      el('book-amount').textContent = money(q.estimated);
       if (shared && location.hash !== new URL(q.link).hash) history.replaceState(history.state,'',new URL(q.link).hash);
     }
     function restore() {
@@ -193,34 +202,35 @@
       setDay(validDay(day) ? day : '');
       render();
     }
-    function asText(q) {
-      const cars = q.vehicles.map(v => v.name+' '+v.count+'대').join(' + ');
-      return ['코코나라 종일 대여 · '+label(q.day),cars+' · 운전자 '+q.drivers+'명 필요',
-        '정상가 '+money(q.regular),
-        ...(q.saving ? ['한정 할인 시 '+money(q.estimated)+' ('+money(q.saving)+' 절약)'] : []),
-        '선착순 할인 수량에 따라 실제 금액이 달라질 수 있어요.',
-        '예약 준비 중 · 실제 예약이나 결제가 진행되지 않은 예상 요금입니다.',q.link].join('\n');
-    }
-    copy.onclick = async () => {
+    reserve.hidden = typeof review.showModal !== 'function';
+    reserve.onclick = () => {
       render();
       if (!active) return;
-      const text = asText(active), link = active.link;
-      try {
-        await navigator.clipboard.writeText(text);
-        if (events.signal?.aborted || active?.link !== link) return;
-        manual.hidden = true;
-        feedback.textContent = '요금과 선택한 일정의 링크를 복사했어요.';
-      } catch {
-        if (events.signal?.aborted || active?.link !== link) return;
-        feedback.textContent = '아래 내용을 복사해 주세요.';
-        manual.value = text;
-        manual.hidden = false;
-        manual.focus(); manual.select();
-      }
+      receipt(active,'review-','review-');
+      el('review-limit').hidden = !active.saving;
+      el('review-cars').textContent = active.vehicles.map(v => v.name+' '+v.count+'대').join(' · ');
+      reserve.focus({preventScroll:true});
+      review.showModal();
+      review.scrollTop = 0;
     };
+    review.querySelector('.sheet-close').onclick = closeReview;
+    el('review-terms').onclick = closeReview;
+    review.addEventListener('click',event => {
+      if (event.target !== review) return;
+      const rect = review.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right ||
+          event.clientY < rect.top || event.clientY > rect.bottom) closeReview();
+    });
+    window.udoPage?.dispose(closeReview);
     if (basket) {
-      add.hidden = false;
+      add.hidden = reviewAdd.hidden = false;
       add.onclick = () => {render(); if (active) basket.add(active);};
+      reviewAdd.onclick = () => {
+        render();
+        if (!review.open || !active) return;
+        closeReview();
+        basket.add(active);
+      };
     }
     fill({fami:1});
     setDay(day);
