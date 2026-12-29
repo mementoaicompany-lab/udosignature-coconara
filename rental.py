@@ -74,7 +74,8 @@ def comparison(prices):
         path='/assets/coast-'+key
         return f'''<article class="coast-model" id="{key}">
           <a class="enlarge" href="{path}-1600.webp" aria-label="{name} 주행 이미지 크게 보기">
-            <img src="{path}-512.webp" srcset="{path}-512.webp 512w, {path}-960.webp 960w, {path}-1600.webp 1600w" sizes="(max-width:600px) 45vw, (max-width:1300px) 31vw, 396px" width="1600" height="900" alt="{scene}" decoding="async">
+            <img src="{path}-512.webp" srcset="{path}-512.webp 512w, {path}-960.webp 960w, {path}-1600.webp 1600w" sizes="(max-width:600px) 45vw, (max-width:1300px) 31vw, 396px" width="1600" height="900" alt="{scene}" decoding="async" loading="lazy">
+            <video poster="/assets/comparison-{key}.webp" data-src="/assets/comparison-{key}.mp4" muted playsinline loop preload="none" aria-hidden="true" disablepictureinpicture></video>
             <span>[[icon:plus]]</span>
           </a>
           <h2><a href="{LINKS[key]}" data-event="vehicle_detail_click" data-vehicle="{key}">{name} [[icon:arrow-up-right]]</a></h2>
@@ -82,7 +83,7 @@ def comparison(prices):
           <div class="coast-price"><span><span class="sr-only">정상가 </span>{money(v['regular'])}</span>
             <b class="limited"><small>한정</small><span class="sr-only"> 할인가 </span>{money(v['discount'])}</b></div>
         </article>'''
-    return '<div class="coast-spread">'+''.join([
+    return '<div class="coast-spread" id="comparison-clips">'+''.join([
         spread('coco','1인승 · 스쿠터','해안길을 각자 한 대씩 달리는 코코 전기스쿠터','자전거에 익숙하다면 한 사람에 한 대씩'),
         spread('fami','2인승 · 앞뒤로','지붕이 있는 분홍색 파미에 앞뒤로 앉은 두 사람','지붕과 앞유리가 햇볕과 바람을 막아줘요'),
         spread('open','2인승 · 나란히','바다가 보이는 길에서 나란히 앉아 달리는 오픈카','옆이 트여 두 사람이 함께 바다를 봐요')])+'''</div>

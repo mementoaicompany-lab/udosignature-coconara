@@ -30,7 +30,13 @@
   </section>
   {{BOARDWALK}}
   <section class="coast-inner coast-block" id="vehicles" aria-labelledby="compare-heading">
-    <h2 id="compare-heading">대여 차량 비교</h2>
+    <header class="ticket-title">
+      <h2 id="compare-heading">대여 차량 비교</h2>
+      <button type="button" class="ticket-toggle" hidden aria-controls="comparison-clips" aria-label="차량 비교 영상 일시정지">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/><path d="M6 3v18l15-9z"/></svg>
+        <span>영상 일시정지</span>
+      </button>
+    </header>
     <p>종일 1대 기준 · 선착순 한정 수량에 한해 대당 1만 원 할인</p>
     {{MODELS}}
   </section>

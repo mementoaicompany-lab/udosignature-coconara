@@ -16,27 +16,31 @@
   window.udoPage?.dispose(() => observer.disconnect());
 })();
 
-// Load each silent coupon clip on first view. Its photo stays in place under the video.
-(() => {
-  const section = document.querySelector('#benefits');
-  if (!section || !window.IntersectionObserver) return;
+// Each group has its own pause control. Fetch only clips that enter the viewport.
+for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 비교']]) {
+  const section = document.querySelector(selector);
+  if (!section || !window.IntersectionObserver) continue;
   const toggle = section.querySelector('.ticket-toggle');
-  const films = [...section.querySelectorAll('.ticket-media video')];
+  const films = [...section.querySelectorAll('video[data-src]')];
+  if (!toggle || !films.length) continue;
   const visible = new Set();
   const failed = new Set();
   const motion = document.querySelector('.udo-motion');
   const reduced = window.matchMedia?.('(prefers-reduced-motion:reduce)');
   const events = {signal:window.udoPage?.signal};
   let paused = false, disposed = false;
-  function sync() {
+  const sync = () => {
     if (disposed || !section.isConnected) return;
     const still = reduced?.matches || navigator.connection?.saveData || motion?.classList.contains('udo-start');
     const active = !still && !paused && !document.hidden && !document.querySelector('dialog[open]');
     toggle.hidden = !!still || failed.size === films.length;
     toggle.classList.toggle('stopped',paused);
-    toggle.setAttribute('aria-label',paused ? '혜택 영상 재생' : '혜택 영상 일시정지');
+    toggle.setAttribute('aria-label',label + (paused ? ' 영상 재생' : ' 영상 일시정지'));
     toggle.querySelector('span').textContent = paused ? '영상 재생' : '영상 일시정지';
     for (const film of films) {
+      // The comparison posters are the clips' opening frames. Fall back to the
+      // original gallery photos on errors or when motion/data saving is on.
+      film.classList.toggle('preview',film.hasAttribute('poster') && !still && !failed.has(film));
       if (still || failed.has(film)) film.classList.remove('ready');
       if (!active || !visible.has(film) || failed.has(film)) {
         if (!film.paused) film.pause();
@@ -50,7 +54,7 @@
         });
       }
     }
-  }
+  };
   const viewport = new IntersectionObserver(entries => {
     for (const {target,isIntersecting} of entries) {
       if (isIntersecting) visible.add(target);
@@ -83,7 +87,7 @@
       film.load();
     }
   });
-})();
+}
 
 // Broadcast and training clips open on request in a single shared dialog.
 (() => {

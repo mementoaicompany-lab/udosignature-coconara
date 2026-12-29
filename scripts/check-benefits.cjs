@@ -1,12 +1,13 @@
-// Exercise only the home coupon section. No media requests or real playback.
+// Exercise both sets of home clips. No media requests or real playback.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {JSDOM} = require('jsdom');
 const read = path => fs.readFileSync(__dirname+'/../'+path,'utf8');
-const home = read('src/home.html').match(/<section class="ticket-bay"[\s\S]*?<\/section>/)[0];
+const home = read('docs/index.html');
 const next = () => new Promise(resolve=>setImmediate(resolve));
-async function run() {
-  const {window:w} = new JSDOM('<button class="udo-motion"></button><dialog></dialog>'+home,
+async function run(group, keys, prefix) {
+  const section=home.match(new RegExp('<section [^>]*id="'+group+'"[^>]*>[\\s\\S]*?</section>'))[0];
+  const {window:w} = new JSDOM('<button class="udo-motion"></button><dialog></dialog>'+section,
      {url:'https://coconara.udosignature.com/',pretendToBeVisual:true,runScripts:'outside-only'});
   const d=w.document, reduced=new w.EventTarget(), motion=d.querySelector('.udo-motion');
   const connection=new w.EventTarget();
@@ -23,11 +24,18 @@ async function run() {
     for (const secondVisit of [false,true]) {
       const ac=new w.AbortController(), clean=[];
       w.udoPage={signal:ac.signal,dispose:fn=>clean.push(fn)};
-      if(secondVisit)d.querySelector('#benefits').outerHTML=home;
+      if(secondVisit)d.getElementById(group).outerHTML=section;
       const toggle=d.querySelector('.ticket-toggle'), clips=[...d.querySelectorAll('video')];
-      assert.equal(d.querySelectorAll('#benefits button').length,1);
-      assert.deepEqual(clips.map(c=>c.dataset.src),['peanut','winds','park'].map(k=>'/assets/visit/bonus-'+k+'.mp4'));
-      assert.equal(d.querySelectorAll('.ticket-ink strong').length,3);
+      assert.equal(d.querySelectorAll('.ticket-toggle').length,1);
+      assert.equal(d.getElementById(toggle.getAttribute('aria-controls')).querySelectorAll('video').length,3);
+      assert.deepEqual(clips.map(c=>c.dataset.src),keys.map(k=>prefix+k+'.mp4'));
+      if(group==='benefits')assert.equal(d.querySelectorAll('.ticket-ink strong').length,3);
+      else for(const clip of clips){
+        const key=clip.closest('article').id;
+        assert.equal(clip.getAttribute('poster'),prefix+key+'.webp');
+        assert.equal(clip.parentElement.getAttribute('href'),'/assets/coast-'+key+'-1600.webp');
+        for(const url of [clip.dataset.src,clip.getAttribute('poster')])assert(fs.existsSync(__dirname+'/../docs'+url));
+      }
       let blocked=secondVisit;
       for(const clip of clips) {
         assert(clip.previousElementSibling.alt && clip.loop && clip.playsInline && !clip.controls && clip.preload==='none');
@@ -45,6 +53,7 @@ async function run() {
       w.eval(read('assets/drive.js'));
       show(first,true);
       assert(toggle.hidden && clips.every(c=>c.muted && !c.hasAttribute('src')));
+      assert(clips.every(c=>!c.classList.contains('preview')));
       reduced.matches=false;reduced.dispatchEvent(new w.Event('change'));
       await next();
       assert(!toggle.hidden);
@@ -54,6 +63,7 @@ async function run() {
       }
       assert(!first.paused && !second.hasAttribute('src') && !last.hasAttribute('src'));
       assert(first.classList.contains('ready'));
+      if(group==='vehicles')assert(clips.every(c=>c.classList.contains('preview')));
       show(second,true);show(first,false);
       assert(first.paused && !second.paused);
       toggle.click();show(first,true);
@@ -70,7 +80,7 @@ async function run() {
       assert(toggle.hidden && clips.every(c=>c.paused&&!c.classList.contains('ready')));
       connection.saveData=false;connection.dispatchEvent(new w.Event('change'));
       second.dispatchEvent(new w.Event('error'));
-      assert(!first.paused && second.paused && !second.classList.contains('ready'));
+      assert(!first.paused && second.paused && !second.matches('.ready,.preview'));
       show(last,true);assert(!last.paused);
       ac.abort();clean.reverse().forEach(fn=>fn());
       assert.equal(observers.size,0);
@@ -78,5 +88,7 @@ async function run() {
     }
   } finally {w.close();}
 }
-run().then(()=>console.log('Benefit clips OK · viewport, settings, pause, blocked autoplay, failed clip, SPA cleanup and re-entry'))
+Promise.all([run('benefits',['peanut','winds','park'],'/assets/visit/bonus-'),
+  run('vehicles',['coco','fami','open'],'/assets/comparison-')])
+.then(()=>console.log('Benefit and vehicle clips OK · viewport, settings, pause, blocked autoplay, failed clip, SPA cleanup and re-entry'))
 .catch(err=>{console.error(err);process.exitCode=1;});
