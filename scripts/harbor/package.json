@@ -1,0 +1,15 @@
+{
+  "name": "coconara-harbor",
+  "private": true,
+  "scripts": {
+    "build": "esbuild scene.js --bundle --format=iife --outfile=film.js",
+    "start": "npm run build && python3 serve.py",
+    "encode": "sh encode.sh"
+  },
+  "dependencies": {
+    "three": "0.181.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

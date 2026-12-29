@@ -54,9 +54,8 @@ function test(route,today){
         assert.equal(d.querySelectorAll('[data-driving]').length,1);
         assert.equal(q('[data-pick][aria-pressed=true]').dataset.pick,model);
         assert.equal(q('[data-spec]:not([hidden])').dataset.spec,model);
-        const link=q('.board-control .btn');
-        assert.equal(link.getAttribute('href'),'/reservation/?model='+model);
-        assert.ok(link.getAttribute('aria-label').includes(q('[data-pick][aria-pressed=true]').textContent));
+        assert.equal(q('.boardwalk .start-actions, .boardwalk .board-foot'),null);
+        assert.equal(q('[data-spec]:not([hidden]) a').dataset.vehicle,model);
       }
       function swipe(dx,dy) {
         const target=q('.board-scene');

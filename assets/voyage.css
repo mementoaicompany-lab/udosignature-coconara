@@ -1,24 +1,27 @@
-/* A four-stop, illustrated boarding pass. The directions stay readable without JS. */
 .voyage {padding-block:clamp(22px,3vw,42px) clamp(32px,5vw,72px)}
 .vj-header {display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;margin-bottom:clamp(16px,2vw,26px)}
 .vj-header h1 {font-size:clamp(30px,3.2vw,46px)}
 .vj-header h1 em {color:var(--pink);font-style:normal}
 .vj-grid {display:grid;grid-template-columns:1.55fr 1fr;align-items:center;gap:clamp(22px,3vw,40px)}
-.vj-stage {min-width:0;border-radius:26px;overflow:hidden;background:white;box-shadow:0 12px 28px #4d163313}
-.vj-art {display:block;width:100%;height:auto}
-.vj-art text {font-family:IslandText,sans-serif;text-anchor:middle;font-size:27px;font-weight:800;letter-spacing:-1px;fill:#143e59}
-.vj-scene,.voyage:is([data-stop="3"],[data-stop="4"]) .vj-from {opacity:0}
-.voyage[data-stop="1"] .vj-one,.voyage[data-stop="2"] .vj-two,.voyage[data-stop="3"] .vj-three,.voyage[data-stop="4"] .vj-four {opacity:1}
-.vj-controls,.vj-controls button {display:flex;align-items:center;justify-content:center}
-.vj-controls {gap:14px;padding:6px 18px}
-.vj-controls button {min-height:44px;min-width:44px;gap:6px;font-size:14px;font-weight:800}
-.vj-controls [data-transport] {border-radius:50%;color:var(--pink);background:var(--blush)}
-.vj-controls [data-transport]:hover {color:white;background:var(--pink)}
-.vj-controls [data-replay]:hover {color:var(--pink)}
-.vj-controls [data-transport]:focus-visible,.vj-controls [data-replay]:focus-visible {outline-offset:1px}
-.voyage:not([data-hold]) .vj-play,.voyage[data-hold] .vj-pause {display:none}
-.vj-track {flex:1;overflow:hidden;border-radius:10px;height:6px;background:var(--blush)}
-.vj-track span {display:block;height:100%;background:var(--pink);transform:scaleX(0);transform-origin:left}
+/* The step list carries the directions. Its matching still works without video or JS. */
+.vj-stage {position:relative;container-type:inline-size;width:100%;aspect-ratio:16/9;min-width:0;border-radius:26px;overflow:hidden;background:#e6f8ff center/cover no-repeat;box-shadow:0 12px 28px #4d163313}
+.voyage[data-stop="1"] .vj-stage {background-image:url(harbor-1.jpg)}
+.voyage[data-stop="2"] .vj-stage {background-image:url(harbor-2.jpg)}
+.voyage[data-stop="3"] .vj-stage {background-image:url(harbor-3.jpg)}
+.voyage[data-stop="4"] .vj-stage {background-image:url(harbor-4.jpg)}
+.vj-stage video {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
+.voyage[data-playing] video {opacity:1}
+.vj-caption {
+ position:absolute;left:5.5%;top:5.5%;display:flex;align-items:center;gap:.48em;opacity:0;
+ color:#173754;background:#fffdf7f5;border-radius:100px;padding:.45em .86em .45em .72em;
+ font-size:15px;font-size:clamp(12px,3.65cqw,20px);line-height:1.23;font-weight:800;letter-spacing:-.025em;
+ box-shadow:inset 0 0 0 1px #fff,0 2px 4px #36445c1c,0 4px 14px #0837661c
+}
+.vj-caption::before {
+ content:"";width:.82em;height:.82em;border-radius:50% 50% 50% 8%;transform:translateY(-.08em) rotate(-45deg);
+ background:radial-gradient(circle,#fff 24%,transparent 27%),linear-gradient(45deg,var(--pink),#ff6286)
+}
+.vj-caption[data-current] {opacity:1}
 .vj-steps {display:grid;list-style:none;padding:0;gap:5px;position:relative}
 .vj-steps button {display:grid;width:100%;grid-template-columns:34px 1fr;gap:2px 13px;padding:13px;text-align:left;align-items:center;border-radius:18px;position:relative;line-height:1.45}
 .vj-steps button:disabled {opacity:1;cursor:auto}
@@ -29,8 +32,6 @@
 .vj-steps button span:first-child {display:grid;place-items:center;width:34px;height:34px;background:#fff;color:var(--pink);border:1px solid #eac8d4;border-radius:50%;font-size:16px;font-weight:800}
 .vj-steps button[aria-pressed=true] span:first-child {background:var(--pink);color:#fff;border-color:transparent}
 .vj-steps button span:last-child {grid-column:2;color:var(--quiet);font-size:clamp(15px,1.2vw,17px);line-height:1.5}
-#arrival h2 {font-size:clamp(23px,2.5vw,35px);margin-bottom:.5em}
-#arrival #address {font-size:clamp(16px,1.45vw,19px)}
 @media (max-width:1040px) {
  .vj-grid {grid-template-columns:1.25fr 1fr}
  .vj-steps button {padding:9px;column-gap:10px}
@@ -44,38 +45,13 @@
 @media (max-width:620px) {
  .vj-header {row-gap:0;margin-bottom:8px}
  .vj-header h1 {font-size:clamp(24px,5vw,30px)}
- .vj-controls {padding:4px 12px;gap:10px}
  .vj-grid {gap:10px}
  .vj-steps {grid-template-columns:1fr}
  .vj-steps button {grid-template-columns:30px 1fr;padding:8px 10px}
  .vj-steps button span:first-child {width:30px;height:30px;font-size:15px}
 }
 @media (prefers-reduced-motion:no-preference) {
- .voyage[data-active] :is(.vj-from,.vj-scene) {transition:opacity .35s}
- .vj-steps button {transition:background-color .25s,box-shadow .25s}
- .vj-sky-drift {animation:vj-drift 16s ease-in-out infinite alternate}
- .vj-sparkle {animation:vj-glints 3.5s ease-in-out infinite alternate}
- .vj-mill {animation:vj-turn 10s linear infinite}
- .vj-gulls {animation:vj-glide 6s ease-in-out infinite alternate}
- .vj-bob {animation:vj-bob 3.2s ease-in-out infinite alternate;transform-origin:140px 0}
- .voyage[data-stop="1"] .vj-pass {animation:vj-take 2.5s ease-in-out infinite alternate}
- .voyage[data-stop="2"] .vj-wave {animation:vj-wave .65s ease-in-out infinite alternate;transform-origin:17px -26px}
- .voyage[data-stop="3"] .vj-crossing {animation:vj-sail 5.5s ease-out both}
- .voyage[data-stop="3"] .vj-lighthouse {animation:vj-passby 5.5s ease-out both}
- .voyage[data-stop="4"] .vj-walk {animation:vj-arrival 3.5s linear both}
- .voyage[data-stop="4"] .vj-leg {animation:vj-stride .58s ease-in-out 6;transform-origin:0 -38px}
- .voyage[data-stop="4"] .vj-other {animation-direction:reverse}
- .voyage:not([data-active]) .vj-art * {animation-play-state:paused}
- .voyage[data-still] .vj-art * {animation:none}
+ .voyage[data-playing] .vj-steps button {transition:background-color .25s,box-shadow .25s}
+ .voyage[data-playing] .vj-caption {transition:opacity .1s ease-out,transform .1s ease-out;transform:translateY(-.28em)}
+ .voyage[data-playing] .vj-caption[data-current] {transform:none;transition:opacity .2s .1s,transform .32s cubic-bezier(.2,.9,.3,1.2) .1s}
 }
-@keyframes vj-drift {to{transform:translateX(-90px)}}
-@keyframes vj-glints {to{transform:translateX(26px);opacity:.25}}
-@keyframes vj-turn {to{transform:rotate(360deg)}}
-@keyframes vj-glide {to{transform:translate(-66px,-25px)}}
-@keyframes vj-bob {from{transform:translateY(-3px) rotate(-1deg)}to{transform:translateY(3px) rotate(1deg)}}
-@keyframes vj-take {0%,15%{transform:translate(-32px,5px) rotate(-8deg)}80%,100%{transform:translate(9px,-9px) rotate(12deg)}}
-@keyframes vj-wave {to{transform:rotate(-29deg)}}
-@keyframes vj-sail {from{transform:translateX(-130px)}to{transform:translateX(46px)}}
-@keyframes vj-passby {from{transform:translateX(104px)}to{transform:translateX(-84px)}}
-@keyframes vj-arrival {0%{transform:translateX(-205px)}100%{transform:translateX(28px)}}
-@keyframes vj-stride {0%,100%{transform:rotate(0)}25%{transform:rotate(19deg)}75%{transform:rotate(-19deg)}}

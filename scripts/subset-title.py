@@ -1,20 +1,13 @@
-"""Optional refresh after adding Korean copy. Requires fonttools[woff] only for this step.
-
-The deploy build itself has no third-party dependencies. Keep the original font
-intact so subsequent site edits can use Hangul syllables outside the subset.
-"""
+"""Rebuild the renamed site title font from the original OFL font."""
 from pathlib import Path
-from html import unescape
 from fontTools import subset
 from fontTools.ttLib import TTFont
 
 root = Path(__file__).resolve().parents[1]
 fonts = root / "assets/fonts"
 font = TTFont(fonts / "BlackHanSans-Regular.woff2", recalcTimestamp=False)
-patterns = ("src/*.html", "*.py", "*.json", "content/*.json", "assets/*.js", "assets/*.css", "docs/**/*.html")
-text = "".join(unescape(p.read_text()) for pattern in patterns for p in root.glob(pattern))
-keep = set(text + "①②③④·…―–—’‘“”✓℃") | {chr(n) for n in range(32, 127)}
-present = set(font.getBestCmap()) & {ord(c) for c in keep}
+# Use all available Hangul glyphs, including copy added after build time.
+present = set(font.getBestCmap())
 options = subset.Options()
 options.name_IDs = [0, 1, 2, 3, 4, 5, 6, 8, 9, 11, 13, 14, 16, 17]
 selection = subset.Subsetter(options=options)

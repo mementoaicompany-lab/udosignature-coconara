@@ -2,11 +2,6 @@
 .coast-inner{width:min(88%,1164px);margin-inline:auto}
 .coast-home,.lessons-page{--soft:#6b565f;--corner:clamp(16px,2vw,26px)}
 .coast-home a,.lessons-page a{text-decoration:none}
-.start-actions,.start-actions a{display:flex;align-items:center}
-.start-actions{margin-top:clamp(18px,2vw,28px);gap:clamp(16px,2vw,28px);font-weight:800}
-.start-actions a{gap:6px;min-height:48px}
-.start-actions a.btn{background:var(--jam);color:white;padding:12px 22px;font-size:17px}
-.start-actions a.btn:hover{background:#86173f}
 .movie{display:block;position:relative;isolation:isolate;overflow:hidden;border-radius:var(--corner);background:#153d47;color:white;aspect-ratio:16/9}
 .movie img{height:100%;object-fit:cover}
 .movie::before{position:absolute;content:"";inset:0;z-index:1;background:linear-gradient(0deg,#1e152d70,transparent 40%)}
@@ -30,7 +25,52 @@
 .ticket-roll footer:after,.ticket-roll footer:before{content:"";position:absolute;top:-12px;width:22px;height:22px;background:#fbecef;border-radius:50%}
 .ticket-roll footer:before{left:-11px}
 .ticket-roll footer:after{right:-11px}
-.ticket-roll strong{white-space:nowrap;flex:none;color:var(--jam);font:800 clamp(30px,3.2vw,46px)/1.1 Manrope,sans-serif;letter-spacing:-.07em}
+/* Each coupon keeps its space while the ink lands. */
+.ticket-ink {
+  --angle:-7deg;--wait:0s;
+  display:inline-grid;position:relative;flex:none;vertical-align:middle;
+  color:var(--jam);font:800 clamp(30px,3.05vw,44px)/1 Manrope,sans-serif;
+}
+.ticket-roll article:nth-child(2) .ticket-ink {--angle:4deg;--wait:.29s}
+.ticket-roll article:nth-child(3) .ticket-ink {--angle:-5deg;--wait:.58s}
+.ticket-ink strong {
+  position:relative;display:grid;place-items:center;white-space:nowrap;
+  width:2.62em;height:1.55em;letter-spacing:-.065em;padding-right:.055em;
+  background:#fff5e2;border:.07em solid currentColor;border-radius:50%;
+  transform:rotate(var(--angle));
+}
+.ticket-ink strong::after {
+  content:"";position:absolute;inset:-.16em;
+  border:1px dashed currentColor;opacity:.8;border-radius:inherit
+}
+@media(prefers-reduced-motion:no-preference) {
+  .ticket-ink.inked strong {animation:ticket-stamp .66s var(--wait) both}
+  .ticket-ink.inked::before,.ticket-ink.inked::after {
+    content:"";position:absolute;width:1.1em;height:.7em;opacity:0;
+    background:linear-gradient(90deg,#f39021 38%,var(--jam) 38% 62%,#f39021 62%);
+    clip-path:polygon(1% 30%,16% 17%,38% 88%,43% 99%,43% 0,57% 0,57% 99%,62% 88%,84% 17%,99% 30%,57% 100%,43% 100%);
+    transform-origin:50% 100%;animation:ticket-rays .66s var(--wait) both
+  }
+  .ticket-ink.inked::before {--turn:-42deg;top:-.32em;left:.06em}
+  .ticket-ink.inked::after {--turn:142deg;bottom:.22em;right:.26em}
+  @keyframes ticket-stamp {
+    0% {transform:rotate(var(--angle))}
+    22% {transform:translate(-.055em,-.18em) rotate(calc(var(--angle) - 8deg)) scale(1.18);animation-timing-function:ease-in}
+    33% {transform:translateY(.04em) rotate(var(--angle)) scale(1.03,.81)}
+    47% {transform:translateY(-.04em) rotate(calc(var(--angle) + 2deg)) scale(.98,1.09)}
+    67% {transform:rotate(var(--angle)) scale(1.01,.98)}
+    100% {transform:rotate(var(--angle))}
+  }
+  @keyframes ticket-rays {
+    0%,30% {opacity:0;transform:rotate(var(--turn)) scale(.15)}
+    35% {opacity:1}
+    52% {opacity:1;transform:rotate(var(--turn)) translateY(-.03em) scale(1)}
+    90%,100% {opacity:0;transform:rotate(var(--turn)) translateY(-.29em) scale(.72)}
+  }
+  body:has(.udo-motion.udo-start,dialog[open]) .ticket-ink.inked strong,
+  body:has(.udo-motion.udo-start,dialog[open]) .ticket-ink.inked::before,
+  body:has(.udo-motion.udo-start,dialog[open]) .ticket-ink.inked::after {animation:none}
+}
 .ticket-roll footer p{font-size:15px;margin:0}
 .shows{grid-template-columns:1fr 1fr}
 .shows h3,.lesson-tile h2{margin-top:16px}
@@ -48,7 +88,6 @@ html:has(#cinema[open]){overflow:hidden}
 #cinema p a{font-weight:800;margin-left:8px}
 @media (hover:hover){
   a[data-cinema]:hover .play-mark{background:var(--jam);color:white;transform:scale(1.08)}
-  .start-actions a:not(.btn):hover{text-decoration:underline}
 }
 @media (prefers-reduced-motion:no-preference){
   .movie img,.play-mark{transition:transform .55s cubic-bezier(.2,.76,.3,1),color .3s,background-color .3s}
@@ -58,14 +97,12 @@ html:has(#cinema[open]){overflow:hidden}
 }
 @media(max-width:1000px){
   .coast-inner{width:93%}
-  .start-actions a.btn{padding:12px 16px;font-size:16px}
   .ticket-roll footer{display:block;min-height:168px}
   .ticket-roll footer p{margin-top:9px}
 }
 @media(max-width:800px){
   .coast-inner{width:calc(100% - 36px)}
   .coast-inner{max-width:570px}
-  .start-actions{margin-top:16px;font-size:15px;gap:20px}
   .coast-block{padding-block:36px}
   .coast-block>h2,.lessons-page h1{font-size:clamp(26px,6.8vw,34px)}
   .coast-block>p{font-size:15px;margin-top:7px}
@@ -83,7 +120,7 @@ html:has(#cinema[open]){overflow:hidden}
   .ticket-roll footer{display:flex;min-height:0}
   .ticket-roll footer p{margin:0}
   .ticket-roll article>div{padding:16px 6%}
-  .ticket-roll strong{font-size:38px}
+  .ticket-roll article:nth-child(n) .ticket-ink {font-size:clamp(32px,9vw,39px);--wait:0s}
   .ticket-roll article>img{aspect-ratio:2.25}
   .ticket-roll h3,.shows h3,.lesson-tile h2{font-size:24px}
   .ticket-roll p,.lesson-tile p{font-size:15px}
@@ -93,7 +130,6 @@ html:has(#cinema[open]){overflow:hidden}
   .coast-inner{width:calc(100% - 26px)}
   .coast-model{grid-template-columns:40% 1fr;column-gap:12px}
   .coast-price b small{display:none}
-  .start-actions{gap:10px}
 }
 .vehicle-hint{margin:6px 0 14px;font-size:15px;line-height:1.5;color:var(--quiet)}
 .coast-model h2+p{font-weight:800;color:var(--plum)}
@@ -121,21 +157,25 @@ html:has(#cinema[open]){overflow:hidden}
 }
 .board-layout{
   display:grid;position:relative;align-items:center;
-  width:min(89%,1200px);margin:auto;
-  grid-template-columns:38% 60%;gap:0 2%;
-  grid-template-areas:"start stage" "control stage" "foot foot";
-  padding-top:clamp(18px,1.7vw,26px)
+  width:min(89%,1080px);margin:auto;
+  grid-template-columns:42% 56%;gap:0 2%;
+  grid-template-areas:"start stage" "control stage";
+  padding-block:clamp(24px,3vw,44px)
 }
+#board-title{scroll-margin-top:calc(43px + clamp(24px,3vw,44px))}
 .board-start{grid-area:start;align-self:end;z-index:1}
 .board-start>a{display:inline-flex;align-items:center;gap:3px;min-height:40px;font-size:15px;font-weight:800;color:var(--print)}
 .board-start h2{font-size:clamp(21px,2.1vw,30px);color:var(--plum);letter-spacing:-.045em;margin:3px 0 18px;text-wrap:initial}
 .board-stage{
-  position:relative;grid-area:stage;isolation:isolate;overflow:hidden;
+  grid-area:stage;isolation:isolate;display:grid;place-items:center;
+  grid-template-columns:minmax(0,1fr)
+}
+.board-scene{
+  grid-area:1/1;width:100%;aspect-ratio:7/4;position:relative;overflow:hidden;
   border-radius:56% 56% 20px 20px/34% 34% 20px 20px;
   background:linear-gradient(transparent 12%,var(--sky-low) 58%);
-  align-self:center
+  touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;cursor:grab
 }
-.board-scene{position:relative;aspect-ratio:7/4;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;cursor:grab}
 .board-scene:active{cursor:grabbing}
 .board-sky,.board-fleet,.board-car{position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
 .board-car{visibility:hidden}
@@ -153,7 +193,7 @@ html:has(#cinema[open]){overflow:hidden}
 .board-car .ride-frame{position:absolute;bottom:10%;height:62%;left:50%;translate:-50% 0}
 .board-car[data-car="open"] .ride-frame{height:59%}
 .board-car[data-car="coco"] .ride-frame{height:60%}
-.board-switch{position:absolute;top:56%;inset-inline:4%;display:flex;justify-content:space-between;pointer-events:none}
+.board-switch{grid-area:1/1;position:relative;top:11%;width:92%;display:flex;justify-content:space-between;pointer-events:none}
 .board-switch button{
   pointer-events:auto;border-radius:50%;height:48px;aspect-ratio:1;
   display:grid;place-items:center;color:var(--print);font-size:22px;
@@ -171,24 +211,16 @@ html:has(#cinema[open]){overflow:hidden}
 .board-details h2{font-size:clamp(36px,3.65vw,55px);color:var(--print);line-height:1.15}
 .board-details h2 a{display:inline-flex;align-items:center}
 .board-details h2 svg{width:.58em;height:.58em;margin-left:3px}
-.board-details p{font-weight:800;font-size:clamp(15px,1.35vw,20px)}
+.board-details p{margin:0;font-weight:800;font-size:clamp(15px,1.35vw,20px)}
 .board-rate{flex-basis:100%;display:flex;align-items:baseline;gap:9px;font-size:15px;font-weight:800;margin-top:7px}
 .board-rate>span,.board-rate>strong{font-size:clamp(22px,2vw,29px);letter-spacing:-.045em;line-height:1.45}
 .board-rate>strong{color:var(--print)}
 .board-rate>strong small{font-size:14px;letter-spacing:-.03em}
 .board-rate:has(strong:not([hidden]))>span{text-decoration:line-through;font-size:16px;color:#584852;font-weight:500}
 .board-details [data-spec]>small{font-size:13px;font-weight:650}
-.board-control .start-actions{margin:10px 0 14px;gap:clamp(12px,1.5vw,24px)}
-.board-control .start-actions .btn{background:var(--print)}
-.board-control .start-actions .btn:hover{background:var(--plum)}
-.board-foot{
-  grid-area:foot;display:flex;gap:8px 18px;align-items:center;justify-content:space-between;
-  margin-top:18px;border-top:1px solid #4b27323b;padding-block:10px 14px;
-  color:#483244;font-size:15px;font-weight:700
-}
 :is(.board-start,.board-details) a:hover{text-decoration:underline}
 @media(prefers-reduced-motion:no-preference){
-  .boardwalk,.board-switch button,.board-picks button,.board-control .btn{transition:background-color .4s ease,color .26s}
+  .boardwalk,.board-switch button,.board-picks button{transition:background-color .4s ease,color .26s}
   .board-sky path{transition:fill .56s}
   .board-cloud{animation:board-cloud 15s ease-in-out alternate infinite}
   .board-flock{animation:board-flock 7s ease-in-out alternate infinite}
@@ -231,22 +263,30 @@ html:has(#cinema[open]){overflow:hidden}
   .board-picks button{font-size:16px}
   .board-details [data-spec]{column-gap:10px}
   .board-rate{gap:6px}
-  .board-foot{font-size:14px}
   .board-switch button{height:44px}
   .board-letter{font-size:10vw}
-  .board-control .start-actions{font-size:15px}
+}
+/* The text column sets the height. Scale the 7:4 illustration, lettering and
+   controls together within it, without stretching or clipping the artwork. */
+@media(min-width:801px){
+  @supports (width:1cqh){
+    .board-stage{container-type:size;align-self:stretch;grid-template-rows:minmax(0,1fr)}
+    .board-scene{width:min(100%,175cqh)}
+    .board-letter{font-size:min(19cqw,33.25cqh)}
+    .board-switch{width:min(92%,161cqh);top:min(11cqh,6.29cqw)}
+  }
 }
 @media(max-width:800px){
   .board-layout{
     width:min(100% - 36px,540px);grid-template-columns:100%;padding-top:11px;
-    grid-template-areas:"start" "stage" "control" "foot"
+    grid-template-areas:"start" "stage" "control"
   }
   .board-start{text-align:center}
   .board-start h2{font-size:clamp(21px,6.25vw,28px);margin:0 0 14px}
   .board-start>a{min-height:36px;font-size:14px}
-  .board-stage{border-radius:45% 45% 15px 15px/28% 28% 15px 15px}
+  .board-scene{border-radius:45% 45% 15px 15px/28% 28% 15px 15px}
   .board-letter{font-size:min(18vw,105px)}
-  .board-switch{inset-inline:2%;top:52%}
+  .board-switch{width:96%;top:10%}
   .board-switch button{font-size:19px}
   .board-picks{margin:13px auto 0;width:100%}
   .board-picks button{min-height:42px;flex:1;padding-inline:4px}
@@ -256,14 +296,9 @@ html:has(#cinema[open]){overflow:hidden}
   .board-details p{font-size:16px}
   .board-rate{justify-content:center;font-size:14px;margin-top:4px}
   .board-rate>strong{font-size:23px}
-  .board-control .start-actions{justify-content:center;gap:22px;margin:4px 0 0}
-  .board-foot{flex-direction:column;gap:8px;text-align:center;margin-top:16px;padding:12px 0}
-  .board-foot p{max-width:23em;text-wrap:balance}
 }
 @media(max-width:375px){
   .board-layout{width:calc(100% - 20px)}
-  .board-control .start-actions{gap:14px}
-  .board-control .start-actions .btn{padding-inline:13px}
   .board-details [data-spec]{column-gap:6px}
   .board-details p{font-size:15px}
   .board-details h2{font-size:29px}
@@ -275,34 +310,63 @@ html:has(#cinema[open]){overflow:hidden}
   margin:24px 0;padding:16px 20px;border-radius:16px;font-size:16px
 }
 .lesson-reminder svg {width:25px;height:25px}
+/* The travel guide follows the three films and the parking reminder. */
 .lesson-guide {
-  margin-top:clamp(18px,2vw,28px);padding:12px clamp(16px,2vw,28px) 18px;
-  background:#fff;border:1px solid var(--line);border-radius:var(--corner)
+  display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;
+  gap:clamp(20px,2.6vw,36px);padding:clamp(26px,3.6vw,54px) clamp(24px,4.2vw,60px) 24px;
+  margin-top:clamp(32px,4vw,56px);border-radius:var(--corner);
+  background:linear-gradient(115deg,#fff0db,#ffe6d5 45%,#ffdedf)
 }
-.lesson-guide-head,.lesson-guide-head a,.lesson-guide li {display:flex;align-items:center}
-.lesson-guide-head {justify-content:space-between;gap:0 12px;flex-wrap:wrap}
-.lesson-guide-head h2 {font-size:clamp(18px,1.8vw,25px);line-height:1.4}
-.lesson-guide-head a {min-height:44px;gap:4px;font-size:15px;font-weight:800;color:var(--jam)}
-.lesson-guide-head a:hover {text-decoration:underline}
-.lesson-guide ul {
-  list-style:none;padding:0;margin:10px 0 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px
+.lesson-guide .lesson-byline,.lesson-open,.lesson-perk,.lesson-perk strong {display:flex;align-items:center}
+.lesson-byline {gap:8px;font-size:clamp(15px,1.3vw,18px);font-weight:800;color:#9e234d}
+#guide-title {scroll-margin-top:calc(60px + clamp(26px,3.6vw,54px))}
+.lesson-guide h2 {font-size:clamp(29px,3.25vw,46px);line-height:1.22;margin-top:9px;letter-spacing:-.04em}
+.lesson-letter {margin-top:17px;max-width:31em;color:#543641;text-wrap:pretty}
+.lesson-letter strong {display:block;color:var(--plum);margin-bottom:4px}
+.lesson-open {
+  display:inline-flex;justify-content:center;gap:16px;margin-top:22px;padding:15px 26px;min-height:52px;
+  background:var(--jam);color:white;font-weight:800;font-size:clamp(17px,1.55vw,21px);line-height:1.35;
+  border-radius:99px;box-shadow:0 4px 0 #7d1639
 }
-.lesson-guide li {gap:8px;font-weight:800;font-size:clamp(15px,1.35vw,18px);line-height:1.4}
-.lesson-guide li svg {color:var(--jam);width:1.25em;height:1.25em}
-.lesson-guide p {border-top:1px dashed var(--line);padding-top:13px;font-size:15px;line-height:1.6;color:var(--soft);text-wrap:pretty}
-.lesson-guide p strong {color:var(--plum);margin-right:6px}
-.lessons-page .lesson-signoff {margin-top:26px;text-align:center;font-weight:800;color:var(--jam)}
+.lesson-open:is(:hover,:focus-visible) {background:#911d46}
+.lesson-open:active {transform:translateY(3px);box-shadow:0 1px 0 #7d1639}
+.lesson-map {display:block;width:100%;height:auto}
+.lesson-perk {grid-column:1/-1;gap:16px;padding-top:20px;border-top:1px dashed #ae677573;font-size:15px;line-height:1.65;color:#644350;text-wrap:pretty}
+.lesson-perk strong {gap:6px;flex:none;color:var(--plum)}
+.lesson-perk svg {color:var(--jam);width:20px;height:20px}
+@media(prefers-reduced-motion:no-preference){
+  .lesson-trail {animation:guide-route 1.25s linear infinite}
+  .lesson-marker {animation:guide-spot 4.2s ease-in-out infinite;transform-origin:309px 148px}
+  .lesson-ferry {animation:guide-cross 5s ease-in-out infinite;transform-origin:91px 232px}
+  .lesson-open svg {animation:guide-go 4.2s ease-in-out infinite}
+  body:has(.udo-motion.udo-start,dialog[open]) .lesson-guide * {animation-play-state:paused}
+  @keyframes guide-route {to{stroke-dashoffset:-13}}
+  @keyframes guide-spot {
+    0%,29%,100%{transform:translateY(0)}
+    11%{transform:translateY(-12px) rotate(4deg)}
+    19%{transform:translateY(0) scale(1.05,.94)}
+    24%{transform:translateY(-3px)}
+  }
+  @keyframes guide-cross {
+    0%,100%{transform:translate(-7px,2px) rotate(-3deg)}
+    28%{transform:translateY(-4px) rotate(2deg)}
+    50%{transform:translate(8px,1px) rotate(4deg)}
+    75%{transform:translate(1px,-3px)}
+  }
+  @keyframes guide-go {0%,32%,57%,100%{transform:translate(0)}44%{transform:translate(4px,-4px)}}
+}
 @media(max-width:800px){
-  .lesson-guide ul {grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
-  .lesson-guide li {gap:6px;font-size:14px}
-  .lesson-guide p,.lesson-guide-head a {font-size:14px}
   .lessons-page .lesson-reminder {align-items:flex-start;padding:16px;font-size:15px}
-}
-@media(max-width:370px){
-  .lesson-guide {padding:10px 12px 14px}
-  .lesson-guide-head {column-gap:6px}
-  .lesson-guide-head h2 {font-size:17px}
-  .lesson-guide li {font-size:13px}
+  .lesson-guide {grid-template-columns:minmax(0,1fr);gap:20px;padding:20px clamp(18px,5vw,28px)}
+  #guide-title {scroll-margin-top:calc(84px + min(44vw,180px))}
+  .lesson-map {grid-row:1;justify-self:center;width:min(78%,270px)}
+  .lesson-guide-copy {text-align:center}
+  .lesson-byline {justify-content:center;font-size:14px}
+  .lesson-guide h2 {font-size:clamp(22px,6.8vw,33px)}
+  .lesson-letter {font-size:15px;margin:13px auto 0;text-wrap:balance}
+  .lesson-open {width:min(100%,340px);margin-top:18px;padding:14px 10px}
+  .lesson-perk {display:block;margin-top:6px;font-size:14px;padding-top:16px}
+  .lesson-perk strong {margin-bottom:5px}
 }
 
 /* Keep the entire 16:9 master inside the same margins as the vehicle grid. */

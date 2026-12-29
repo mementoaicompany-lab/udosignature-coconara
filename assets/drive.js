@@ -1,3 +1,21 @@
+// Watch the discounts themselves so stacked coupons each land on screen.
+(() => {
+  const stamps = document.querySelectorAll('.ticket-ink');
+  if (!stamps.length || !window.IntersectionObserver) return;
+  const reduced = window.matchMedia?.('(prefers-reduced-motion:reduce)');
+  const observer = new IntersectionObserver(entries => {
+    for (const {target, intersectionRatio} of entries) {
+      if (intersectionRatio < .8) continue;
+      observer.unobserve(target);
+      if (reduced?.matches || document.querySelector('.udo-motion.udo-start,dialog[open]')) continue;
+      target.classList.add('inked');
+      target.addEventListener('animationend', () => target.classList.remove('inked'), {once:true});
+    }
+  }, {threshold:.8, rootMargin:'0px 0px -24px'});
+  for (const stamp of stamps) observer.observe(stamp);
+  window.udoPage?.dispose(() => observer.disconnect());
+})();
+
 // Broadcast and training clips open on request in a single shared dialog.
 (() => {
   const screen = document.querySelector('#cinema');
@@ -183,15 +201,13 @@
   });
 })();
 
-// Only the illustration changes automatically. A choice always belongs to
-// the visitor and the existing quote link carries it to the calendar.
+// Animate the road, but only change the selected vehicle on user input.
 (() => {
   const page = document.querySelector('.boardwalk');
   if (!page) return;
   const stage = page.querySelector('.board-stage');
   const options = [...page.querySelectorAll('[data-pick]')];
   const controls = page.querySelector('.board-switch');
-  const link = page.querySelector('.start-actions a');
   const keys = options.map(button => button.dataset.pick);
   let index = keys.indexOf(page.dataset.ride);
   function select(next, focus = false) {
@@ -204,8 +220,6 @@
       for (const car of page.querySelectorAll('[data-car]')) car.toggleAttribute('data-driving', car.dataset.car === key);
       options.forEach((button, i) => button.setAttribute('aria-pressed', String(index === i)));
       for (const spec of page.querySelectorAll('[data-spec]')) spec.hidden = spec.dataset.spec !== key;
-      link.href = '/reservation/?model=' + key;
-      link.setAttribute('aria-label', options[index].textContent + ' 날짜·대수 선택');
     }
     if (focus) options[index].focus({preventScroll:true});
   }

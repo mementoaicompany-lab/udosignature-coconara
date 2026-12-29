@@ -32,9 +32,12 @@ for route,m in meta.items():
   check(local!=s,route+': missing shared route bar')
  if route not in ('','faq/','training/'):
   check(not re.search(r'달콤아재|훈데르트|섬소나이|우도\s*시그니처|제휴|쿠폰',local),route+': unrelated promotion')
+ if route=='':
+  check(s.count('class="ticket-ink"')==3 and 'class="book-ahead"' in s,'Booking navigation and all three coupon stamps')
  if route=='training/':
   guide=re.search(r'<section class="lesson-guide".*?</section>',s,flags=re.S)
-  check(guide and guide.end()<=s.find('class="training-reel"') and 'href="https://guide.udosignature.com/"' in guide[0] and '안전한 곳에 정차' in s, 'Customer travel guide before lessons')
+  check(guide and guide.start()>s.find('class="lesson-reminder"')>s.find('class="training-reel"')>=0 and 'href="https://guide.udosignature.com/"' in guide[0] and '안전한 곳에 정차' in s, 'Customer travel guide after lessons')
+  check(guide and '가이드 홈페이지 열기' in guide[0] and '사장님이 직접 만든' in guide[0], 'Owner travel guide CTA')
   check(guide and '<img' not in guide[0] and all(marker in guide[0] for marker in ('달콤아재','종이 쿠폰','20%')), 'Text-only coupon note')
   local=local.replace('href="https://guide.udosignature.com/"','')
   local=re.sub(r'href="https://guide[.]udosignature[.]com/training/(?:fami|coco|open)[.]mp4[?]v=[0-9a-f]+"', '',local)
@@ -143,10 +146,18 @@ location_main=re.search(r'<main\b[^>]*>(.*?)</main>',location,re.S).group(1)
 check('#arrival' not in location_links,'Removed photo shortcut above the voyage')
 check(C['mapUrl'] not in location_links,'Removed location map button')
 for stale in ('id="arrival"','location-main','meet-store','data-copy="address"','매장 방문 안내',
-              '/assets/port-directions.webp','/assets/store.webp','/assets/counter.webp'):
+              '/assets/port-directions.webp','/assets/store.webp','/assets/counter.webp',
+              'vj-art','vj-controls','data-transport','data-replay'):
  check(stale not in location_main,'Removed location detail: '+stale)
-check(all(marker in location for marker in ('id="voyage"', 'data-transport', '/assets/voyage.js?', '/assets/voyage.css?', '하우목동항', '천진항')), 'Port voyage and walking guide')
+check(all(marker in location for marker in ('id="voyage"', '/assets/voyage.js?', '/assets/voyage.css?', '하우목동항', '천진항')), 'Port voyage and walking guide')
 check(re.findall(r'data-stage="(\d+)"',location)==['1','2','3','4'],'Four voyage steps')
+movies=[a for t,a in Page(location_main).tags if t=='video']
+check(len(movies)==1 and movies[0].get('src')=='/assets/harbor.mp4' and
+      {'muted','playsinline','loop'}<=movies[0].keys() and 'controls' not in movies[0], 'Inline silent voyage loop')
+voyage_css=(D/'assets/voyage.css').read_text()
+for stage in range(1,5):
+ still=f'harbor-{stage}.jpg'
+ check(still in voyage_css and (D/'assets'/still).is_file(),'Missing static voyage step '+still)
 check('id="guide-sections"' not in ''.join(f.read_text() for f in D.rglob('*.html')), 'Stale guidance subnav')
 for model in ('fami-pink','open-pink','pink-coco-journey'):
  check(f'src="/assets/{model}.webp"' in training and f'src="/assets/{model}.webp"' in booking,'Matching illustrated riders')

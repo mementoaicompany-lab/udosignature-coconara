@@ -3,7 +3,7 @@ from pathlib import Path
 from island_family import family
 from symbols import symbols
 from visitor_widget import widget
-import json,html,shutil,hashlib
+import json,html,shutil,hashlib,re
 from rental import components, LINKS, art
 from seo_support import enrich
 from urllib.parse import urlparse
@@ -23,7 +23,9 @@ shutil.copyfile(ROOT/'favicon.ico',D/'favicon.ico')
 def esc(s):return html.escape(str(s),quote=True)
 def url(p=''):return PATH+p.lstrip('/')
 def link(p):return url(p)
-def asset_url(name):return url(name)+'?v='+hashlib.sha256((ROOT/name).read_bytes()).hexdigest()[:12]
+def asset_url(name):return url(name)+'?v='+hashlib.sha256((D/name).read_bytes()).hexdigest()[:12]
+site_css=D/'assets/site.css'
+site_css.write_text(re.sub(r'url\((fonts/[\w.-]+\.woff2)\)',lambda m:f'url({asset_url("assets/"+m[1])})',site_css.read_text()))
 def read(name):
  return (ROOT/'src'/(name+'.html')).read_text()
 def couple_photo(lazy=True):
@@ -67,7 +69,9 @@ def render(route,p):
  if route in ('refund/','udo-ferry/'):active='reservation/'
  def navlink(r,label):
   current=' aria-current="page"' if r==active else ''
-  return f'<a href="{url(r)}" data-event="content_click" data-placement="category"{current}>{label}</a>'
+  prompt='원하는 차는 미리 예약!'
+  note=f' class="book-ahead" data-prompt="{prompt}" aria-label="{label}, {prompt}"' if r=='reservation/' else ''
+  return f'<a href="{url(r)}" data-event="content_click" data-placement="category"{current}{note}>{label}</a>'
  nav=''.join(navlink(r,label) for r,label in [
   ('','홈'),('reservation/','예약'),('training/','교육영상'),
   ('location/','오시는길'),('reviews/','리뷰'),('faq/','FAQ')])
@@ -157,7 +161,7 @@ def render(route,p):
  extras+='<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">'
  schema[2]['inLanguage']='ko-KR'
  extras+=f'<link rel="alternate" type="application/json" title="코코나라 대여 안내 데이터" href="/guide.json"><meta property="og:image:alt" content="{alt}"><meta name="twitter:image" content="{image}"><meta name="twitter:image:alt" content="{alt}">'
- return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>{esc(p['title'])}</title><meta name="description" content="{esc(p['description'])}"><meta name="robots" content="{'noindex, follow' if p.get('noindex') else 'index, follow, max-image-preview:large'}"><link rel="canonical" href="{canonical}"><meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="코코나라"><meta property="og:title" content="{esc(p['title'])}"><meta property="og:description" content="{esc(p['description'])}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(p['title'])}"><meta name="twitter:description" content="{esc(p['description'])}"><meta name="theme-color" content="#ffffff">{verification}<link rel="icon" href="{asset_url('assets/favicon.svg')}" type="image/svg+xml"><link rel="preload" href="{url('assets/fonts/CocoTitle-Regular.woff2')}" as="font" type="font/woff2" crossorigin><script src="{asset_url('assets/route.js')}"></script><script src="{asset_url('assets/site.js')}" defer></script><script src="{asset_url('assets/island.js')}" defer></script>{extras}<link rel="stylesheet" href="{asset_url('assets/site.css')}">{showroom}<script type="application/ld+json">{json.dumps({'@context':'https://schema.org','@graph':schema},ensure_ascii=False).replace('<',chr(92)+'u003c')}</script></head><body data-page="{route or 'home'}"><a class="skip" href="#main">본문 바로가기</a>{header}<main id="main" tabindex="-1">{body}</main>{footer}</body></html>'''
+ return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>{esc(p['title'])}</title><meta name="description" content="{esc(p['description'])}"><meta name="robots" content="{'noindex, follow' if p.get('noindex') else 'index, follow, max-image-preview:large'}"><link rel="canonical" href="{canonical}"><meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="코코나라"><meta property="og:title" content="{esc(p['title'])}"><meta property="og:description" content="{esc(p['description'])}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(p['title'])}"><meta name="twitter:description" content="{esc(p['description'])}"><meta name="theme-color" content="#ffffff">{verification}<link rel="icon" href="{asset_url('assets/favicon.svg')}" type="image/svg+xml"><link rel="preload" href="{asset_url('assets/fonts/CocoTitle-Regular.woff2')}" as="font" type="font/woff2" crossorigin><script src="{asset_url('assets/route.js')}"></script><script src="{asset_url('assets/site.js')}" defer></script><script src="{asset_url('assets/island.js')}" defer></script>{extras}<link rel="stylesheet" href="{asset_url('assets/site.css')}">{showroom}<script type="application/ld+json">{json.dumps({'@context':'https://schema.org','@graph':schema},ensure_ascii=False).replace('<',chr(92)+'u003c')}</script></head><body data-page="{route or 'home'}"><a class="skip" href="#main">본문 바로가기</a>{header}<main id="main" tabindex="-1">{body}</main>{footer}</body></html>'''
 for route,p in PAGES.items():
  target=D/route if route.endswith('.html') else D/route/'index.html';target.parent.mkdir(parents=True,exist_ok=True);target.write_text(render(route,p))
 facts={'name':C['name'],'url':BASE,'language':'ko','lastUpdated':PAGES['']['updatedAt'],'currency':'KRW',

@@ -1,6 +1,6 @@
-@font-face{font-family:IslandText;src:url(fonts/IslandText-Medium.woff2) format("woff2");font-display:swap;font-weight:400 550}
-@font-face{font-family:IslandText;src:url(fonts/IslandText-ExtraBold.woff2) format("woff2");font-display:swap;font-weight:600 900}
-@font-face{font-family:Manrope;src:url(fonts/Manrope-latin.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-007E,U+00A0-00FF}
+@font-face{font-family:IslandText;src:url(/assets/fonts/IslandText-Medium.woff2?v=e6739f0915ba) format("woff2");font-display:swap;font-weight:400 550}
+@font-face{font-family:IslandText;src:url(/assets/fonts/IslandText-ExtraBold.woff2?v=fd7f3cb8ae57) format("woff2");font-display:swap;font-weight:600 900}
+@font-face{font-family:Manrope;src:url(/assets/fonts/Manrope-latin.woff2?v=8f0d4877beac) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-007E,U+00A0-00FF}
 *,:before,:after{box-sizing:border-box}
 html{color-scheme:light;scroll-padding-top:22px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;word-break:keep-all;overflow-wrap:anywhere;background:var(--paper);color:var(--ink);font:500 17px/1.66 Manrope,IslandText,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.022em}
@@ -108,7 +108,7 @@ footer .visitor-count .visitor-today{color:var(--ink)}
  .wrap{width:100%}
  details>p{display:block!important}
 }
-@font-face{font-family:Coco;src:url(fonts/CocoTitle-Regular.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Coco;src:url(/assets/fonts/CocoTitle-Regular.woff2?v=42162d5b8fba) format('woff2');font-display:swap}
 /* Sea, sun and the pink fleet. The family navigation has its own palette. */
 :root{
  --paper:#fff;--ink:#073870;--navy:#073870;--pink:#c41557;--teal:#006e77;--quiet:#445f77;--muted:var(--quiet);
