@@ -75,7 +75,7 @@ def render(route,p):
     kind,prompt,short='book-ahead','매진 전에 미리 예약하세요!','매진 전!'
     icon='<path fill="#ffcc4b" stroke="currentColor" stroke-width="1.8" d="M10 3V2h3v1a6 6 0 0 1 4.5 5.8c0 5.2 2.5 5.5 2.5 7.2q0 1-1 1H4q-1 0-1-1c0-1.7 2.5-2 2.5-7.2A6 6 0 0 1 10 3Z"/><path fill="currentColor" d="M8.5 19h6a3 3 0 0 1-6 0Z"/>'
    else:
-    kind,prompt,short='watch-ahead','미리 보면 더 빠른 출발!','미리 보기'
+    kind,prompt,short='watch-ahead','미리 보면 더 빠른 출발!','빠른 출발'
     icon='<circle cx="11" cy="13" r="10" fill="currentColor"/><path fill="#fff" d="M9 8.4q-.7-.4-.7.5v8.2q0 .9.7.5l7-4.1q.6-.5 0-1Z"/>'
    note=f' class="{kind}" aria-label="{label}, {prompt}"'
    badge=(f'<span class="nav-badge" aria-hidden="true" data-short="{short}">'
