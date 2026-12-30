@@ -112,7 +112,7 @@ def models(prices, detail):
           <figure data-reveal="photo"><img src="/assets/{photo}.webp" width="{w}" height="{h}" alt="{alt}" loading="lazy"></figure>
           <div class="model-title"><h2>{v["name"]}</h2><span>{v["style"]}</span></div>
           <p>{PROSE[key]}</p>{rate(v)}<p class="limit">{v["limit"]}</p>
-          <a class="detail-link" href="/reservation/?model={key}">{v["name"]} 요금 계산</a> <a class="detail-link" href="/training/#lesson-{key}">{v["name"]} 교육영상</a></article>'''
+          <a class="detail-link" href="/reservation/?model={key}">{v["name"]} 예약하기</a> <a class="detail-link" href="/training/#lesson-{key}">{v["name"]} 교육영상</a></article>'''
     return '<div class="line-up">'+''.join(model(k) for k in ['fami','open'])+'</div><p class="fine illustration">코코나라 차량 사진입니다. 배정되는 차량의 색상은 달라질 수 있어요.</p>'
 
 def components(source, route, cfg, read):

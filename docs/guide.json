@@ -65,8 +65,10 @@
   },
   "booking": {
     "url": "https://coconara.udosignature.com/reservation/",
-    "enabled": false,
+    "enabled": true,
     "status": "request_on_site",
+    "instantConfirmation": false,
+    "onlinePayment": false,
     "notice": "접수가 열린 이용일에는 홈페이지 예약 화면에서 직접 신청할 수 있습니다. 매장 확인 후 확정되며 온라인 결제는 없습니다."
   },
   "pages": {
@@ -81,7 +83,7 @@
     "리뷰": "https://coconara.udosignature.com/reviews/"
   },
   "pickupAndReturn": "https://coconara.udosignature.com/location/#voyage",
-  "returnDeadline": "https://coconara.udosignature.com/udo-ferry/",
+  "returnDeadline": "https://coconara.udosignature.com/reservation/#return-deadline",
   "map": "https://map.naver.com/p/entry/place/1159900207",
   "talk": "https://talk.naver.com/ct/w4zolf?frm=mnmb#nafullscreen",
   "training": [

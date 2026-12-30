@@ -1,0 +1,31 @@
+/* A visitor may enter a model page directly from search. */
+body[data-page^="udo-"] main{background:linear-gradient(#fff5f7,#fffbf5 580px,#fff)}
+.vehicle-path{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:15px 8px;font-size:15px;letter-spacing:-.025em}
+.vehicle-path a{display:flex;align-items:center;min-height:42px;font-weight:800;color:var(--jam);text-decoration:none}
+.vehicle-path a:is(:hover,:focus-visible){text-decoration:underline}
+.vehicle-path span{color:#945974;font-size:1.3em}
+.vehicle-path strong{font-weight:500}
+main :is(.fleet,.solo){padding-top:clamp(12px,2.4vw,32px)}
+main .solo .page-intro{min-width:0;padding:0}
+.solo .page-intro h1{font-size:clamp(32px,3.45vw,54px);line-height:1.2}
+.solo .page-intro h1 em{white-space:nowrap;color:var(--jam)}
+.solo .page-intro .distance{font-size:clamp(14px,1.55vw,18px);margin-top:9px}
+.solo .rate{margin-block:20px;gap:12px 26px}
+.solo .btn,.fleet .btn{background:var(--jam);color:#fff;min-height:49px;border-radius:12px;text-decoration:none}
+.solo .btn:hover,.fleet .btn:hover{background:#842049}
+.solo .actions{margin-top:14px;gap:22px;font-size:15px}
+.solo .actions a{color:var(--jam);display:inline-flex;align-items:center;min-height:38px}
+.solo-visual img{display:block;width:100%;height:auto;border-radius:21px}
+@media(max-width:800px){
+ .vehicle-path{padding:5px 0 0;font-size:clamp(12px,3.4vw,14px);gap:6px}
+ main .solo{grid-template-columns:minmax(0,1fr);gap:18px}
+ .solo .page-intro h1{font-size:clamp(26px,7.6vw,40px)}
+ .solo .btn{width:100%}
+ .solo .rate{margin-block:14px}
+ .solo .actions{gap:14px;margin-top:6px}
+ .solo-visual img{border-radius:15px}
+}
+.solo .page-intro .offer-dates{font-size:14px;margin:-9px 0 18px;color:var(--quiet)}
+.fleet .model-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}
+.fleet .model-actions .btn{font-size:clamp(14px,3.8vw,16px);padding:10px 5px}
+.fleet .model-actions a.btn:last-child{background:var(--plum)}

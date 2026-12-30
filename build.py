@@ -66,7 +66,6 @@ def render(route,p):
   target=BASE+p['redirect']
   return f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"><title>{esc(p["title"])}</title><meta name="description" content="{esc(p["description"])}"><meta name="robots" content="noindex,follow"><link rel="canonical" href="{target}"><meta http-equiv="refresh" content="0;url={target}#driver-check"></head><body><h1>코코나라 이용 안내</h1><a href="{target}#driver-check">차량 이용 조건 보기</a><script>const hash=/^#(?:pickup|return-time)$/.test(location.hash)?"#driver-check":location.hash;const lessons=/^#(?:training$|lesson-)/.test(hash);location.replace((lessons?{json.dumps(BASE+"training/")}:{json.dumps(target)})+location.search+(hash||"#driver-check"))</script></body></html>'
  active=route
- if route in ('udo-scooter/','udo-electric-car/'):active=''
  if route in ('refund/','udo-ferry/'):active='reservation/'
  def navlink(r,label):
   current=' aria-current="page"' if r==active else ''
@@ -92,7 +91,7 @@ def render(route,p):
  business=''.join(f'<div><dt>{label}</dt><dd>{esc(details.get(k) or "확인 중")}</dd></div>' for k,label in [('name','상호'),('representative','대표자'),('registrationNumber','사업자등록번호'),('address','사업장 주소'),('mailOrderNumber','통신판매업 신고번호')])
  contacts=[(b.get('phone'),'대표 문의'),(b.get('secondaryPhone'),'추가 연락처')]
  business+='<div class="business-phones"><dt>문의 연락처</dt><dd>'+''.join(f'<a href="tel:{esc(number)}" data-event="inquiry_click" data-placement="business">{esc(number)} <small>{label}</small></a>' for number,label in contacts if number)+'</dd></div>'
- schema=[{'@type':'Organization','@id':BASE+'#organization','name':'코코나라','url':BASE,'sameAs':C['sameAs']},{'@type':'WebSite','@id':BASE+'#website','name':'코코나라 우도 전기차·스쿠터','url':BASE,'inLanguage':'ko-KR','publisher':{'@id':BASE+'#organization'}},{'@type':'WebPage','@id':canonical+'#webpage','url':canonical,'name':p['title'],'description':p['description'],'inLanguage':'ko-KR','isPartOf':{'@id':BASE+'#website'},'dateModified':p['updatedAt'],'publisher':{'@id':BASE+'#organization'}}]
+ schema=[{'@type':'Organization','@id':BASE+'#organization','name':'코코나라','url':BASE,'sameAs':C['sameAs']},{'@type':'WebSite','@id':BASE+'#website','name':'우도 코코나라','url':BASE,'inLanguage':'ko-KR','publisher':{'@id':BASE+'#organization'}},{'@type':'WebPage','@id':canonical+'#webpage','url':canonical,'name':p['title'],'description':p['description'],'inLanguage':'ko-KR','isPartOf':{'@id':BASE+'#website'},'dateModified':p['updatedAt'],'publisher':{'@id':BASE+'#organization'}}]
  # Publish confirmed business details without asserting a fixed monthly closing time.
  schema[0].update(telephone=b['phone'],address=b['addressStructured'],taxID=b['registrationNumber'])
  schema[0]['contactPoint']=[{'@type':'ContactPoint','telephone':number,'contactType':'customer service'} for number,label in contacts if number]
@@ -103,6 +102,23 @@ def render(route,p):
  if route=='faq/':
   schema.append({'@type':'FAQPage','@id':canonical+'#questions','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for _,items in json.loads((ROOT/'content/faq.json').read_text()) for q,a,*_ in items]})
  if route and not p.get('noindex'):schema.append({'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'코코나라','item':BASE},{'@type':'ListItem','position':2,'name':p['label'],'item':canonical}]})
+ if route in ('udo-scooter/','udo-electric-car/'):
+  label='1인승 코코' if route=='udo-scooter/' else '2인승 파미·오픈카'
+  trail=next(item for item in schema if item['@type']=='BreadcrumbList')
+  crumbs=trail['itemListElement']
+  crumbs[0]['name']='코코나라 홈'
+  crumbs[1].update(position=3,name=label)
+  crumbs.insert(1,{'@type':'ListItem','position':2,'name':'차량 비교','item':BASE+'#vehicles'})
+  trail['@id']=canonical+'#breadcrumb'
+  schema[2]['breadcrumb']={'@id':canonical+'#breadcrumb'}
+ if not route:
+  film={'@type':'VideoObject','@id':BASE+'#why-book','name':'우도, 왜 미리 예약할까요?',
+        'description':'성수기 우도 여행에서 이동수단을 미리 예약하는 이유와 하우목동항 앞 코코나라 종일권을 소개합니다.',
+        'uploadDate':'2026-12-30T12:38:00+09:00','duration':'PT30S','inLanguage':'ko-KR',
+        'thumbnailUrl':BASE+'assets/why-book-wide.webp','contentUrl':'https://guide.udosignature.com/promo/why-book-wide.mp4',
+        'publisher':{'@id':BASE+'#organization'},'isPartOf':{'@id':BASE+'#webpage'}}
+  schema[2]['video']={'@id':film['@id']}
+  schema.append(film)
  schema=enrich(schema,C,route,p)
  body=(ROOT/'src'/p['file']).read_text().replace('{{REFUND}}',(ROOT/'src/refund.fragment.html').read_text())
  if route=='location/':body=body.replace('/assets/harbor.mp4', asset_url('assets/harbor.mp4'))
@@ -122,6 +138,11 @@ def render(route,p):
  if route in ('','training/'):body=body.replace('{{CINEMA}}',read('cinema'))
  body=components(body,route,C,read)
  if route in ('udo-scooter/','udo-electric-car/'):
+  body=f'''<nav class="wrap vehicle-path" aria-label="현재 위치">
+    <a href="/">코코나라 홈</a><span aria-hidden="true">›</span>
+    <a href="/#vehicles">차량 비교</a><span aria-hidden="true">›</span>
+    <strong aria-current="page">{label}</strong>
+  </nav>'''+body
   body+='<div id="questions" class="wrap detail-next"><a href="/#vehicles">[[icon:arrow-left]] 세 차종 비교</a><a href="/faq/">자주 묻는 질문 [[icon:arrow-right]]</a></div>'
  if route in ('','udo-electric-car/','udo-scooter/','location/','udo-ferry/','reservation/'):
   closures=''.join(f'<p class="closure" data-closure="{cl["date"]}" hidden>{cl["date"].replace("-",".")} 코코나라 휴무 · <a href="{cl["source"]}">네이버 영업일 확인</a></p>' for cl in C.get('closures',[]))
@@ -153,7 +174,7 @@ def render(route,p):
  showroom+=f'<link rel="stylesheet" href="{asset_url("assets/catalog.css")}">'
  if route in ('udo-ferry/','refund/'):
   showroom+=f'<link rel="stylesheet" href="{asset_url("assets/guidesteps.css")}">'
- page_style={'':'home','training/':'home','faq/':'help','location/':'voyage','reservation/':'booking'}.get(route)
+ page_style={'udo-scooter/':'model','udo-electric-car/':'model','':'home','training/':'home','faq/':'help','location/':'voyage','reservation/':'booking'}.get(route)
  if page_style:showroom+=f'<link rel="stylesheet" href="{asset_url("assets/"+page_style+".css")}">'
  if route in ('reservation/','training/','faq/'):
   showroom+=f'<link rel="stylesheet" href="{asset_url("assets/coast-motion.css")}">'
@@ -182,14 +203,14 @@ def render(route,p):
  extras+='<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">'
  schema[2]['inLanguage']='ko-KR'
  extras+=f'<link rel="alternate" type="application/json" title="코코나라 대여 안내 데이터" href="/guide.json"><meta property="og:image:alt" content="{alt}"><meta name="twitter:image" content="{image}"><meta name="twitter:image:alt" content="{alt}">'
- return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>{esc(p['title'])}</title><meta name="description" content="{esc(p['description'])}"><meta name="robots" content="{'noindex, follow' if p.get('noindex') else 'index, follow, max-image-preview:large'}"><link rel="canonical" href="{canonical}"><meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="코코나라"><meta property="og:title" content="{esc(p['title'])}"><meta property="og:description" content="{esc(p['description'])}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(p['title'])}"><meta name="twitter:description" content="{esc(p['description'])}"><meta name="theme-color" content="#ffffff">{verification}<link rel="icon" href="{asset_url('assets/favicon.svg')}" type="image/svg+xml"><link rel="preload" href="{asset_url('assets/fonts/CocoTitle-Regular.woff2')}" as="font" type="font/woff2" crossorigin><script src="{asset_url('assets/route.js')}"></script><script src="{asset_url('assets/site.js')}" defer></script><script src="{asset_url('assets/island.js')}" defer></script>{extras}<link rel="stylesheet" href="{asset_url('assets/site.css')}">{showroom}<script type="application/ld+json">{json.dumps({'@context':'https://schema.org','@graph':schema},ensure_ascii=False).replace('<',chr(92)+'u003c')}</script></head><body data-page="{route or 'home'}"><a class="skip" href="#main">본문 바로가기</a>{header}<main id="main" tabindex="-1">{body}</main>{footer}</body></html>'''
+ return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>{esc(p['title'])}</title><meta name="description" content="{esc(p['description'])}"><meta name="robots" content="{'noindex, follow' if p.get('noindex') else 'index, follow, max-image-preview:large'}"><link rel="canonical" href="{canonical}"><meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="우도 코코나라"><meta property="og:title" content="{esc(p['title'])}"><meta property="og:description" content="{esc(p['description'])}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(p['title'])}"><meta name="twitter:description" content="{esc(p['description'])}"><meta name="theme-color" content="#ffffff">{verification}<link rel="icon" href="{asset_url('assets/favicon.svg')}" type="image/svg+xml"><link rel="preload" href="{asset_url('assets/fonts/CocoTitle-Regular.woff2')}" as="font" type="font/woff2" crossorigin><script src="{asset_url('assets/route.js')}"></script><script src="{asset_url('assets/site.js')}" defer></script><script src="{asset_url('assets/island.js')}" defer></script>{extras}<link rel="stylesheet" href="{asset_url('assets/site.css')}">{showroom}<script type="application/ld+json">{json.dumps({'@context':'https://schema.org','@graph':schema},ensure_ascii=False).replace('<',chr(92)+'u003c')}</script></head><body data-page="{route or 'home'}"><a class="skip" href="#main">본문 바로가기</a>{header}<main id="main" tabindex="-1">{body}</main>{footer}</body></html>'''
 for route,p in PAGES.items():
  target=D/route if route.endswith('.html') else D/route/'index.html';target.parent.mkdir(parents=True,exist_ok=True);target.write_text(render(route,p))
 facts={'name':C['name'],'url':BASE,'language':'ko','lastUpdated':PAGES['']['updatedAt'],'currency':'KRW',
  'knownExceptions':C['closures'],'pricing':C['pricing'],'conditions':C['rules'],'store':{k:C['business'][k] for k in ('address','phone','openingHours')},
- 'booking':{'url':BASE+'reservation/','enabled':False,'status':'request_on_site','notice':'접수가 열린 이용일에는 홈페이지 예약 화면에서 직접 신청할 수 있습니다. 매장 확인 후 확정되며 온라인 결제는 없습니다.'},
+ 'booking':{'url':BASE+'reservation/','enabled':True,'status':'request_on_site','instantConfirmation':False,'onlinePayment':False,'notice':'접수가 열린 이용일에는 홈페이지 예약 화면에서 직접 신청할 수 있습니다. 매장 확인 후 확정되며 온라인 결제는 없습니다.'},
  'pages':{p['label']:BASE+r for r,p in PAGES.items() if not p.get('noindex')},
- 'pickupAndReturn':BASE+'location/#voyage','returnDeadline':BASE+'udo-ferry/','map':C['mapUrl'],'talk':C['inquiryUrl']}
+ 'pickupAndReturn':BASE+'location/#voyage','returnDeadline':BASE+'reservation/#return-deadline','map':C['mapUrl'],'talk':C['inquiryUrl']}
 facts['training']=[dict(model=v, title=C['pricing']['vehicles'][v]['name']+' 교육영상',
  url=BASE+'training/#lesson-'+v, duration=values[0]) for v,values in LESSONS.items()]
 facts['store']['postalCode']=C['business']['addressStructured']['postalCode']

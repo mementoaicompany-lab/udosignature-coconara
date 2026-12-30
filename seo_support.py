@@ -2,7 +2,7 @@
 def enrich(graph, config, route, page):
     base=config['baseUrl']
     website=next(x for x in graph if x['@type']=='WebSite')
-    website['alternateName']=config.get('alternateName',config.get('name','코코나라'))
+    website['alternateName']=[config['name'], *[name for name in config['alternateName'] if name != website['name']]]
     webpage=next(x for x in graph if x['@type']=='WebPage')
     webpage['dateModified']=page.get('updatedAt',webpage['dateModified'])
     business=graph[0]

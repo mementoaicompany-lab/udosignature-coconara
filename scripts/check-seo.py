@@ -62,10 +62,10 @@ guide=json.loads((R/'docs/guide.json').read_text())
 assert guide['url']==C['baseUrl'] and guide['language']=='ko'
 assert 'partners' not in guide and 'ferry' not in guide
 assert guide['pickupAndReturn']==C['baseUrl']+'location/#voyage'
-assert guide['returnDeadline']==C['baseUrl']+'udo-ferry/'
+assert guide['returnDeadline']==C['baseUrl']+'reservation/#return-deadline'
 assert guide['map']==C['mapUrl'] and guide['store']['address']==C['business']['address']
 assert guide['pages']=={p['label']:C['baseUrl']+r for r,p in P.items() if not p.get('noindex')}
-assert guide['booking']['enabled'] is False and guide['booking']['status']=='request_on_site'
+assert guide['booking']['enabled'] is True and not guide['booking']['instantConfirmation'] and not guide['booking']['onlinePayment'] and guide['booking']['status']=='request_on_site'
 assert 'product' not in guide['booking'] and '매장 확인 후 확정' in guide['booking']['notice']
 assert guide['booking']['url']==C['baseUrl']+'reservation/'
 assert all(item['url']==C['baseUrl']+'training/#lesson-'+item['model'] for item in guide['training'])
@@ -88,3 +88,21 @@ for route,meta in P.items():
  mime='image/webp' if filename.suffix=='.webp' else 'image/jpeg'
  assert f'property="og:image:type" content="{mime}"' in source
  assert f'name="twitter:image" content="{link[0]}"' in source
+
+# Search visitors may land directly on a vehicle page.
+homepage=(R/'docs/index.html').read_text()
+assert P['']['title'].startswith('우도 코코나라 공식 홈페이지')
+graph=json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',homepage)[1])['@graph']
+film=next(item for item in graph if item['@type']=='VideoObject')
+assert film['duration']=='PT30S' and film['contentUrl'] in homepage.split('<body',1)[1]
+assert (R/'docs'/film['thumbnailUrl'].removeprefix(C['baseUrl'])).is_file()
+assert 'id="return-deadline"' in (R/'docs/reservation/index.html').read_text()
+for route,model in (('udo-scooter/', 'coco'), ('udo-electric-car/', 'fami')):
+ html=(R/'docs'/route/'index.html').read_text()
+ assert not re.search('<a href="/"[^>]*aria-current="page"',html)
+ trail=re.search(r'<nav class="wrap vehicle-path".*?</nav>',html,re.S)[0]
+ assert 'href="/"' in trail and 'href="/#vehicles"' in trail and 'aria-current="page"' in trail
+ assert f'href="/reservation/?model={model}"' in html
+ assert f'<link rel="canonical" href="{C["baseUrl"]+route}">' in html
+assert 'href="/reservation/?model=open"' in (R/'docs/udo-electric-car/index.html').read_text()
+assert C['pricing']['discountEnd'] in (R/'docs/udo-scooter/index.html').read_text()

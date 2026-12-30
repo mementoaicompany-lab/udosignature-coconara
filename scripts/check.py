@@ -52,6 +52,7 @@ for route,m in meta.items():
   local=re.sub(r'href="https://guide[.]udosignature[.]com/training/(?:fami|coco|open)[.]mp4[?]v=[0-9a-f]+"', '',local)
  if route=='':
   local=re.sub(r'href="https://guide[.]udosignature[.]com/(?:promo/coconara|broadcast/(?:exchange|change-days))[.]mp4"', '',local)
+  local=local.replace('"contentUrl": "https://guide.udosignature.com/promo/why-book-wide.mp4"', '')
   local=re.sub(r'(?:href|data-tall)="https://guide[.]udosignature[.]com/promo/why-book-(?:wide|tall)[.]mp4"', '',local)
  check(not re.search(r'https?://(?!coconara\.)(?:[a-z0-9-]+\.)?udosignature\.com',local),route+': another brand website')
  # Only explicit first-party requests and reviews. No native form actions or checkout.
