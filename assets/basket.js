@@ -84,10 +84,10 @@
         field(config.vehicles[id].name+' (대)',input);
       }
       const arrival=node('div',null,'basket-boarding');
-      const hint=node('p','영업시간 안에 오시면 배 시간이 달라져도 예약을 바꿀 필요가 없어요.');
+      const hint=node('p','차량을 미리 준비할 수 있도록 대략적인 시간을 골라 주세요. 배 시간이 달라져도 예약 변경 없이 영업시간 안에 편하게 오세요.');
       hint.id='basket-boarding-help';
       arrival.append(hint);
-      const boarding=api.boardingField(arrival,'basket',entry.ferryTime||'');
+      const boarding=api.boardingField(arrival,'basket',entry.ferryTime);
       const detail=node('p');detail.setAttribute('role','status');
       function update(){
         const raw=Object.fromEntries(models.map(id=>[id,fieldsById[id].valueAsNumber]));
@@ -193,7 +193,7 @@
     }
     function add(plan){
       const q=quote(plan);
-      if(!q)return;
+      if(!q||!api.validBoarding(plan.ferryTime))return;
       const row=planRow(q.day,q.quantities,plan.ferryTime);
       editing=null;
       restore();

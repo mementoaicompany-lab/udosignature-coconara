@@ -12,11 +12,17 @@
 <template id="boarding-template">
   <div class="boarding-time">
     <label>[[icon:ship]] 하우목동항행 배 탑승 예상 시각 <small>필수</small></label>
-    <div>
-      <input type="time" required autocomplete="off" placeholder="예) 10:30">
-      <button type="button" aria-pressed="false">[[icon:check]] 아직 미정</button>
+    <div class="boarding-pick">
+      <select required autocomplete="off">
+        <option value="" selected disabled hidden>대략적인 시간을 골라 주세요</option>
+      </select>
+      [[icon:chevron-down]]
     </div>
-    <p class="boarding-error" role="alert" hidden>배에 타실 예상 시각을 입력하거나 ‘아직 미정’을 선택해 주세요.</p>
+    <p class="boarding-error" role="alert" hidden>배에 타실 시간과 가장 가까운 시각을 골라 주세요.</p>
+    <div class="boarding-route">
+      <b>정시</b><span>매시 정각에 출발해요.</span>
+      <b>30분</b><span>승선 정원이 차면 추가로 출항할 수 있어요.</span>
+    </div>
   </div>
 </template>
 <dialog id="rental-basket" class="rental-sheet" aria-labelledby="basket-title" aria-describedby="basket-notice">

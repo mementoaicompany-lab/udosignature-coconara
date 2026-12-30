@@ -30,9 +30,8 @@
         </div>
         <div class="booking-days" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
         <div id="booking-grid" role="group" aria-labelledby="booking-date-title booking-month-label"></div>
-        <p class="booking-note" id="booking-calendar-note">한국시간 기준 · 실시간 잔여 대수는 표시되지 않아요.</p>
         <div id="booking-boarding">
-          <p id="booking-boarding-help">성산항에서 배에 타실 시간을 대략 알려 주세요. 예약이 확정되면 차량을 미리 확보해 둬요. 배 시간이 달라져도 예약 변경 없이 당일 영업시간 안에 오시면 돼요.</p>
+          <p id="booking-boarding-help">성산항에서 배에 타실 시간을 대략 알려 주시면, 도착하실 때에 맞춰 차량을 미리 준비해 둘게요.<br>배 시간이 달라져도 괜찮아요. 예약 변경 없이 당일 영업시간 안에 편하게 오세요.</p>
           <p><strong>승선 전 하우목동항행인지 꼭 확인해 주세요.</strong> 천진항에 내리면 매장까지 더 걸려요. <a href="https://guide.udosignature.com/" target="_blank" rel="noopener noreferrer">배 시간표와 매장 위치 [[icon:arrow-up-right]]</a></p>
         </div>
         <div class="booking-postcard">
@@ -72,16 +71,22 @@
             <div class="booking-limit"><b>탑승 제한</b><span></span></div>
           </div>
         </template>
-        <p id="booking-terms" class="booking-note"></p>
+        <div id="coco-offer" hidden>
+          <b><svg aria-hidden="true" viewBox="0 0 24 22" width="22" height="20" fill="currentColor">
+            <path d="M9 2Q10 11 18 12Q10 13 9 22Q8 13 0 12Q8 11 9 2Z"/>
+            <path d="M19 0Q19.5 4.5 24 5Q19.5 5.5 19 10Q18.5 5.5 14 5Q18.5 4.5 19 0Z"/>
+          </svg>기간 한정 특가</b>
+          <time></time>
+        </div>
         <a class="check-limits" href="#ride-rules">전 차종 공통 탑승 제한 확인 [[icon:chevron-right]]</a>
         <div class="booking-receipt">
           <div id="booking-total" role="status" aria-atomic="true">
             <p id="booking-error" tabindex="-1" hidden></p>
             <div id="booking-estimate">
               <div class="booking-line booking-trip"><b id="booking-date"></b><span id="booking-count"></span></div>
-              <div class="booking-line booking-boarding-line"><span>하우목동항행 배 탑승 예상</span><button id="booking-ferry" type="button" aria-label="하우목동항행 배 탑승 예상 시각 입력"></button></div>
+              <div class="booking-line booking-boarding-line"><span>하우목동항행 배 탑승 예상</span><button id="booking-ferry" type="button" aria-label="하우목동항행 배 탑승 예상 시각 선택"></button></div>
               <div class="booking-line" id="booking-base"><span>정상가 합계</span><s id="book-regular"></s></div>
-              <div class="booking-line" id="booking-discount"><span>한정 할인 <b id="booking-percent"></b></span><b id="book-saving"></b></div>
+              <div class="booking-line" id="booking-discount"><span>선착순 할인 <b id="booking-percent"></b></span><b id="book-saving"></b></div>
               <div class="booking-line booking-final"><b id="booking-amount-label"></b><strong id="book-amount"></strong></div>
             </div>
           </div>
@@ -113,7 +118,7 @@
         <p id="review-cars"></p>
         <div class="booking-receipt">
           <div class="booking-line" id="review-base"><span>정상가 합계</span><s id="review-regular"></s></div>
-          <div class="booking-line" id="review-discount"><span>한정 할인</span><b id="review-saving"></b></div>
+          <div class="booking-line" id="review-discount"><span>선착순 할인</span><b id="review-saving"></b></div>
           <div class="booking-line booking-final"><b id="review-amount-label"></b><strong id="review-amount"></strong></div>
           <p class="booking-note" id="review-limit">선착순 할인 수량이 소진되면 정상가가 적용돼요.</p>
         </div>

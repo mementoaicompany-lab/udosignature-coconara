@@ -18,6 +18,11 @@ try {
   assert.ok(all.length >= 26);
   assert.equal(new Set(all).size, all.length);
   assert.equal(all.length, schema.length);
+  const boarding=q('#faq-time p').textContent;
+  assert.match(boarding,/하우목동항/);
+  assert.match(boarding,/예상|대략|가까운/);
+  assert.doesNotMatch(boarding,/아직 미정|미정[’”']?\s*(?:을|도)\s*(?:선택|고르|고를)/);
+  assert.match(q('#faq-late p').textContent,/영업시간|운영시간/);
   all.forEach((id, i) => {
     assert.equal(q('#faq-' + id + ' summary').textContent, schema[i].name);
     assert.equal(q('#faq-' + id + ' p').textContent, schema[i].acceptedAnswer.text);

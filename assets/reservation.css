@@ -136,24 +136,25 @@ html:has(.rental-sheet[open]){overflow:hidden}
 .boarding-time label {display:flex;align-items:center;gap:6px;color:var(--plum);font-weight:800;line-height:1.4;font-size:clamp(15px,1.5vw,17px)}
 .boarding-time label svg,.boarding-time small {color:var(--jam)}
 .boarding-time small {font-size:12px;white-space:nowrap}
-.boarding-time>div {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-.boarding-time :is(input,button) {
-  border-radius:11px;border:1px solid #deced7;background:white;font-size:16px;
-  font-weight:800;min-width:0;min-height:44px;color:var(--plum);
+.boarding-pick {position:relative;min-width:0}
+.boarding-pick select {
+  appearance:none;cursor:pointer;width:100%;min-height:46px;min-width:0;
+  padding:8px 35px 8px 12px;border:1px solid #deced7;border-radius:11px;
+  background:white;color:var(--plum);font:inherit;font-size:16px;font-weight:800;
 }
-.boarding-time input {padding:4px 10px;width:100%}
-.boarding-time button {display:flex;gap:5px;align-items:center;padding-inline:14px;font-size:15px}
-.boarding-time button svg {opacity:.35}
-.boarding-time button[aria-pressed=true] {background:var(--petal);color:var(--jam);border-color:currentColor}
-.boarding-time button[aria-pressed=true] svg {opacity:1;stroke-width:3}
-.boarding-time input[aria-invalid=true] {border-color:var(--jam)}
+.boarding-pick select:invalid {font-weight:500;color:var(--quiet)}
+.boarding-pick select[aria-invalid=true] {border-color:var(--jam)}
+.boarding-pick select:focus-visible {outline:3px solid var(--focus);outline-offset:2px}
+.boarding-pick svg {position:absolute;right:11px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--jam)}
+.boarding-route {
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 9px;
+  font-size:14px;line-height:1.5;color:var(--quiet);word-break:keep-all;
+}
+.boarding-route b {color:var(--jam);text-align:center}
 .boarding-error {color:var(--jam);font-size:14px;font-weight:800}
 .basket-boarding {margin-top:16px}
 #basket-boarding-help {color:var(--quiet);font-size:14px;margin-top:8px}
 .basket-ferry {display:block;margin-top:3px}
-@media(max-width:360px) {
-  .boarding-time button {padding-inline:9px;font-size:14px}
-}
 
 /* The basket editor accepts one date and a quantity for each vehicle. */
 #rental-basket .basket-fields {grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}

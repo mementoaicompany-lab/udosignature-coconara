@@ -1,7 +1,7 @@
 // Run after build.py with the same jsdom environment as check-booking.cjs.
 'use strict';
 const assert = require('node:assert/strict');
-const {page,close} = require('./check-booking.cjs');
+const {page,close,checkBoarding} = require('./check-booking.cjs');
 const hash = '#desk-preview=2027-01-21,2,0,3';
 const raw = JSON.stringify([{day:'2027-02-20',quantities:{coco:1}}]);
 const route = (w,to) => {
@@ -36,11 +36,15 @@ async function run() {
   assert.match(q('#booking-count').textContent,/총 5대/);
   assert.ok(q('#basket-add').hidden && q('#basket-open').disabled);
   assert.equal(q('#booking-reserve').disabled,false);
-  change('#booking-ferry-time','10:15');
+  checkBoarding(q('#booking-ferry-time'));
+  click('#booking-reserve');
+  assert.ok(!q('#booking-review').open);
+  assert.equal(d.activeElement,q('#booking-ferry-time'));
+  change('#booking-ferry-time','10:30');
   click('#booking-reserve');
   assert.ok(q('#booking-review').open);
   assert.match(q('#review-cars').textContent,/코코 2대/);
-  assert.match(q('#review-ferry').textContent,/10:15/);
+  assert.match(q('#review-ferry').textContent,/10:30/);
   assert.ok(!q('#desk-review-note').hidden && q('#review-note').hidden);
   assert.ok(q('#review-add').hidden && q('#review-add').disabled);
   click('#review-add');
@@ -65,12 +69,13 @@ async function run() {
   assert.equal(q('#units-fami').value,'1');
   assert.equal(q('#booking-grid [aria-pressed=true]').dataset.day,'2026-12-21');
   assert.ok(!q('#booking-next').disabled && !q('#booking-reset').hidden);
-  change('#booking-ferry-time','09:10');
+  change('#booking-ferry-time','09:00');
   route(w,hash);
   assert.equal(q('#booking-ferry-time').value,'');
-  change('#booking-ferry-time','15:20');
+  change('#booking-ferry-time','15:30');
+  assert.match(q('#booking-ferry').textContent,/15:30/);
   route(w,'#fleet~2027-01-23~4~0~5');
-  assert.equal(q('#booking-ferry-time').value,'09:10');
+  assert.equal(q('#booking-ferry-time').value,'09:00');
   assert.equal(q('#units-fami').value,'4');
   assert.equal(q('#units-coco').value,'5');
   assert.equal(q('#units-open').max,'99');
@@ -80,14 +85,17 @@ async function run() {
     route(w,'#desk-preview='+suffix);
     assert.ok(q('#desk-preview').hidden);
   }
+  route(w,'#desk-preview=2027-01-21,0,1,1');
+  assert.ok(q('#coco-offer').hidden && !q('#coco').classList.contains('special'));
   for (const day of ['2026-12-18','2026-12-20']) {
     route(w,'#desk-preview='+day+',1,2,3');
     assert.equal(d.querySelectorAll('#booking-grid button:enabled').length,0);
     assert.equal(d.querySelectorAll('#booking-options input:enabled').length,0);
+    assert.ok(q('#coco-offer').hidden);
     assert.ok(q('#booking-reserve').disabled);
   }
   route(w,hash);
-  click('#booking-boarding button');
+  change('#booking-ferry-time','16:00');
   click('#booking-reserve');
   assert.ok(q('#booking-review').open);
   time('2027-01-21T15:00:00Z');

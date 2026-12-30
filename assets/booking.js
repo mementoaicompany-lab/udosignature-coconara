@@ -186,6 +186,19 @@
       controls[id] = {tick,field,minus,plus,stock:row.querySelector('.desk-stock'),normal:row.querySelector('s'),actual:row.querySelector('strong')};
       el(id).append(row);
     }
+    const coco = el('coco'), offer = el('coco-offer');
+    coco.querySelector('.booking-option').prepend(offer);
+    const through = offer.querySelector('time');
+    through.dateTime = config.discountEnd;
+    through.textContent = config.discountEnd.replaceAll('-','.')+' 이용분까지';
+    // Start the short flourish when it can be seen, including below the mobile calendar.
+    if (window.IntersectionObserver) {
+      const visible = new IntersectionObserver(([entry]) => {
+        coco.classList.toggle('in-view',entry.intersectionRatio >= 0.35);
+      }, {threshold:0.35});
+      visible.observe(coco);
+      window.udoPage?.dispose(() => visible.disconnect());
+    } else coco.classList.add('in-view');
     const setDay = calendar(api, chosen => {
       day = chosen; setDay(day); render();
     }, () => desk?.day);
@@ -197,9 +210,9 @@
       el(section+'date').textContent = label(q.day);
       el(section+'count').textContent = '총 '+q.drivers+'대 · 운전자 '+q.drivers+'명 필요';
       const ferry = el(section+'ferry'), time = boarding.value();
-      ferry.textContent = time === null ? '시각 입력' : api.boardingLabel(time);
+      ferry.textContent = time === null ? '시각 선택' : api.boardingLabel(time);
       if (section === 'booking-') {
-        const action = time === null ? '입력' : '수정, 현재 '+ferry.textContent;
+        const action = time === null ? '선택' : '수정, 현재 '+ferry.textContent;
         ferry.setAttribute('aria-label','하우목동항행 배 탑승 예상 시각 '+action);
       }
       el(section+'discount').hidden = el(section+'base').hidden = !q.saving;
@@ -244,10 +257,11 @@
       const changed = review.open && q?.link !== active?.link;
       if (changed) closeReview();
       active = q;
-      el('booking-terms').textContent = '1대 기준 · 할인은 선착순 한정 수량이에요.' +
-        (unit('coco',day) < config.vehicles.coco.regular
-          ? ' 코코 할인은 '+config.discountEnd.replaceAll('-','.')+' 이용분까지예요.'
-          : ' 이 날짜는 코코 정상가가 적용돼요.');
+      const special = !controls.coco.tick.disabled && !controls.coco.normal.hidden && validDay(day);
+      offer.hidden = !special;
+      coco.classList.toggle('special',special);
+      if (special) controls.coco.tick.setAttribute('aria-label',
+        '코코 선택, 기간 한정 특가 1대 '+controls.coco.actual.textContent+', '+through.textContent);
       reserve.disabled = !q;
       add.disabled = !!desk || !q;
       el('booking-estimate').hidden = !q;
@@ -267,7 +281,6 @@
       el('booking-percent').textContent = (Number.isInteger(percent) ? '' : '약 ') + Math.round(percent) + '%';
       if (shared && location.hash !== new URL(q.link).hash) history.replaceState(history.state,'',new URL(q.link).hash);
     }
-    const calendarNote = el('booking-calendar-note').textContent;
     function switchPreview(next) {
       const enabled = !!next;
       closeReview();
@@ -292,7 +305,6 @@
       }
       el('desk-preview').hidden = el('desk-note').hidden = el('desk-review-note').hidden = !enabled;
       el('booking-note').hidden = el('review-note').hidden = enabled;
-      el('booking-calendar-note').textContent = enabled ? '다른 이용일은 관리자에서 선택해 주세요.' : calendarNote;
       reserve.querySelector('span').textContent = enabled ? '연습용 예약 내용 확인' : '예약하기';
       reserve.setAttribute('aria-describedby',enabled ? 'desk-note' : 'booking-note');
       review.setAttribute('aria-describedby',enabled ? 'desk-review-note' : 'review-note');

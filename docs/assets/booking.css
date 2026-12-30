@@ -51,7 +51,6 @@
 #booking-grid button:disabled {color:#b8afb4;cursor:default}
 #booking-grid button:disabled:has(small) {color:#79656d;background:#f5f1f4}
 #booking-grid button[aria-pressed=true] {background:var(--jam);color:white}
-.booking-calendar .booking-note {border-top:1px solid var(--line);padding-top:14px;text-align:center}
 #booking-boarding {margin-top:18px;border-top:1px dashed var(--booking-rule);padding-top:16px}
 #booking-boarding>p {color:var(--quiet);font-size:14px;margin-top:8px;line-height:1.55}
 #booking-boarding strong {color:var(--plum)}
@@ -327,4 +326,79 @@
   .booking-alert p svg {width:24px;height:24px}
   .booking-limit {gap:7px}
   .booking-choose {min-height:92px}
+}
+
+/* The ticket, illustration and price spring in two beats. The controls stay put. */
+#coco.special .booking-option {
+  position:relative;isolation:isolate;
+  background:linear-gradient(110deg,#fffae8 0%,#fffdf6 54%,#fff8f3);
+  border-color:#efac33;
+}
+#coco.special .booking-option:has(:checked) {background:#fff4f7;border-color:var(--jam)}
+#coco.special .booking-option::before {
+  content:"";position:absolute;inset:-1px;pointer-events:none;
+  border-radius:inherit;border:2px solid #ffb01d;opacity:0;z-index:-1;
+}
+#coco-offer {
+  display:flex;align-items:center;gap:10px;grid-column:1/-1;
+  padding:9px 0 1px;font-weight:800;line-height:1.3;color:#80522b;
+}
+#coco-offer b {
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 15px 4px 9px;background:#ffda59;color:#582415;
+  border-radius:7px 0 0 7px;font-size:14px;transform-origin:20% 75%;
+  clip-path:polygon(0 0,100% 0,calc(100% - 6px) 50%,100% 100%,0 100%);
+}
+#coco-offer svg {color:#b42952;width:18px;height:18px}
+#coco-offer time {font-size:13px}
+#coco.special .booking-unit strong {
+  position:relative;width:max-content;transform-origin:left bottom;
+  background:linear-gradient(transparent 67%,#ffe48e 67% 97%,transparent 97%);
+}
+#coco.special .booking-unit strong::before,#coco.special .booking-unit strong::after {
+  content:"";position:absolute;pointer-events:none;top:-5px;right:-9px;
+  width:11px;height:14px;background:#ffaf10;
+  clip-path:polygon(50% 0,64% 34%,100% 50%,65% 63%,50% 100%,35% 63%,0 50%,36% 34%);
+}
+#coco.special .booking-unit strong::after {top:7px;right:-14px;width:6px;height:8px;background:#d8496d}
+#coco.special .booking-limit {border-color:#ead0a3}
+@media(max-width:365px) {
+  #coco-offer {gap:6px}
+  #coco-offer time {font-size:12px}
+  #coco-offer b {font-size:13px;padding-inline:6px 12px}
+}
+@media(max-width:365px),(min-width:876px) and (max-width:1120px) {
+  #coco.special .booking-unit strong::before {right:-3px;top:-9px;width:8px;height:10px}
+  #coco.special .booking-unit strong::after {display:none}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #coco.special.in-view:not(:has(:checked)) {
+    --coco-beat:2.3s ease-in-out 2;
+  }
+  #coco.special .booking-option::before {animation:var(--coco-beat) coco-ring}
+  #coco.special #coco-offer b {animation:var(--coco-beat) coco-pop}
+  #coco.special .booking-unit strong {animation:var(--coco-beat) .12s coco-pop}
+  #coco.special .booking-unit strong::before {animation:var(--coco-beat) .14s coco-star}
+  #coco.special .booking-unit strong::after {animation:var(--coco-beat) .26s coco-star}
+  #coco.special .booking-choose:not(:has(:checked)) .ride-frame {animation:var(--coco-beat) .04s coco-hop}
+  @keyframes coco-ring {
+    0%,38%,100% {opacity:0;transform:scale(1)}
+    9%,23% {opacity:.95;transform:translateY(-2px) scale(1.012,1.03)}
+    16% {opacity:.42;transform:scale(1)}
+  }
+  @keyframes coco-pop {
+    0%,17%,36%,100% {transform:none}
+    9% {transform:translateY(-3px) scale(1.07) rotate(-2deg)}
+    25% {transform:translateY(-2px) scale(1.04) rotate(1deg)}
+  }
+  @keyframes coco-star {
+    0%,36%,100% {transform:none}
+    10%,26% {transform:translate(2px,-3px) rotate(35deg) scale(1.35)}
+    17% {transform:scale(.2)}
+  }
+  @keyframes coco-hop {
+    0%,17%,35%,100% {transform:none}
+    9% {transform:translateY(-6px) rotate(-6deg)}
+    25% {transform:translateY(-3px) rotate(-3deg)}
+  }
 }

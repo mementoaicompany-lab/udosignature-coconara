@@ -9,6 +9,21 @@ const read=name=>fs.readFileSync(path.resolve(__dirname,'../docs',name),'utf8');
 const key='coconara:plans:v1';
 const windows=[];
 function close(){for (const w of windows) w.close();}
+function checkBoarding(select, selected=''){
+  const times=['09:00','09:30','10:00','10:30','11:00','11:30','12:00','12:30',
+    '13:00','13:30','14:00','14:30','15:00','15:30','16:00'];
+  assert.equal(select.tagName,'SELECT');
+  assert.ok(select.required && !select.multiple && !select.disabled);
+  assert.equal(select.value,selected);
+  assert.deepEqual([...select.options].map(o=>o.value),['',...times]);
+  assert.ok(select.options[0].disabled);
+  assert.ok([...select.options].slice(1).every(o=>!o.disabled));
+  for (const o of [...select.options].slice(1)) {
+    assert.equal(o.textContent,o.value+(o.value.endsWith(':00')?' · 정시 출항':' · 추가 출항 가능'));
+  }
+  assert.ok(select.labels.length);
+  assert.equal(select.validity.valueMissing,!selected);
+}
 function page({route='reservation/',hash='',raw,mode,now='2026-12-19T14:59:59Z'}={}){
   const {window:w}=new JSDOM(read(route+'index.html'),{
     url:'https://coconara.udosignature.com/'+route+hash,pretendToBeVisual:true,runScripts:'outside-only'
@@ -17,7 +32,12 @@ function page({route='reservation/',hash='',raw,mode,now='2026-12-19T14:59:59Z'}
   const d=w.document;
   const q=s=>{const el=d.querySelector(s);assert.ok(el,'missing '+s);return el;};
   const click=s=>q(s).click();
-  const change=(s,v)=>{const el=q(s);el.value=v;el.dispatchEvent(new w.Event('input',{bubbles:true}));};
+  const change=(s,v)=>{
+    const el=q(s);
+    el.value=v;
+    el.dispatchEvent(new w.Event('input',{bubbles:true}));
+    if(el.tagName==='SELECT')el.dispatchEvent(new w.Event('change',{bubbles:true}));
+  };
   const time=stamp=>{w.Date.now=()=>Date.parse(stamp);w.dispatchEvent(new w.Event('pageshow'));};
   w.Date.now=()=>Date.parse(now);
   w.HTMLElement.prototype.scrollIntoView=function(){};
@@ -47,12 +67,15 @@ function page({route='reservation/',hash='',raw,mode,now='2026-12-19T14:59:59Z'}
   const saved=()=>w.localStorage.getItem(key);
   return {w,d,q,click,change,count,saved,time,tool};
 }
-module.exports={page,close,key};
+module.exports={page,close,key,checkBoarding};
 async function run(){
   const {w,d,q,click,change,tool,time}=page();
   const date=day=>'#booking-grid [data-day="'+day+'"]';
   assert.equal(q('#booking').hidden,false);
   assert.equal(q('#booking-fallback').hidden,true);
+  assert.equal(d.querySelector('#booking-calendar-note, #booking-boarding input[type=time]'),null);
+  assert.doesNotMatch(q('#booking-boarding').textContent,/아직 미정/);
+  checkBoarding(q('#booking-ferry-time'));
   const info=JSON.parse(q('#rental-data').textContent);
   for (const [id,vehicle] of Object.entries(info.vehicles)) {
     const note=q('#'+id+' .booking-limit');
@@ -112,6 +135,12 @@ async function run(){
   click('#coco [data-step="1"]');
   click('#coco [data-step="1"]');
   assert.equal(q('#units-coco').value,'2');
+  assert.equal(d.querySelector('#booking-terms'),null);
+  assert.equal(d.querySelectorAll('#booking-options .special').length,1);
+  assert.ok(!q('#coco.special #coco-offer').hidden);
+  assert.equal(q('#coco-offer time').dateTime,info.discountEnd);
+  assert.match(q('#coco-offer').textContent,/기간 한정 특가/);
+  assert.equal(q('#coco strong').textContent,'20,000원');
   assert.ok(q('#book-coco').checked);
   assert.equal(q('#booking').dataset.preview,'coco');
   assert.match(q('#coco img').src,/pink-coco-journey/);
@@ -127,12 +156,15 @@ async function run(){
   assert.ok(!review.open);
   assert.equal(d.activeElement,q('#booking-ferry-time'));
   assert.equal(q('#booking-boarding-error').hidden,false);
-  click('#booking-boarding button');
-  assert.equal(q('#booking-boarding button').getAttribute('aria-pressed'),'true');
-  assert.equal(q('#booking-ferry').textContent,'아직 미정');
+  change('#booking-ferry-time','10:15');
+  click('#booking-reserve');
+  assert.ok(!review.open);
+  change('#booking-ferry-time','09:00');
+  assert.equal(q('#booking-boarding-error').hidden,true);
+  assert.match(q('#booking-ferry').textContent,/09:00/);
   click('#booking-reserve');
   assert.ok(review.open);
-  assert.equal(q('#review-ferry').textContent,'아직 미정');
+  assert.match(q('#review-ferry').textContent,/09:00/);
   assert.equal(d.activeElement,q('#booking-review .sheet-close'));
   assert.match(q('#review-note').textContent,/예약 준비 중/);
   assert.equal(q('#review-date').textContent,'2027년 2월 28일 (일)');
@@ -149,6 +181,8 @@ async function run(){
   click('#booking-next');click(date('2027-03-01'));
   assert.equal(q('#book-amount').textContent,'120,000원');
   assert.ok(q('#coco s').hidden);
+  assert.ok(q('#coco-offer').hidden && !q('#coco').classList.contains('special'));
+  assert.equal(q('#coco strong').textContent,'30,000원');
   click('#book-open');click('#book-fami');
   assert.ok(q('#booking-discount').hidden);
   assert.equal(q('#book-amount').textContent,'60,000원');
@@ -166,13 +200,16 @@ async function run(){
   }
   change('#units-open','3');
   assert.equal(q('#book-amount').textContent,'90,000원');
+  change('#booking-ferry-time','16:00');
+  assert.equal(q('#book-amount').textContent,'90,000원');
   click('#booking-reserve');
+  assert.match(q('#review-ferry').textContent,/16:00/);
   assert.ok(!q('#review-discount').hidden);
   assert.equal(q('#review-cars').textContent,'오픈카 3대');
   assert.equal(q('#review-saving').textContent,'−30,000원');
   click('#review-add');
   assert.ok(!review.open && q('#rental-basket').open);
-  assert.deepEqual(JSON.parse(w.localStorage.getItem(key)),[{day:'2027-03-01',quantities:{open:3}}]);
+  assert.deepEqual(JSON.parse(w.localStorage.getItem(key)),[{day:'2027-03-01',quantities:{open:3},ferryTime:'16:00'}]);
   click('#rental-basket .sheet-close');
   assert.equal(d.activeElement,q('#booking-reserve'));
   assert.equal(tool.name,'compare_udo_rentals');

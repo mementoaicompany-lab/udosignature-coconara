@@ -15,34 +15,40 @@
     return y + '년 ' + m + '월 ' + d + '일 (' + '일월화수목금토'[new Date(day).getUTCDay()] + ')';
   }
 
-  // The estimate helps the shop plan arrivals. It never changes the daily
-  // vehicle count, price or shared quote URL. Legacy carts have no time.
-  const validBoarding = time => typeof time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
-  const boardingLabel = time => validBoarding(time) ? time+'쯤' : '아직 미정';
+  // A planning estimate, never a booking slot or part of a shared quote.
+  const boardingTimes = Array.from({length:15}, (_,i) =>
+    String(9 + Math.floor(i/2)).padStart(2,'0') + (i%2 ? ':30' : ':00'));
+  const validBoarding = time => boardingTimes.includes(time);
+  const boardingLabel = time => validBoarding(time) ? time+'쯤' : '시각 선택 필요';
   function boardingField(parent, prefix, initial) {
     const field = document.getElementById('boarding-template').content.firstElementChild.cloneNode(true);
-    const input = field.querySelector('input'), undecided = field.querySelector('button');
+    const input = field.querySelector('select');
     const error = field.querySelector('.boarding-error');
+    const route = field.querySelector('.boarding-route');
     input.id = prefix+'-ferry-time';
     field.querySelector('label').htmlFor = input.id;
     error.id = prefix+'-boarding-error';
-    const help = prefix+'-boarding-help';
-    undecided.setAttribute('aria-label','하우목동항행 배 탑승 예상 시각 아직 미정');
+    route.id = prefix+'-boarding-route';
+    const help = route.id+' '+prefix+'-boarding-help';
+    input.setAttribute('aria-describedby',help);
+    for (const time of boardingTimes) {
+      const note = time.endsWith(':00') ? '정시 출항' : '추가 출항 가능';
+      input.append(new Option(time+' · '+note,time));
+    }
+    if (validBoarding(initial)) input.value = initial;
     parent.prepend(field);
-    function chooseUnknown(unknown) {
-      input.required = !unknown;
-      undecided.setAttribute('aria-pressed',String(unknown));
-      if (unknown) input.value = '';
+    function clearError() {
       input.removeAttribute('aria-invalid');
       input.setAttribute('aria-describedby',help);
       error.hidden = true;
     }
+    input.addEventListener('change',clearError);
+    input.addEventListener('input',clearError);
     const focus = () => {
       field.scrollIntoView({block:'center'});
       input.focus({preventScroll:true});
     };
-    // null = awaiting a choice, '' = explicitly undecided.
-    const value = () => !input.required ? '' : validBoarding(input.value) ? input.value : null;
+    const value = () => validBoarding(input.value) ? input.value : null;
     function validate() {
       if (value() !== null) return true;
       error.hidden = false;
@@ -51,13 +57,6 @@
       focus();
       return false;
     }
-    if (validBoarding(initial)) input.value = initial;
-    chooseUnknown(initial === '');
-    input.addEventListener('input',() => chooseUnknown(false));
-    undecided.onclick = () => {
-      chooseUnknown(input.required);
-      field.dispatchEvent(new Event('input',{bubbles:true}));
-    };
     return {field,value,validate,focus};
   }
 
