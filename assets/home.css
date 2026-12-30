@@ -412,44 +412,233 @@ html:has(#cinema[open]){overflow:hidden}
 .reel-seek::-webkit-slider-thumb{appearance:none;background:#fff;border-radius:50%;width:14px;height:14px}
 .reel-seek::-moz-range-thumb{background:#fff;border:none;border-radius:50%;width:14px;height:14px}
 .running:not(.show-controls) .reel-controls:not(:focus-within):not(:hover){opacity:0;pointer-events:none}
-.island-day{background:#fffaf3;color:var(--plum);padding:clamp(40px,5vw,76px) 0}
-.day-heading{font:400 clamp(29px,3.4vw,50px)/1.25 var(--display);letter-spacing:-.05em}
-.day-heading em{font-style:normal;color:var(--jam)}
-.day-route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;gap:4%;list-style:none;margin:clamp(28px,3.4vw,49px) 0 0;padding:0}
-.day-route:before{content:"";position:absolute;height:2px;inset:6px 0 auto;background:repeating-linear-gradient(90deg,#ce9b8b 0 6px,transparent 6px 13px);transform-origin:left}
-.day-route li{position:relative;padding-top:32px}
-.day-route li:before{content:"";width:14px;height:14px;background:#fffaf3;border:4px solid var(--jam);border-radius:50%;position:absolute;left:0;top:0;box-shadow:0 0 0 5px #fffaf3}
-.day-route strong{display:block;color:var(--jam);font:800 clamp(26px,2.45vw,36px)/1.35 Manrope,IslandText,sans-serif;letter-spacing:-.06em}
-.day-route h3{font-size:clamp(18px,1.6vw,24px);margin:10px 0}
-.day-route p{font-size:16px;color:var(--soft);text-wrap:pretty;line-height:1.6}
-.day-route li:nth-child(2){--i:1}
-.day-route li:nth-child(3){--i:2}
-.day-route li:nth-child(4){--i:3}
-@media(prefers-reduced-motion:no-preference){
- .reel-controls{transition:opacity .24s}
- .arriving .day-route:before{animation:drive-rule 1.18s cubic-bezier(.28,.5,.24,1) both}
- .arriving .day-route li{animation:drive-stop .52s calc(var(--i,0) * .13s) cubic-bezier(.18,.82,.35,1.1) backwards}
- @keyframes drive-rule{from{transform:scaleX(0)}}
- @keyframes drive-stop{from{transform:translateY(22px);opacity:.15}}
-}
-@media(max-width:890px){
- .day-route{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 32px}
- .day-route:before{display:none}
- .day-route li{padding-top:14px;border-top:1px dashed #d3b6ac}
- .day-route li:before{top:-7px}
-}
+@media(prefers-reduced-motion:no-preference){.reel-controls{transition:opacity .24s}}
 @media(max-width:600px){
  .reel-controls{gap:3px;padding:12px 6px 2px}
  .reel-controls button{width:44px}
  .reel-time{font-size:11px;margin:0 4px}
  .reel-seek{margin-right:6px}
- .day-heading em{display:block}
- .day-route{grid-template-columns:100%;gap:0}
- .day-route li{border:none;padding:0 0 24px 24px}
- .day-route li:before{top:10px;z-index:2}
- .day-route li:not(:last-child):after{content:"";position:absolute;top:18px;bottom:-10px;left:6px;border-left:2px dotted #d3b6ac}
- .day-route li:last-child{padding-bottom:0}
- .day-route strong{font-size:22px;display:inline-block;line-height:34px}
- .day-route h3{display:inline;font-size:16px;margin-inline-start:6px}
- .day-route p{font-size:15px;margin-top:5px}
 }
+
+/* A short trip from the ferry to the discount tickets. */
+.island-day{
+ --sand:#fff9ef;--day-gap:clamp(20px,2.2vw,34px);
+ color:var(--plum);background:var(--sand);position:relative;overflow:clip;
+ padding:clamp(42px,4.1vw,66px) 0 clamp(44px,4.6vw,72px);
+}
+.day-intro{position:relative;display:flex;align-items:center;justify-content:center}
+.day-heading{scroll-margin-top:clamp(28px,3vw,48px);font:400 clamp(32px,3.6vw,52px)/1.25 var(--display);letter-spacing:-.05em;text-align:center}
+.day-heading em{position:relative;display:inline-block;isolation:isolate;font-style:normal;color:var(--jam);transform-origin:42% 75%}
+.day-heading svg{position:absolute;inset:-2% -1% auto;width:102%;height:100%;overflow:visible;z-index:-1}
+.day-shout,.day-swipe{transform-box:fill-box;transform-origin:left bottom}
+.day-replay{
+ position:absolute;right:0;width:44px;height:44px;border-radius:50%;color:var(--jam);display:grid;place-items:center;
+ border:1.5px solid #efbfbe;background:#fffcf8;
+}
+.day-replay:is(:hover,:focus-visible){background:#ffe3e7;border-color:#de85a1}
+.day-replay:active{background:#ffcdda}
+.day-route{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--day-gap);
+ list-style:none;margin:clamp(26px,2.6vw,41px) 0 0;padding:0;text-align:center;
+}
+.day-route li{--shine:#ffdf84;--spot:#ffc367;isolation:isolate}
+.day-route li:nth-child(2){--shine:#93f0e1;--spot:#2ecbb0}
+.day-route li:nth-child(3){--shine:#ffdf79;--spot:#ffb424}
+.day-route li:nth-child(4){--shine:#ffadcb;--spot:#ff79ab}
+.day-scene{display:grid;place-items:center;position:relative;isolation:isolate;height:clamp(126px,10.3vw,154px)}
+.day-scene:before{
+ content:"";position:absolute;height:89%;aspect-ratio:1.18;z-index:-1;border-radius:50%;transform:rotate(-12deg);
+ background:radial-gradient(circle,var(--spot) 1.3px,transparent 1.5px) 50%/7px 7px;opacity:.57;
+ mask-image:radial-gradient(ellipse,black 60%,transparent 72%);
+}
+.day-art{height:100%;position:absolute;aspect-ratio:200/152;overflow:visible;color:#42293a}
+.day-link{
+ position:absolute;width:calc(100% + var(--day-gap));left:50%;height:83%;overflow:visible;z-index:-2;
+ fill:none;stroke:#da8d95;stroke-width:2.7;stroke-linecap:round;stroke-dasharray:5 9;
+}
+.day-sticker{filter:drop-shadow(0 3px 0 #fff) drop-shadow(2px -2px 0 #fff) drop-shadow(-2px -2px 0 #fff) drop-shadow(0 5px 0 #55233522)}
+.day-art :is(.day-sticker,.day-twinkle,.day-fami,.day-bubbles,.day-pop,.day-rays,.day-shades,.day-ship,.day-ticket){
+ transform-origin:center;transform-box:fill-box;
+}
+.day-pop,.day-confetti{opacity:0}
+.day-confetti{transform-origin:center}
+.day-copy strong{
+ position:relative;display:inline-flex;align-items:baseline;isolation:isolate;margin:10px 0 0;white-space:nowrap;height:1.26em;vertical-align:top;
+ font:400 clamp(33px,2.9vw,44px)/1.15 var(--display);letter-spacing:-.05em;color:var(--jam);transform-origin:center 80%;
+}
+.day-copy b{font:800 1.14em/1 Manrope,IslandText,sans-serif;letter-spacing:-.07em}
+.day-route li:nth-child(-n+2) b{margin-left:.15em}
+.day-route li:nth-child(3) strong{padding-top:.08em}
+.day-copy strong:before{
+ content:"";position:absolute;inset:64% -6% 2%;background:var(--shine);z-index:-1;transform:rotate(-3deg);
+ clip-path:polygon(0 20%,100% 0,96% 62%,99% 89%,2% 100%,6% 68%);
+}
+.day-route h3{font-size:clamp(18px,1.6vw,24px);margin:15px 0 10px;letter-spacing:-.055em}
+.day-route p{font-size:16px;color:var(--soft);line-height:1.6;max-width:17em;margin-inline:auto;text-wrap:pretty}
+@media(max-width:960px){
+ .island-day{--day-gap:26px}
+ .day-route{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:32px}
+ .day-route li:nth-child(2) .day-link{display:none}
+ .day-scene{height:118px}
+ .day-copy strong{font-size:32px}
+ .day-route h3{margin:12px 0 7px;font-size:20px}
+}
+@media(max-width:800px){
+ .day-heading{font-size:clamp(27px,4.5vw,33px)}
+ .day-intro{justify-content:flex-start}
+}
+@media(max-width:600px){
+ .island-day{padding:34px 0 36px}
+ .day-heading{font-size:clamp(30px,8.3vw,38px);text-align:left}
+ .day-heading em{display:block;width:fit-content}
+ .day-replay{align-self:flex-start;top:4px}
+ .day-route{grid-template-columns:minmax(0,1fr);gap:23px;text-align:left;margin-top:32px}
+ .day-route li{position:relative;--art-size:clamp(87px,25.6vw,119px);display:grid;grid-template-columns:var(--art-size) minmax(0,1fr);column-gap:13px;align-items:center}
+ .day-route p{font-size:15px;line-height:1.52;margin:0;max-width:none}
+ .day-copy strong{font-size:27px;margin:0}
+ .day-copy strong:before{left:-2%}
+ .day-route h3{font-size:17px;margin:7px 0 5px}
+ .day-scene{height:auto;aspect-ratio:1;align-self:start;margin-top:5px;clip-path:inset(-30% -9% -30% -17%)}
+ .day-art{width:109%;height:auto}
+ .day-scene:before{width:95%;height:auto}
+ .day-link{display:none}
+ .day-route li:not(:last-child):after{
+   content:"";position:absolute;top:calc(var(--art-size) + 4px);bottom:-28px;left:calc(var(--art-size) / 2 - 1px);width:3px;
+   background:radial-gradient(circle,#d9989c 1.3px,transparent 1.6px) center top/3px 9px;transform-origin:top;
+ }
+}
+@media(max-width:365px){
+ .day-route li{--art-size:77px;column-gap:11px}
+ .day-route p{font-size:14px}
+ .day-route h3{font-size:16px}
+ .day-copy strong{font-size:25px}
+}
+
+/* Entry order follows the stops that are currently in view. */
+@media(prefers-reduced-motion:no-preference){
+ .day-replay svg{transition:transform .4s cubic-bezier(.2,.75,.25,1.4)}
+ .day-replay:hover svg{transform:rotate(-35deg)}
+ .day-intro.stamped em{animation:day-title .64s cubic-bezier(.22,.9,.26,1) both}
+ .stamped .day-swipe{animation:day-brush .34s .17s ease-out backwards}
+ .stamped .day-shout{animation:day-ping .65s .27s backwards}
+ .day-route .stamped{--bang:calc(var(--beat) + .22s)}
+ .stamped .day-art{animation:day-drop .7s var(--beat) both}
+ .stamped .day-scene:before{animation:day-dot .58s var(--bang) backwards}
+ .stamped .day-pop{animation:day-burst .61s var(--bang) backwards}
+ .stamped .day-twinkle{animation:day-ping .79s calc(var(--bang) + .09s) backwards}
+ .stamped .day-link{animation:day-brush .46s var(--bang) cubic-bezier(.47,0,.25,1) backwards}
+ .stamped .day-copy strong{animation:day-punch .62s calc(var(--bang) - .11s) both}
+ .stamped .day-copy strong:before{animation:day-brush .29s calc(var(--bang) + .08s) backwards}
+ .stamped .day-ship{animation:day-rock 1s var(--bang) both}
+ .stamped .day-bubbles{animation:day-foam .82s calc(var(--bang) + .03s) backwards}
+ .stamped .day-fami{animation:day-park .56s var(--beat) backwards}
+ .stamped .day-rays{animation:day-spin 1.15s var(--beat) both}
+ .stamped .day-shades{animation:day-shades .48s var(--bang) backwards}
+ .stamped .day-ticket{animation:day-snap .74s var(--beat) both}
+ .stamped:last-child .day-pop{animation-name:day-finale;animation-duration:.83s}
+ .stamped:last-child .day-copy strong{animation-name:day-bonus;animation-duration:.8s}
+ .stamped .day-late{animation-delay:calc(var(--bang) + .29s)}
+ .stamped .day-confetti{animation:day-confetti .87s calc(var(--bang) + .13s) backwards}
+ @keyframes day-confetti{
+   0%{transform:scale(.53) rotate(-16deg);opacity:0}
+   22%{transform:scale(.94) rotate(-8deg);opacity:1}
+   55%{transform:scale(1.24) rotate(2deg);opacity:1}
+   100%{transform:translateY(11%) scale(1.34) rotate(12deg);opacity:0}
+ }
+ @keyframes day-title{
+   0%{transform:translateY(-7px) scale(1.14) rotate(-4deg)}
+   25%{transform:translateY(4px) scale(1.045,.82) rotate(1deg)}
+   53%{transform:translateY(-3px) scale(.99,1.07) rotate(-1deg)}
+   78%{transform:scale(1.015,.97)}
+ }
+ @keyframes day-brush{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+ @keyframes day-ping{
+   0%{transform:scale(.2) rotate(-18deg);opacity:0}
+   30%{transform:scale(1.38) rotate(6deg);opacity:1}
+   52%{transform:scale(.82)}75%{transform:scale(1.15)}
+ }
+ @keyframes day-drop{
+   0%{transform:translateY(-10%) scale(.7) rotate(-13deg);opacity:.32}
+   16%{transform:translateY(-13%) scale(1.33) rotate(7deg);opacity:1}
+   32%{transform:translateY(6%) scale(1.1,.76) rotate(-3deg)}
+   54%{transform:translateY(-4%) scale(.94,1.12) rotate(2deg)}
+   73%{transform:translateY(1%) scale(1.035,.962) rotate(-1deg)}
+   88%{transform:translateY(-1%) scale(.99,1.02)}
+   100%{transform:none}
+ }
+ @keyframes day-dot{0%{transform:scale(.5);opacity:0}40%{transform:scale(1.32) rotate(-20deg);opacity:.85}}
+ @keyframes day-burst{
+   0%{transform:scale(.53);opacity:0}
+   17%{transform:scale(.86);opacity:1}
+   46%{transform:scale(1.15);opacity:1}
+   100%{transform:scale(1.41) rotate(6deg);opacity:0}
+ }
+ @keyframes day-finale{
+   0%{transform:scale(.72);opacity:0}
+   15%{transform:scale(1);opacity:1}
+   50%{transform:scale(1.3) rotate(7deg);opacity:1}
+   100%{transform:scale(1.6) rotate(12deg);opacity:0}
+ }
+ @keyframes day-punch{
+   0%{transform:scale(.92)}
+   20%{transform:translateY(-6px) scale(1.3) rotate(-5deg)}
+   36%{transform:translateY(3px) scale(1.13,.79) rotate(2deg)}
+   61%{transform:translateY(-1px) scale(.98,1.09) rotate(-1.5deg)}
+   84%{transform:scale(1.02,.98)}
+ }
+ @keyframes day-bonus{
+   0%{transform:scale(.9)}
+   18%{transform:translateY(-4px) scale(1.56) rotate(8deg)}
+   30%{transform:translateY(3px) scale(1.15,.78) rotate(-5deg)}
+   48%{transform:scale(1.22) rotate(-6deg)}
+   67%{transform:scale(.98) rotate(2deg)}
+   82%{transform:scale(1.07) rotate(-2deg)}
+ }
+ @keyframes day-rock{
+   0%{transform:rotate(-8deg)}
+   28%{transform:translateY(-6px) rotate(7deg)}
+   58%{transform:translateY(2px) rotate(-4deg)}
+   83%{transform:translateY(-2px) rotate(1.5deg)}
+ }
+ @keyframes day-park{
+   0%{transform:translateX(-27%) rotate(-8deg)}
+   42%{transform:translateX(6%) rotate(4deg)}
+   72%{transform:translateX(-3%) rotate(-2deg)}
+ }
+ @keyframes day-foam{
+   from{transform:translate(12px,24px) scale(.12);opacity:0}
+   45%{transform:translate(-5px,-10px) scale(1.2);opacity:1}
+   68%{transform:translateY(3px) scale(.92)}
+ }
+ @keyframes day-spin{from{transform:rotate(-140deg)}70%{transform:rotate(12deg)}}
+ @keyframes day-shades{
+   from{transform:translateY(-22px) rotate(11deg)}
+   50%{transform:translateY(4px) rotate(-5deg)}
+   75%{transform:translateY(-2px) rotate(2deg)}
+ }
+ @keyframes day-snap{
+   from{transform:rotate(-18deg) scale(.8)}
+   33%{transform:rotate(11deg) scale(1.13)}
+   57%{transform:rotate(-8deg) scale(.97)}
+   79%{transform:rotate(4deg)}
+ }
+
+}
+@media(max-width:600px) and (prefers-reduced-motion:no-preference){
+ .day-route .stamped .day-pop{animation-name:day-burst}
+ .day-route .stamped .day-art{animation-name:day-mobile-drop}
+ @keyframes day-mobile-drop{
+   0%{transform:translateY(-10%) scale(.7) rotate(-13deg);opacity:.32}
+   16%{transform:translateY(-13%) scale(1.16) rotate(7deg);opacity:1}
+   32%{transform:translateY(6%) scale(1.03,.8) rotate(-3deg)}
+   54%{transform:translateY(-4%) scale(.94,1.09) rotate(2deg)}
+   73%{transform:translateY(1%) scale(1.02,.97) rotate(-1deg)}
+ }
+ .day-route .stamped:not(:last-child):after{animation:day-trail .45s var(--bang) backwards}
+ @keyframes day-trail{from{transform:scaleY(0)}}
+}
+body:has(.udo-motion.udo-start,dialog[open]) .island-day .stamped *,
+body:has(.udo-motion.udo-start,dialog[open]) .island-day .stamped ::before,
+body:has(.udo-motion.udo-start,dialog[open]) .island-day .stamped:after{animation:none}
+body:has(.udo-motion.udo-start) .day-replay{display:none}
+@media(prefers-reduced-motion:reduce){.day-replay{display:none}}

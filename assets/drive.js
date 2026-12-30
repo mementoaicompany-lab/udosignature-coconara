@@ -255,23 +255,59 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
   });
   if (motion) settings.observe(motion,{attributeFilter:['class']});
   for(const dialog of document.querySelectorAll('dialog')) settings.observe(dialog,{attributeFilter:['open']});
-  const reasons = document.querySelector('.island-day');
-  const reveal = window.IntersectionObserver ? new IntersectionObserver(([entry])=>{
-    if (!entry.isIntersecting) return;
-    if (automatic()) reasons.classList.add('arriving');
-    reveal.disconnect();
-  },{threshold:.12}) : null;
-  if(reasons) reveal?.observe(reasons);
   window.udoPage?.dispose(()=>{
     disposed=true;
     settings.disconnect();
     observer?.disconnect();
-    reveal?.disconnect();
     clearTimeout(hoverTimer);
     video.pause();
     video.removeAttribute('src');
     video.load();
   });
+})();
+
+// Let the headline and each visible group land on their own beat. On phones
+// later stops stay ready until the visitor actually scrolls down to them.
+(() => {
+  const section = document.querySelector('.island-day');
+  if (!section) return;
+  const intro = section.querySelector('.day-intro');
+  const stops = [...section.querySelectorAll('.day-route li')];
+  const replay = section.querySelector('.day-replay');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const allowed = () => !reduce.matches && !document.hidden &&
+    !document.querySelector('.udo-motion.udo-start,dialog[open]');
+
+  function animate(items) {
+    if (!allowed()) return;
+    let delay = 0;
+    for (const item of items) {
+      item.style.setProperty('--beat', delay + 'ms');
+      item.classList.add('stamped');
+      delay += item === intro ? 240 : 365;
+    }
+  }
+
+  const all = [intro, ...stops];
+  const observer = window.IntersectionObserver && new IntersectionObserver(entries => {
+    const visible = entries.filter(e => e.isIntersecting && e.intersectionRatio >= .42);
+    for (const e of visible) observer.unobserve(e.target);
+    animate(visible.map(e => e.target));
+  }, {threshold: .42, rootMargin: '0px 0px -16px'});
+  if (observer && !navigator.connection?.saveData) {
+    for (const item of all) observer.observe(item);
+  }
+
+  replay.hidden = false;
+  replay.addEventListener('click', () => {
+    if (!allowed()) return;
+    observer?.disconnect();
+    for (const item of all) item.classList.remove('stamped');
+    // Flush the old animation so even a second click restarts the sequence.
+    void section.offsetWidth;
+    animate(all);
+  });
+  window.udoPage?.dispose(() => observer?.disconnect());
 })();
 
 // Animate the road, but only change the selected vehicle on user input.
