@@ -9,6 +9,16 @@
     </div>
   </div>
 </header>
+<template id="boarding-template">
+  <div class="boarding-time">
+    <label>[[icon:ship]] 하우목동항행 배 탑승 예상 시각 <small>필수</small></label>
+    <div>
+      <input type="time" required autocomplete="off" placeholder="예) 10:30">
+      <button type="button" aria-pressed="false">[[icon:check]] 아직 미정</button>
+    </div>
+    <p class="boarding-error" role="alert" hidden>배에 타실 예상 시각을 입력하거나 ‘아직 미정’을 선택해 주세요.</p>
+  </div>
+</template>
 <dialog id="rental-basket" class="rental-sheet" aria-labelledby="basket-title" aria-describedby="basket-notice">
   <div class="sheet-head">
     <h2 id="basket-title">장바구니</h2>

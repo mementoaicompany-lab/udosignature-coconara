@@ -11,6 +11,10 @@ try{
   click('#basket-more');
   assert.equal(q('#rental-basket').open,false);
   click('#basket-add');
+  assert.equal(count(),0);
+  assert.equal(q('#booking-boarding-error').hidden,false);
+  click('#booking-boarding button');
+  click('#basket-add');
   assert.equal(count(),1);
   assert.deepEqual(JSON.parse(saved()),[{day:'2027-02-28',quantities:{fami:1,coco:1}}]);
   assert.equal(q('#basket-base').textContent,'70,000원');
@@ -70,15 +74,45 @@ try{
   const bad=[legacy,fresh,{...fresh,day:'2026-02-31'},{...legacy,guests:'3'},
     {...legacy,model:'<div>'},{...fresh,quantities:{coco:'1'}},{...fresh,quantities:{fami:-1}},null];
   const repaired=page({raw:JSON.stringify(bad)});
-  assert.equal(repaired.count(),1);repaired.click('#basket-add');
+  assert.equal(repaired.count(),1);repaired.click('#booking-boarding button');repaired.click('#basket-add');
   assert.deepEqual(JSON.parse(repaired.saved())[1],fresh);
   for(const mode of ['normal','blocked','full']){
     const p=page({mode,raw:'malformed data'});
-    assert.equal(p.count(),0);p.click('#basket-add');
+    assert.equal(p.count(),0);p.click('#booking-boarding button');p.click('#basket-add');
     assert.equal(p.count(),1);
     if(mode!=='normal')assert.match(p.q('#basket-storage').textContent,/저장할 수 없어/);
     p.click('.basket-buttons button:last-child');
     assert.equal(p.count(),0);
   }
-  console.log('Rental basket OK · edits, duplicate prevention, legacy migration, storage fallback, 10 routes');
+  // A flexible estimate must not become a slot, a separate item, or URL data.
+  const trip=page({hash:'#fleet~2027-02-28~1~0~1'});
+  trip.change('#booking-ferry-time','11:17');
+  assert.equal(trip.q('#booking-ferry').textContent,'11:17쯤');
+  assert.equal(trip.w.location.hash,'#fleet~2027-02-28~1~0~1');
+  trip.click('#booking-reserve');
+  assert.equal(trip.q('#review-ferry').textContent,'11:17쯤');
+  trip.click('#review-add');
+  assert.equal(trip.q('#basket-sale').textContent,'50,000원');
+  assert.equal(JSON.parse(trip.saved())[0].ferryTime,'11:17');
+  assert.match(trip.q('.basket-ferry').textContent,/11:17쯤/);
+  trip.click(dismiss);trip.change('#booking-ferry-time','12:03');trip.click('#basket-add');
+  assert.equal(trip.count(),1);
+  assert.match(trip.q('#basket-notice').textContent,/일정 변경/);
+  const again=page({route:'faq/',raw:trip.saved()});
+  again.click('#basket-open');again.click('.basket-edit');
+  assert.equal(again.q('#basket-ferry-time').value,'11:17');
+  again.change('#basket-ferry-time','10:08');
+  again.click(save);
+  assert.equal(JSON.parse(again.saved())[0].ferryTime,'10:08');
+  again.click('.basket-edit');again.change('#basket-ferry-time','');again.click(save);
+  assert.equal(again.q('#basket-boarding-error').hidden,false);
+  again.click('.basket-boarding button');again.click(save);
+  assert.ok(!('ferryTime' in JSON.parse(again.saved())[0]));
+  assert.match(again.q('.basket-ferry').textContent,/아직 미정/);
+  for (const ferryTime of ['24:00','09:60','11:30:10','<img>',[]]) {
+    const dirty=page({raw:JSON.stringify([{...fresh,ferryTime}])});
+    dirty.click('#basket-open');
+    assert.match(dirty.q('.basket-ferry').textContent,/아직 미정/);
+  }
+  console.log('Rental basket OK · edits, flexible ferry estimates, duplicate prevention, legacy migration, storage fallback, 10 routes');
 }finally{close();}

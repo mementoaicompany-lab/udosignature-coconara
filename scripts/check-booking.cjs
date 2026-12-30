@@ -124,7 +124,15 @@ async function run(){
   assert.equal(q('.booking-actions button').id,'booking-reserve');
   assert.equal(q('#booking-reserve').hidden,false);
   click('#booking-reserve');
+  assert.ok(!review.open);
+  assert.equal(d.activeElement,q('#booking-ferry-time'));
+  assert.equal(q('#booking-boarding-error').hidden,false);
+  click('#booking-boarding button');
+  assert.equal(q('#booking-boarding button').getAttribute('aria-pressed'),'true');
+  assert.equal(q('#booking-ferry').textContent,'아직 미정');
+  click('#booking-reserve');
   assert.ok(review.open);
+  assert.equal(q('#review-ferry').textContent,'아직 미정');
   assert.equal(d.activeElement,q('#booking-review .sheet-close'));
   assert.match(q('#review-note').textContent,/예약 준비 중/);
   assert.equal(q('#review-date').textContent,'2027년 2월 28일 (일)');

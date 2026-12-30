@@ -15,6 +15,52 @@
     return y + '년 ' + m + '월 ' + d + '일 (' + '일월화수목금토'[new Date(day).getUTCDay()] + ')';
   }
 
+  // The estimate helps the shop plan arrivals. It never changes the daily
+  // vehicle count, price or shared quote URL. Legacy carts have no time.
+  const validBoarding = time => typeof time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
+  const boardingLabel = time => validBoarding(time) ? time+'쯤' : '아직 미정';
+  function boardingField(parent, prefix, initial) {
+    const field = document.getElementById('boarding-template').content.firstElementChild.cloneNode(true);
+    const input = field.querySelector('input'), undecided = field.querySelector('button');
+    const error = field.querySelector('.boarding-error');
+    input.id = prefix+'-ferry-time';
+    field.querySelector('label').htmlFor = input.id;
+    error.id = prefix+'-boarding-error';
+    const help = prefix+'-boarding-help';
+    undecided.setAttribute('aria-label','하우목동항행 배 탑승 예상 시각 아직 미정');
+    parent.prepend(field);
+    function chooseUnknown(unknown) {
+      input.required = !unknown;
+      undecided.setAttribute('aria-pressed',String(unknown));
+      if (unknown) input.value = '';
+      input.removeAttribute('aria-invalid');
+      input.setAttribute('aria-describedby',help);
+      error.hidden = true;
+    }
+    const focus = () => {
+      field.scrollIntoView({block:'center'});
+      input.focus({preventScroll:true});
+    };
+    // null = awaiting a choice, '' = explicitly undecided.
+    const value = () => !input.required ? '' : validBoarding(input.value) ? input.value : null;
+    function validate() {
+      if (value() !== null) return true;
+      error.hidden = false;
+      input.setAttribute('aria-invalid','true');
+      input.setAttribute('aria-describedby',error.id+' '+help);
+      focus();
+      return false;
+    }
+    if (validBoarding(initial)) input.value = initial;
+    chooseUnknown(initial === '');
+    input.addEventListener('input',() => chooseUnknown(false));
+    undecided.onclick = () => {
+      chooseUnknown(input.required);
+      field.dispatchEvent(new Event('input',{bubbles:true}));
+    };
+    return {field,value,validate,focus};
+  }
+
   // Normalize quantities from storage, share links and the local estimate tool.
   function quantities(input) {
     if (!input || typeof input !== 'object' || Array.isArray(input) ||
@@ -68,7 +114,7 @@
   // Keep published season labels accurate for tabs left open across midnight.
   const events = {signal:window.udoPage?.signal};
   const api = {config,models,maxUnits,kstDate,money,closed,isDate,validDay,label,
-    quantities,legacy,unit,quote,events};
+    quantities,legacy,unit,quote,events,validBoarding,boardingLabel,boardingField};
   function checkSale() {
     if (kstDate() <= config.discountEnd) return;
     document.querySelectorAll('[data-offer], .coast-spread #coco .limited, .solo .limited')

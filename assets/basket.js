@@ -1,4 +1,4 @@
-/* Local plans only. Store the date and fleet, never money, identity or orders. */
+/* Local plans only. Store the date, fleet and approximate ferry time only. */
 (() => {
   'use strict';
   const storageKey = 'coconara:plans:v1';
@@ -23,6 +23,9 @@
     const more=el('basket-more'), storage=el('basket-storage');
     if(typeof basket?.showModal!=='function')return;
     const key = row => [row.day,...models.map(id=>row.quantities[id]||0)].join('/');
+    // A change of ferry is still the same day's rental.
+    const planRow = (day,quantities,time) => api.validBoarding(time)
+      ? {day,quantities,ferryTime:time} : {day,quantities};
     const cars = row => models.filter(id=>row.quantities[id]).map(id=>
       config.vehicles[id].name+' '+row.quantities[id]+'대').join(' + ');
     let rows=[], local=true, editing=null;
@@ -45,7 +48,7 @@
         if(!isDate(row?.day))continue;
         const units=Object.hasOwn(row,'quantities')?quantities(row.quantities):legacy(row.guests,row.model);
         if(!units)continue;
-        const entry={day:row.day,quantities:units};
+        const entry=planRow(row.day,units,row.ferryTime);
         if(found.has(key(entry)))continue;
         found.add(key(entry));
         rows.push(entry);
@@ -80,10 +83,15 @@
         fieldsById[id]=input;
         field(config.vehicles[id].name+' (대)',input);
       }
+      const arrival=node('div',null,'basket-boarding');
+      const hint=node('p','영업시간 안에 오시면 배 시간이 달라져도 예약을 바꿀 필요가 없어요.');
+      hint.id='basket-boarding-help';
+      arrival.append(hint);
+      const boarding=api.boardingField(arrival,'basket',entry.ferryTime||'');
       const detail=node('p');detail.setAttribute('role','status');
       function update(){
         const raw=Object.fromEntries(models.map(id=>[id,fieldsById[id].valueAsNumber]));
-        const changed={day:day.value,quantities:quantities(raw)};
+        const changed=planRow(day.value,quantities(raw),boarding.value());
         const q=quote(changed);
         save.disabled=true;
         if(!isDate(changed.day)||changed.day<kstDate())detail.textContent='오늘 또는 이후 날짜를 골라 주세요.';
@@ -101,7 +109,7 @@
         const i=rows.findIndex(r=>key(r)===editing);
         if(i<0){editing=null;render();note.textContent='다른 창에서 변경된 장바구니를 불러왔어요.';return;}
         const revised=update();
-        if(!revised)return;
+        if(!revised||!boarding.validate())return;
         rows[i]=revised;
         commit();note.textContent='일정이 변경됐어요.';
         list.querySelectorAll('.basket-edit')[i].focus();
@@ -113,7 +121,7 @@
       }),save);
       fields.addEventListener('input',update);
       fields.addEventListener('change',update);
-      parent.append(fields,detail,buttons);
+      parent.append(fields,arrival,detail,buttons);
       update();
     }
     function item(entry,i,q){
@@ -129,6 +137,7 @@
       text.append(node('strong',label(entry.day)),node('p',cars(entry)));
       if(q)text.append(node('span','운전자 '+q.drivers+'명 필요'));
       else text.append(node('em',closed(entry.day)?'휴무일':'이용일 지남'));
+      text.append(node('span','하우목동항행 탑승 예상 · '+api.boardingLabel(entry.ferryTime),'basket-ferry'));
       const art = node('span',null,'basket-picture');
       const frame = node('span',null,'ride-frame');
       frame.append(image);
@@ -185,10 +194,10 @@
     function add(plan){
       const q=quote(plan);
       if(!q)return;
-      const row={day:q.day,quantities:q.quantities};
+      const row=planRow(q.day,q.quantities,plan.ferryTime);
       editing=null;
       restore();
-      if(duplicate(row)){show('이미 같은 일정이 담겨 있어요.');return;}
+      if(duplicate(row)){show('이미 같은 일정이 담겨 있어요. 배 탑승 예상 시각은 ‘일정 변경’에서 바꿀 수 있어요.');return;}
       rows.unshift(row);commit();
       show('선택한 일정을 담았어요.');
     }

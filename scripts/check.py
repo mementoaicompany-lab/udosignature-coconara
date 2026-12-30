@@ -38,6 +38,10 @@ for route,m in meta.items():
   check(not re.search(r'달콤아재|훈데르트|섬소나이|우도\s*시그니처|제휴|쿠폰',local),route+': unrelated promotion')
  if route=='':
   check(s.count('class="ticket-ink"')==3,'All three coupon stamps')
+ if route=='reservation/':
+  guide_link='href="https://guide.udosignature.com/" target="_blank" rel="noopener noreferrer"'
+  check(local.count(guide_link)==1 and 'id="booking-boarding"' in local,'Customer ferry guide')
+  local=local.replace(guide_link,'',1)
  if route=='training/':
   guide=re.search(r'<section class="lesson-guide".*?</section>',s,flags=re.S)
   check(guide and guide.start()>s.find('class="lesson-reminder"')>s.find('class="training-reel"')>=0 and 'href="https://guide.udosignature.com/"' in guide[0] and '안전한 곳에 정차' in s, 'Customer travel guide after lessons')

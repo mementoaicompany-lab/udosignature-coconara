@@ -3,6 +3,12 @@
     <div class="booking-head">
       <h1 id="booking-title">차량 예약</h1>
     </div>
+    <aside id="desk-preview" hidden aria-label="관리자 연습 미리보기">
+      <div><strong>관리자 연습 미리보기 · 실제 재고와 무관합니다</strong>
+        <p><b id="desk-date"></b> · 이 날짜의 연습용 잔여 대수만 표시합니다.</p>
+      </div>
+      <a href="/reservation/">미리보기 종료 [[icon:x]]</a>
+    </aside>
     <div class="booking-alert" id="driver-check" tabindex="-1">
       <p>{{LICENSE}} <span>운전자 <strong>만 21~64세</strong> · 1대당 1명, 각자 <strong>2종 보통 이상 면허증</strong> 지참</span></p>
     </div>
@@ -24,7 +30,11 @@
         </div>
         <div class="booking-days" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
         <div id="booking-grid" role="group" aria-labelledby="booking-date-title booking-month-label"></div>
-        <p class="booking-note">한국시간 기준 · 실시간 잔여 대수는 표시되지 않아요.</p>
+        <p class="booking-note" id="booking-calendar-note">한국시간 기준 · 실시간 잔여 대수는 표시되지 않아요.</p>
+        <div id="booking-boarding">
+          <p id="booking-boarding-help">성산항에서 배에 타실 시간을 대략 알려 주세요. 예약이 확정되면 차량을 미리 확보해 둬요. 배 시간이 달라져도 예약 변경 없이 당일 영업시간 안에 오시면 돼요.</p>
+          <p><strong>승선 전 하우목동항행인지 꼭 확인해 주세요.</strong> 천진항에 내리면 매장까지 더 걸려요. <a href="https://guide.udosignature.com/" target="_blank" rel="noopener noreferrer">배 시간표와 매장 위치 [[icon:arrow-up-right]]</a></p>
+        </div>
         <div class="booking-postcard">
           {{DAY_DRIVE}}
           <div><b>종일 대여</b>
@@ -50,6 +60,7 @@
               </span>
               <span class="booking-model">
                 <b></b><span></span>
+                <span class="desk-stock" hidden></span>
                 <span class="booking-unit"><s></s><strong></strong></span>
               </span>
             </label>
@@ -68,16 +79,18 @@
             <p id="booking-error" tabindex="-1" hidden></p>
             <div id="booking-estimate">
               <div class="booking-line booking-trip"><b id="booking-date"></b><span id="booking-count"></span></div>
+              <div class="booking-line booking-boarding-line"><span>하우목동항행 배 탑승 예상</span><button id="booking-ferry" type="button" aria-label="하우목동항행 배 탑승 예상 시각 입력"></button></div>
               <div class="booking-line" id="booking-base"><span>정상가 합계</span><s id="book-regular"></s></div>
               <div class="booking-line" id="booking-discount"><span>한정 할인 <b id="booking-percent"></b></span><b id="book-saving"></b></div>
               <div class="booking-line booking-final"><b id="booking-amount-label"></b><strong id="book-amount"></strong></div>
             </div>
           </div>
           <div class="booking-actions">
-            <button type="button" id="booking-reserve" aria-haspopup="dialog" aria-controls="booking-review" aria-describedby="booking-note" hidden>[[icon:calendar-check]] 예약하기</button>
+            <button type="button" id="booking-reserve" aria-haspopup="dialog" aria-controls="booking-review" aria-describedby="booking-note" hidden>[[icon:calendar-check]] <span>예약하기</span></button>
             <button type="button" id="basket-add" aria-haspopup="dialog" aria-controls="rental-basket" hidden>[[icon:shopping-bag]] 장바구니</button>
           </div>
           <p class="booking-note" id="booking-note"><strong>예약 준비 중</strong> · 지금은 일정과 예상 요금만 확인할 수 있어요.</p>
+          <p class="booking-note" id="desk-note" hidden>연습용 예상 요금입니다. 장바구니에 저장되거나 예약·결제되지 않습니다.</p>
         </div>
       </section>
     </div>
@@ -91,7 +104,12 @@
           <b>온라인 예약 준비 중</b>
           <p>장바구니에 일정을 담아도 차량이 확보되거나 결제되지 않아요.</p>
         </div>
+        <div class="basket-help" id="desk-review-note" hidden>
+          <b>관리자 연습 미리보기 · 실제 재고와 무관합니다</b>
+          <p>장바구니에 저장되거나 예약·결제되지 않습니다.</p>
+        </div>
         <div class="booking-line booking-trip"><b id="review-date"></b><span id="review-count"></span></div>
+        <div class="booking-line booking-boarding-line"><span>하우목동항행 배 탑승 예상</span><b id="review-ferry"></b></div>
         <p id="review-cars"></p>
         <div class="booking-receipt">
           <div class="booking-line" id="review-base"><span>정상가 합계</span><s id="review-regular"></s></div>

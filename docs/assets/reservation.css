@@ -131,6 +131,30 @@ html:has(.rental-sheet[open]){overflow:hidden}
 }
 @media print{#day-strip,.reserve-actions,.rental-sheet{display:none}}
 
+/* The calendar and basket use the same non-binding ferry estimate. */
+.boarding-time {display:grid;gap:9px}
+.boarding-time label {display:flex;align-items:center;gap:6px;color:var(--plum);font-weight:800;line-height:1.4;font-size:clamp(15px,1.5vw,17px)}
+.boarding-time label svg,.boarding-time small {color:var(--jam)}
+.boarding-time small {font-size:12px;white-space:nowrap}
+.boarding-time>div {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.boarding-time :is(input,button) {
+  border-radius:11px;border:1px solid #deced7;background:white;font-size:16px;
+  font-weight:800;min-width:0;min-height:44px;color:var(--plum);
+}
+.boarding-time input {padding:4px 10px;width:100%}
+.boarding-time button {display:flex;gap:5px;align-items:center;padding-inline:14px;font-size:15px}
+.boarding-time button svg {opacity:.35}
+.boarding-time button[aria-pressed=true] {background:var(--petal);color:var(--jam);border-color:currentColor}
+.boarding-time button[aria-pressed=true] svg {opacity:1;stroke-width:3}
+.boarding-time input[aria-invalid=true] {border-color:var(--jam)}
+.boarding-error {color:var(--jam);font-size:14px;font-weight:800}
+.basket-boarding {margin-top:16px}
+#basket-boarding-help {color:var(--quiet);font-size:14px;margin-top:8px}
+.basket-ferry {display:block;margin-top:3px}
+@media(max-width:360px) {
+  .boarding-time button {padding-inline:9px;font-size:14px}
+}
+
 /* The basket editor accepts one date and a quantity for each vehicle. */
 #rental-basket .basket-fields {grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #rental-basket .basket-fields label:first-child {grid-column:1/-1}
@@ -215,3 +239,21 @@ html:has(.rental-sheet[open]){overflow:hidden}
     7% {transform:scale(1.15)}
   }
 }
+
+/* Only shown for the administrator's one-day rehearsal link. */
+#desk-preview:not([hidden]) {
+  display:flex;align-items:center;justify-content:space-between;gap:10px 22px;
+  flex-wrap:wrap;padding:16px 20px;margin:0 0 18px;border-radius:16px;
+  background:var(--plum);color:white;font-size:16px;word-break:keep-all;
+}
+#desk-preview p {margin-top:4px;font-size:14px;color:#ffe5ef}
+#desk-preview a {
+  display:inline-flex;align-items:center;gap:6px;padding:0 15px;min-height:44px;
+  border-radius:22px;background:white;color:var(--plum);font-size:15px;font-weight:800;
+}
+#desk-preview svg {width:16px;height:16px}
+.booking-model .desk-stock:not([hidden]) {display:block;color:#09675a;font-size:14px;font-weight:800}
+.booking-option:has(input[type=checkbox]:disabled) {background:#f7f4f6}
+.booking-option:has(input[type=checkbox]:disabled) .desk-stock {color:var(--jam)}
+.booking-option:has(input[type=checkbox]:disabled) :is(label,input) {cursor:not-allowed}
+#desk-note,#desk-review-note {color:var(--jam);font-weight:700}
