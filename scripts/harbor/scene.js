@@ -263,10 +263,11 @@ async function run(){
  frame(1);status.textContent='미리보기';
  document.querySelector('#record').onclick=async()=>{
  for(let el of b)el.disabled=true;
- for(let i=0;i<384;i++){
- frame(i/24);
+ const fps=120,total=fps*16;
+ for(let i=0;i<total;i++){
+ frame(i/fps);
  const blob=await new Promise(ok=>R.domElement.toBlob(ok,'image/jpeg',.977));
- const res=await fetch('/'+String(i).padStart(4,'0'),{method:'POST',body:blob});if(!res.ok)throw Error(res.status);status.textContent=(i+1)+' / 384';
+ const res=await fetch('/'+String(i).padStart(4,'0'),{method:'POST',body:blob});if(!res.ok)throw Error(res.status);status.textContent=(i+1)+' / '+total;
  }
  for(let el of b)el.disabled=false
  }

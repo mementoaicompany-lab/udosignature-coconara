@@ -105,6 +105,7 @@ def render(route,p):
  if route and not p.get('noindex'):schema.append({'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'코코나라','item':BASE},{'@type':'ListItem','position':2,'name':p['label'],'item':canonical}]})
  schema=enrich(schema,C,route,p)
  body=(ROOT/'src'/p['file']).read_text().replace('{{REFUND}}',(ROOT/'src/refund.fragment.html').read_text())
+ if route=='location/':body=body.replace('/assets/harbor.mp4', asset_url('assets/harbor.mp4'))
  if route=='reviews/':body=body.replace('<!--BLOG_FEED-->',blog_feed('코코나라',asset_url('assets/blog-posts.json')))
  if not route:body=body.replace('{{BOARDWALK}}',read('boardwalk'))
  if route=='reservation/':

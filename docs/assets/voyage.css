@@ -55,3 +55,27 @@
  .voyage[data-playing] .vj-caption {transition:opacity .1s ease-out,transform .1s ease-out;transform:translateY(-.28em)}
  .voyage[data-playing] .vj-caption[data-current] {transform:none;transition:opacity .2s .1s,transform .32s cubic-bezier(.2,.9,.3,1.2) .1s}
 }
+
+/* The passenger's hat is at 37% across, 59% down in the boarding shot. */
+.vj-question {
+ display:block;top:auto;bottom:46%;left:31%;white-space:nowrap;
+ padding:.56em .88em;border-radius:1.1em;background:#fff;box-shadow:none;
+ font-size:clamp(14px,4.3cqw,30px);letter-spacing:-.04em;
+ filter:drop-shadow(0 .09em .1em #192c4c26) drop-shadow(0 .24em .38em #0f324733);
+ transform-origin:14% 100%;
+}
+.vj-question::before {
+ position:absolute;left:1.12em;top:calc(100% - 1px);width:.92em;height:.52em;
+ background:white;border-radius:0;transform:none;clip-path:polygon(9% 0,100% 0,0 100%,13% 39%);
+}
+.vj-question strong {color:var(--pink);font-weight:inherit;background:linear-gradient(transparent 71%,#ffdf77 71% 94%,transparent 94%)}
+.vj-steps [data-stage="2"] b {display:block;font-weight:750;color:var(--pink)}
+@media (prefers-reduced-motion:no-preference) {
+ .voyage[data-playing] .vj-question:not([data-current]),
+ .voyage[data-playing][data-departing] .vj-question[data-current] {
+  opacity:0;transform:translateY(.24em) scale(.8);transition:opacity .14s,transform .18s ease-in;
+ }
+ .voyage[data-playing] .vj-question[data-current] {
+  transition:opacity .14s ease-out,transform .38s cubic-bezier(.2,1.52,.48,1);
+ }
+}

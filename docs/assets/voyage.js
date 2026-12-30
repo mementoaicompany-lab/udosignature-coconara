@@ -14,7 +14,9 @@
   let inPage = true, pending = null;
   video.muted = true;
 
-  function select(index) {
+  function select(index, departing = false) {
+    // Let the question leave with the passenger as the camera follows the ferry.
+    root.toggleAttribute('data-departing', departing);
     if (Number(root.dataset.stop) === index + 1) return;
     root.dataset.stop = String(index + 1);
     stages.forEach((button, i) => {
@@ -24,7 +26,8 @@
   }
   function tick() {
     if (!video.paused && pending === null && !video.seeking) {
-      select(Math.min(Math.floor(video.currentTime / seconds), stages.length - 1));
+      const time = video.currentTime;
+      select(Math.min(Math.floor(time / seconds), stages.length - 1), time >= 7 && time < 8);
     }
   }
   function seek() {

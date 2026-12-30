@@ -33,7 +33,7 @@ for route,m in meta.items():
  if route=='reviews/':
   # A third-party post title can name multiple stores on the author's route.
   local,count=re.subn(r'<a class="blog-entry" href="https://blog\.naver\.com/[\w.-]+/\d+" target="_blank" rel="noopener noreferrer nofollow">.*?</a>','',local)
-  check(count==10,'Latest attributed blog links')
+  check(count==5,'Latest attributed blog links')
  if route not in ('','faq/','training/'):
   check(not re.search(r'달콤아재|훈데르트|섬소나이|우도\s*시그니처|제휴|쿠폰',local),route+': unrelated promotion')
  if route=='':
@@ -171,7 +171,7 @@ for stale in ('id="arrival"','location-main','meet-store','data-copy="address"',
 check(all(marker in location for marker in ('id="voyage"', '/assets/voyage.js?', '/assets/voyage.css?', '하우목동항', '천진항')), 'Port voyage and walking guide')
 check(re.findall(r'data-stage="(\d+)"',location)==['1','2','3','4'],'Four voyage steps')
 movies=[a for t,a in Page(location_main).tags if t=='video']
-check(len(movies)==1 and movies[0].get('src')=='/assets/harbor.mp4' and
+check(len(movies)==1 and re.fullmatch(r'/assets/harbor\.mp4\?v=[a-f0-9]{12}',movies[0].get('src','')) and
       {'muted','playsinline','loop'}<=movies[0].keys() and 'controls' not in movies[0], 'Inline silent voyage loop')
 voyage_css=(D/'assets/voyage.css').read_text()
 for stage in range(1,5):

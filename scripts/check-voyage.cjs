@@ -15,8 +15,11 @@ async function journey({reduce=false, block=false, noObserver=false}={}) {
   assert.equal(q('.vj-stage svg, .vj-controls, [data-replay], [data-transport], video[controls]'),null);
   assert.equal(q('video[muted][loop][playsinline][src="/assets/harbor.mp4"]'),video);
   assert.deepEqual(steps.map(step=>step.dataset.stage),['1','2','3','4']);
-  assert.deepEqual(labels.map(label=>label.textContent),['성산항 매표소','하우목동항행 맞나요?','우도까지 10~15분','코코나라까지 도보 1분']);
+  assert.deepEqual(labels.map(label=>label.textContent),['성산항 매표소','하우목동항 가는 배가 맞나요?','우도까지 10~15분','코코나라까지 도보 1분']);
   [/성산항/,/하우목동항/,/10~15분/,/1분/].forEach((pattern,i)=>assert.match(steps[i].textContent,pattern));
+  assert.equal(q('.vj-question'),labels[1]);
+  assert.ok(steps[1].textContent.includes(labels[1].textContent));
+  assert.match(steps[1].textContent,/선원에게/);
   function stop(n) {
     assert.equal(root.dataset.stop,String(n));
     assert.deepEqual(steps.map(step=>step.getAttribute('aria-pressed')),steps.map((_,i)=>String(i===n-1)));
@@ -65,6 +68,9 @@ async function journey({reduce=false, block=false, noObserver=false}={}) {
     await Promise.resolve();
     stop(3);
     playing(false);
+    steps[1].click();
+    stop(2);
+    playing(false);
     if (reduce) assert.equal(plays,0);
   } else {
     playing(true);
@@ -78,6 +84,11 @@ async function journey({reduce=false, block=false, noObserver=false}={}) {
     tick(0); stop(1);
     tick(3.99); stop(1);
     tick(4); stop(2);
+    assert.equal(root.hasAttribute('data-departing'),false);
+    tick(7.1); stop(2);
+    assert.equal(root.hasAttribute('data-departing'),true);
+    steps[1].click();
+    assert.equal(root.hasAttribute('data-departing'),false);
     for (const index of [0,3,1,2]) {
       steps[index].click();
       assert.equal(video.currentTime,index*4);
