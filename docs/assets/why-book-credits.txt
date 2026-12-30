@@ -3,7 +3,10 @@
 
 영상 속 상황과 요금 안내
 
-배에서 사람들이 내리는 장면과 여행객이 땡볕에 걷는 장면은 상황을 설명하기 위해 만든 애니메이션입니다.
+하우목동항 하선 인파와 한낮의 해안도로 보행 장면은 AI로 재연했습니다. 실제 현장을 촬영한 기록은 아닙니다.
+이미지 · Higgsfield Soul Cinema
+영상 · Kling 3.0 Pro (ElevenLabs)
+자막 · 네이버 마루 부리
 지도에 표시한 매진 상황은 예시입니다. 실제 대여점 위치나 실시간 재고를 나타내지 않습니다.
 
 2인승 전기차 1대 기준으로 비교했습니다.
@@ -33,7 +36,7 @@ https://www.openstreetmap.org/copyright
 
 한국어 내레이션 · ElevenLabs
 음악 · OpenAI Sound
-도항선 기적, 발걸음 및 차량 등 효과음 · 자체 제작
+도항선 기적, 발걸음, 바람과 지도 효과음 · 자체 제작
 파도 소리 · rizzin, Beach ambience, early morning
 https://freesound.org/people/rizzin/sounds/401326/
 CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
