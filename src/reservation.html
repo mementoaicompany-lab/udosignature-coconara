@@ -31,8 +31,8 @@
         <div class="booking-days" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
         <div id="booking-grid" role="group" aria-labelledby="booking-date-title booking-month-label"></div>
         <div id="booking-boarding">
-          <p id="booking-boarding-help">성산항에서 배에 타실 시간을 대략 알려 주시면, 도착하실 때에 맞춰 차량을 미리 준비해 둘게요.<br>배 시간이 달라져도 괜찮아요. 예약 변경 없이 당일 영업시간 안에 편하게 오세요.</p>
-          <p><strong>승선 전 하우목동항행인지 꼭 확인해 주세요.</strong> 천진항에 내리면 매장까지 더 걸려요. <a href="https://guide.udosignature.com/" target="_blank" rel="noopener noreferrer">배 시간표와 매장 위치 [[icon:arrow-up-right]]</a></p>
+          <p id="booking-boarding-help">성산항에서 배에 타실 시간을 대략 알려 주시면, 도착하실 때에 맞춰 차량을 미리 준비해 둘게요.<br><strong>당일 배 시간이나 도착 시간이 바뀌어도 따로 연락 주실 필요는 없어요.</strong> 예약 변경 없이 영업시간 안에 편하게 오세요.</p>
+          <p><strong>승선 전 하우목동항행인지 꼭 확인해 주세요.</strong> 천진항에 내리면 매장까지 더 걸려요.</p>
         </div>
         <div class="booking-postcard">
           {{DAY_DRIVE}}
@@ -58,7 +58,11 @@
                 <span class="ride-frame"><img width="1536" height="1024" alt="차량 일러스트"></span>
               </span>
               <span class="booking-model">
-                <b></b><span></span>
+                <span class="booking-name">
+                  <b></b>
+                  <span class="day-stamp" aria-hidden="true"><span>종일권</span></span>
+                </span>
+                <span class="booking-seats"></span>
                 <span class="desk-stock" hidden></span>
                 <span class="booking-unit"><s></s><strong></strong></span>
               </span>

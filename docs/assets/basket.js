@@ -84,7 +84,7 @@
         field(config.vehicles[id].name+' (대)',input);
       }
       const arrival=node('div',null,'basket-boarding');
-      const hint=node('p','차량을 미리 준비할 수 있도록 대략적인 시간을 골라 주세요. 배 시간이 달라져도 예약 변경 없이 영업시간 안에 편하게 오세요.');
+      const hint=node('p','차량을 미리 준비할 수 있도록 대략적인 시간을 골라 주세요. 당일 배 시간이나 도착 시간이 바뀌어도 따로 연락 주실 필요는 없어요. 영업시간 안에 편하게 오세요.');
       hint.id='basket-boarding-help';
       arrival.append(hint);
       const boarding=api.boardingField(arrival,'basket',entry.ferryTime);

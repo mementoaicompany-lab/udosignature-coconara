@@ -160,7 +160,7 @@
       img.width = w; img.height = h;
       img.alt = v.name + ' 차량 일러스트';
       row.querySelector('.booking-model b').textContent = v.name;
-      row.querySelector('.booking-model b+span').textContent = {
+      row.querySelector('.booking-seats').textContent = {
         fami:'2인승 · 앞뒤로', open:'2인승 · 나란히', coco:'1인승 · 스쿠터'
       }[id];
       const limit = row.querySelector('.booking-limit');
@@ -191,12 +191,19 @@
     const through = offer.querySelector('time');
     through.dateTime = config.discountEnd;
     through.textContent = config.discountEnd.replaceAll('-','.')+' 이용분까지';
-    // Start the short flourish when it can be seen, including below the mobile calendar.
+    // Stamp each pass once on entry, staggering cards that appear together.
+    // Keep the existing seasonal price animation independent of selection changes.
     if (window.IntersectionObserver) {
-      const visible = new IntersectionObserver(([entry]) => {
-        coco.classList.toggle('in-view',entry.intersectionRatio >= 0.35);
+      const visible = new IntersectionObserver(entries => {
+        for (const {target,intersectionRatio} of entries) {
+          const inView = intersectionRatio >= 0.35;
+          if (target === coco) target.classList.toggle('in-view',inView);
+          if (!inView || target.classList.contains('stamped')) continue;
+          target.classList.add('stamped');
+          if (target !== coco) visible.unobserve(target);
+        }
       }, {threshold:0.35});
-      visible.observe(coco);
+      for (const id of models) visible.observe(el(id));
       window.udoPage?.dispose(() => visible.disconnect());
     } else coco.classList.add('in-view');
     const setDay = calendar(api, chosen => {
@@ -248,7 +255,7 @@
         normal.hidden = price === regular;
         normal.textContent = money(regular);
         actual.textContent = money(price);
-        tick.setAttribute('aria-label',config.vehicles[id].name+' 선택, 1대 '+money(price)+(price < regular?' 할인 시':''));
+        tick.setAttribute('aria-label',config.vehicles[id].name+' 종일권 선택, 1대 '+money(price)+(price < regular?' 할인 시':''));
       }
       // Keep the last chosen model in the scene for mixed reservations.
       if (!(counts[previewModel] > 0)) previewModel = models.find(id => counts[id] > 0);
@@ -261,7 +268,7 @@
       offer.hidden = !special;
       coco.classList.toggle('special',special);
       if (special) controls.coco.tick.setAttribute('aria-label',
-        '코코 선택, 기간 한정 특가 1대 '+controls.coco.actual.textContent+', '+through.textContent);
+        '코코 종일권 선택, 기간 한정 특가 1대 '+controls.coco.actual.textContent+', '+through.textContent);
       reserve.disabled = !q;
       add.disabled = !!desk || !q;
       el('booking-estimate').hidden = !q;

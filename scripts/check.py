@@ -39,9 +39,10 @@ for route,m in meta.items():
  if route=='':
   check(s.count('class="ticket-ink"')==3,'All three coupon stamps')
  if route=='reservation/':
-  guide_link='href="https://guide.udosignature.com/" target="_blank" rel="noopener noreferrer"'
-  check(local.count(guide_link)==1 and 'id="booking-boarding"' in local,'Customer ferry guide')
-  local=local.replace(guide_link,'',1)
+  boarding=re.search(r'<div id="booking-boarding">(.*?)</div>',local,re.S)
+  check('guide.udosignature.com' not in local and '배 시간표와 매장 위치' not in local,'Removed reservation guide link')
+  check(boarding and re.search(r'승선 전\s*하우목동항행인지.*?확인',boarding[1],re.S),'Reservation boarding destination reminder')
+  check(boarding and re.search(r'<p id="booking-boarding-help">(?:(?!</p>).)*따로 연락',boarding[1],re.S),'Ferry time change guidance')
  if route=='training/':
   guide=re.search(r'<section class="lesson-guide".*?</section>',s,flags=re.S)
   check(guide and guide.start()>s.find('class="lesson-reminder"')>s.find('class="training-reel"')>=0 and 'href="https://guide.udosignature.com/"' in guide[0] and '안전한 곳에 정차' in s, 'Customer travel guide after lessons')

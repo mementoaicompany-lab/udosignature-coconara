@@ -75,9 +75,15 @@ async function run(){
   assert.equal(q('#booking-fallback').hidden,true);
   assert.equal(d.querySelector('#booking-calendar-note, #booking-boarding input[type=time]'),null);
   assert.doesNotMatch(q('#booking-boarding').textContent,/아직 미정/);
+  assert.equal(d.querySelector('#booking a[href*="guide.udosignature.com"]'),null);
+  assert.doesNotMatch(q('#booking-boarding').textContent,/배 시간표와 매장 위치/);
+  assert.match(q('#booking-boarding').textContent,/승선 전\s*하우목동항행인지.*?확인/s);
+  assert.match(q('#booking-boarding-help').textContent,/따로 연락/);
   checkBoarding(q('#booking-ferry-time'));
   const info=JSON.parse(q('#rental-data').textContent);
+  assert.equal(d.querySelectorAll('#booking-options .day-stamp').length,3);
   for (const [id,vehicle] of Object.entries(info.vehicles)) {
+    assert.equal(q('#booking-options #'+id+' .day-stamp').textContent.trim(),'종일권');
     const note=q('#'+id+' .booking-limit');
     assert.equal(note.id,'limits-'+id);
     assert.equal(note.querySelector('span').textContent,vehicle.limit.replace(/ 이용 제한$/,''));

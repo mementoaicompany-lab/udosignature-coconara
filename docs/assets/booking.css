@@ -54,7 +54,7 @@
 #booking-boarding {margin-top:18px;border-top:1px dashed var(--booking-rule);padding-top:16px}
 #booking-boarding>p {color:var(--quiet);font-size:14px;margin-top:8px;line-height:1.55}
 #booking-boarding strong {color:var(--plum)}
-#booking-boarding a {white-space:nowrap;font-weight:800;color:var(--jam)}
+#booking-boarding-help strong {color:#08685e}
 .booking-boarding-line {margin:-5px 0 10px}
 #booking-ferry {color:var(--jam);text-decoration:underline;text-underline-offset:.22em;font-weight:800;min-height:34px}
 #booking-options {display:grid;gap:9px;margin-top:14px}
@@ -375,12 +375,12 @@
   #coco.special.in-view:not(:has(:checked)) {
     --coco-beat:2.3s ease-in-out 2;
   }
-  #coco.special .booking-option::before {animation:var(--coco-beat) coco-ring}
-  #coco.special #coco-offer b {animation:var(--coco-beat) coco-pop}
-  #coco.special .booking-unit strong {animation:var(--coco-beat) .12s coco-pop}
-  #coco.special .booking-unit strong::before {animation:var(--coco-beat) .14s coco-star}
-  #coco.special .booking-unit strong::after {animation:var(--coco-beat) .26s coco-star}
-  #coco.special .booking-choose:not(:has(:checked)) .ride-frame {animation:var(--coco-beat) .04s coco-hop}
+  #coco.special .booking-option::before {animation:var(--coco-beat) .66s coco-ring}
+  #coco.special #coco-offer b {animation:var(--coco-beat) .66s coco-pop}
+  #coco.special .booking-unit strong {animation:var(--coco-beat) .78s coco-pop}
+  #coco.special .booking-unit strong::before {animation:var(--coco-beat) .80s coco-star}
+  #coco.special .booking-unit strong::after {animation:var(--coco-beat) .92s coco-star}
+  #coco.special .booking-choose:not(:has(:checked)) .ride-frame {animation:var(--coco-beat) .70s coco-hop}
   @keyframes coco-ring {
     0%,38%,100% {opacity:0;transform:scale(1)}
     9%,23% {opacity:.95;transform:translateY(-2px) scale(1.012,1.03)}
@@ -400,5 +400,70 @@
     0%,17%,35%,100% {transform:none}
     9% {transform:translateY(-6px) rotate(-6deg)}
     25% {transform:translateY(-3px) rotate(-3deg)}
+  }
+}
+
+/* The pass is part of the fare. Only its ink moves, never the controls. */
+.booking-name {display:flex;align-items:center;gap:13px}
+.booking-seats {display:block;margin-top:5px}
+.day-stamp {
+  --tilt:-7deg;--stamp-delay:0s;
+  position:relative;display:inline-grid;pointer-events:none;flex:none;
+  color:#af234c;font-size:13px;font-weight:800;line-height:1.1;letter-spacing:-.03em;
+}
+#open .day-stamp {--tilt:5deg;--stamp-delay:.24s}
+#coco .day-stamp {--tilt:-5deg;--stamp-delay:.48s}
+.day-stamp>span {
+  grid-area:1/1;position:relative;white-space:nowrap;transform:rotate(var(--tilt));
+  padding:4px 7px;border:2px solid currentColor;border-radius:6px;
+}
+.day-stamp>span::before {
+  content:"";position:absolute;inset:1px;border:1px solid currentColor;border-radius:3px;opacity:.55;
+}
+.booking-choose:has(:disabled) .day-stamp {color:var(--quiet)}
+@media(max-width:410px) {
+  /* The narrow model column needs its full width for the discounted fare. */
+  .booking-option {--step-width:96px}
+  .booking-stepper {margin-top:34px}
+  .booking-seats {margin-top:0}
+  .day-stamp {
+    position:absolute;top:calc(50% - 39px);left:calc(100% + 4px + var(--step-width)/2);
+    transform:translateX(-50%);font-size:12px;
+  }
+}
+@media(max-width:365px) {
+  .booking-option {--step-width:90px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .stamped .booking-choose:not(:has(:disabled)) .day-stamp>span {
+    animation:day-press .58s var(--stamp-delay) backwards;
+  }
+  .stamped .booking-choose:not(:has(:disabled)) .day-stamp::before,
+  .stamped .booking-choose:not(:has(:disabled)) .day-stamp::after {
+    content:"";position:absolute;inset:-3px;border:1.5px solid currentColor;
+    border-radius:9px;opacity:0;animation:day-impact .58s var(--stamp-delay);
+  }
+  .stamped .booking-choose:not(:has(:disabled)) .day-stamp::after {
+    inset:-8px -6px;border:none;border-radius:0;
+    background:
+      radial-gradient(circle at 4% 24%,currentColor 1.3px,transparent 1.7px),
+      radial-gradient(circle at 15% 9%,currentColor 1.1px,transparent 1.5px),
+      radial-gradient(circle at 88% 14%,currentColor 1.8px,transparent 2.2px),
+      radial-gradient(circle at 97% 31%,currentColor 1px,transparent 1.4px),
+      radial-gradient(circle at 12% 83%,currentColor 1px,transparent 1.4px),
+      radial-gradient(circle at 91% 78%,currentColor 1.5px,transparent 1.9px);
+  }
+  @keyframes day-press {
+    0% {opacity:0;transform:translateY(-9px) rotate(-16deg) scale(1.48)}
+    16% {opacity:1;transform:translateY(-6px) rotate(calc(var(--tilt) - 4deg)) scale(1.29);animation-timing-function:ease-in}
+    32% {transform:translateY(1px) rotate(var(--tilt)) scale(1.04,.82)}
+    48% {transform:translateY(-1px) rotate(calc(var(--tilt) + 1deg)) scale(.98,1.07)}
+    69% {transform:rotate(var(--tilt)) scale(1.01,.97)}
+    100% {transform:rotate(var(--tilt))}
+  }
+  @keyframes day-impact {
+    0%,30% {opacity:0;transform:rotate(var(--tilt)) scale(.8)}
+    34% {opacity:.85}
+    88%,100% {opacity:0;transform:rotate(var(--tilt)) scale(1.28,1.48)}
   }
 }
