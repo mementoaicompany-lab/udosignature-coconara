@@ -3,6 +3,10 @@
     <div class="booking-head">
       <h1 id="booking-title">차량 예약</h1>
     </div>
+    <div id="booking-paused" class="booking-availability" data-blocked hidden>
+      <p role="status"><strong>온라인 예약 신청을 잠시 중단했어요.</strong> 요금 확인과 장바구니는 계속 이용할 수 있어요.</p>
+      <button type="button">다시 확인</button>
+    </div>
     <aside id="desk-preview" hidden aria-label="관리자 연습 미리보기">
       <div><strong>관리자 연습 미리보기 · 실제 재고와 무관합니다</strong>
         <p><b id="desk-date"></b> · 이 날짜의 연습용 매진 여부만 표시합니다.</p>
@@ -15,7 +19,7 @@
     <div id="booking-fallback">
       <p>1대 정상가 · 파미 {{REGULAR_FAMI}} / 오픈카 {{REGULAR_OPEN}} / 코코 {{REGULAR_COCO}}</p>
       {{LIMIT_SUMMARY}}
-      <p>매장 확인 후 예약이 확정됩니다. 온라인 결제는 없어요.<noscript> 자바스크립트를 켜면 요금 확인과 예약 신청을 할 수 있어요.</noscript></p>
+      <p>매장 확인 후 예약이 확정됩니다. 온라인 결제는 없어요.<noscript> 자바스크립트를 켜면 요금과 예약 신청 가능 여부를 확인할 수 있어요.</noscript></p>
     </div>
     <div id="booking" hidden>
       <section class="booking-calendar" aria-labelledby="booking-date-title">

@@ -142,8 +142,14 @@
     const form = el('booking-request'), fields = form.querySelector('fieldset');
     const review = el('booking-review'), close = review.querySelector('.sheet-close');
     const send = el('request-send'), error = el('request-error');
-    const notices = [el('booking-availability'), el('review-availability')];
+    const fleetNotice = el('booking-availability'), reviewNotice = el('review-availability');
+    const notices = [fleetNotice,reviewNotice];
     const receipt = el('request-receipt');
+    const pauseNotice = el('booking-paused'), note = el('booking-note');
+    const normalNote = note.textContent, pauseText = pauseNotice.querySelector('p').textContent;
+    // The store-wide hold is independent of the selected day's inventory. Keep
+    // the notice in place across date changes until a successful lookup clears it.
+    let paused = false;
     let plan, selectedDay, lookup, snapshot, state, sending = false, submitted = false;
     // Preserve the same idempotency token across an uncertain response, even
     // if the sheet is reopened. Never retain a name, phone or request here.
@@ -155,24 +161,30 @@
       return plan?.vehicles.filter(v => snapshot?.available[v.id] === false) || [];
     }
     function available() {
-      return !!plan && !isPreview() && eligible(plan.day) && !accepted.has(tripKey(plan)) && snapshot?.day === plan.day &&
+      return !!plan && !paused && !isPreview() && eligible(plan.day) && !accepted.has(tripKey(plan)) && snapshot?.day === plan.day &&
         snapshot.enabled && !soldOut().length && !!window.crypto?.randomUUID;
     }
     function display() {
       const blocked = !available(), preview = isPreview();
+      const onHold = paused && !preview;
+      pauseNotice.hidden = !onHold;
+      pauseNotice.querySelector('button').disabled = state === 'loading' || !eligible(selectedDay);
+      note.textContent = onHold ? '예약 신청이 일시 중단되어 장바구니에 담아도 예약되지 않아요.' : normalNote;
+      if (!submitted) el('review-title').textContent = onHold ? '요금 미리보기' : '예약 내용 확인';
       let text = '';
       if (!preview && api.validDay(selectedDay)) {
         if (plan && accepted.has(tripKey(plan))) text = '이 일정은 이미 신청했어요. 변경이 필요하면 매장에 문의해 주세요.';
         else if (!eligible(selectedDay)) text = '예약 신청은 오늘부터 365일 뒤까지 가능해요.';
         else if (state === 'loading') text = '예약 접수 여부를 확인하고 있어요.';
         else if (state === 'failed') text = '접수 여부를 확인할 수 없어요. 요금 확인과 장바구니는 이용할 수 있어요.';
+        else if (onHold) text = pauseText;
         else if (!snapshot?.enabled) text = '이 날짜는 온라인 접수가 닫혀 있어요. 요금 확인과 장바구니는 이용할 수 있어요.';
         else if (!window.crypto?.randomUUID) text = '예약 신청은 최신 브라우저에서 이용해 주세요.';
         else if (soldOut().length) text = soldOut().map(v=>v.name).join('·')+' 매진 · 다른 차종이나 날짜를 선택해 주세요.';
         else if (!plan) text = '접수 가능한 날짜예요.';
       }
       for (const notice of notices) {
-        notice.hidden = !text;
+        notice.hidden = !text || (notice === fleetNotice && onHold && state === 'ready');
         notice.toggleAttribute('data-blocked',state!=='loading');
         notice.querySelector('p').textContent = text;
         notice.querySelector('button').hidden = (plan && accepted.has(tripKey(plan))) || state==='loading' || !eligible(selectedDay) || !blocked;
@@ -180,7 +192,7 @@
       for (const id of api.models) {
         const {stock} = controls[id];
         if (preview) continue;
-        const sold = snapshot?.enabled && !snapshot.available[id];
+        const sold = !paused && snapshot?.enabled && !snapshot.available[id];
         stock.hidden = !sold;
         stock.toggleAttribute('data-sold',!!sold);
         stock.textContent = sold ? '매진' : '';
@@ -220,6 +232,7 @@
         if (request.signal.aborted || data?.day !== day || typeof data.enabled !== 'boolean' ||
             !api.models.every(id => typeof data.available?.[id] === 'boolean')) throw Error();
         if (request !== lookup) return;
+        paused = data.paused === true;
         snapshot = data;
         state = 'ready';
       } catch {
@@ -229,7 +242,10 @@
         if (request === lookup) display();
       }
     }
-    for (const notice of notices) notice.querySelector('button').onclick = refresh;
+    for (const notice of [pauseNotice,...notices]) notice.querySelector('button').onclick = refresh;
+    document.addEventListener('visibilitychange',()=>{
+      if (!document.hidden && paused && !sending && !isPreview() && selectedDay && state !== 'loading') refresh();
+    },api.events);
     function clear() {
       form.reset();
       for (const item of fields.elements) {
@@ -311,6 +327,15 @@
         if (!review.isConnected || !review.open || isPreview()) return;
         if (response.status >= 400 && response.status < 500 && response.status!==408) {
           tokens.delete(key);
+          if (response.status === 409 && result?.paused === true) {
+            paused = true;
+            snapshot = null;
+            clear();
+            display();
+            review.scrollTop = 0;
+            reviewNotice.querySelector('button').focus();
+            return;
+          }
           warn(typeof result?.error === 'string' ? result.error : '신청 내용을 다시 확인해 주세요.');
           if (response.status === 409) refresh();
           return;

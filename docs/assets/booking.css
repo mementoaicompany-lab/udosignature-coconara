@@ -476,6 +476,8 @@
 }
 .booking-availability[data-blocked] {background:#fff2d7;color:#704412}
 .booking-availability button {min-height:40px;font-weight:800;text-decoration:underline;flex:none}
+#booking-paused {margin:0 0 16px;padding:8px 16px;flex-wrap:wrap;gap:0 16px;font-size:15px}
+@media(max-width:680px){#booking-paused strong {display:block}}
 #booking-options .desk-stock[data-sold] {color:var(--jam)}
 #booking-review {width:min(512px,calc(100% - 24px));overflow:auto;color:var(--plum);word-break:keep-all}
 #booking-review .sheet-body {padding-bottom:max(var(--inset),env(safe-area-inset-bottom))}

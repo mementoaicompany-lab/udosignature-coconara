@@ -172,8 +172,8 @@
       buttons.append(amend,remove);
       li.append(top,buttons);
       if(q){
-        const link=node('a','예약 신청으로 이동','basket-continue');
-        link.setAttribute('aria-label',description+' 예약 신청으로 이동');
+        const link=node('a','요금·예약 가능 여부 확인','basket-continue');
+        link.setAttribute('aria-label',description+' 요금·예약 가능 여부 확인');
         // Use the existing quote fields only. Ferry time stays out of the link.
         link.href='/reservation/'+new URL(q.link).hash.replace('#fleet~','#cart~');
         link.onclick=event=>{

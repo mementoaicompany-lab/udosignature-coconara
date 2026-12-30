@@ -37,6 +37,7 @@ async function run() {
         if(req.method()==='GET'&&url.pathname==='/desk/availability') {
           const day=url.searchParams.get('day');
           looked.push(day);
+          if(network==='paused')return json({day,enabled:false,paused:true,available:{coco:false,fami:false,open:false}});
           if(network==='offline')return r.abort();
           if(network==='invalid')return json({day,enabled:true,available:{...valid,open:2}});
           if(network==='stale')return json({day:'2027-01-01',enabled:true,available:valid});
@@ -47,6 +48,7 @@ async function run() {
           posted.push(data);
           if(req.headers().cookie || req.headers().referer ||
             req.headers()['content-type']!=='application/json')errors.push('Request privacy or content type');
+          if(result==='paused')return json({paused:true,error:'온라인 예약 신청을 잠시 중단했어요.'},409);
           if(result==='offline')return r.abort();
           if(result==='conflict')return json({error:'선택한 차종의 신청이 마감됐어요.'},409);
           if(result==='bad')return json({status:'confirmed'},201);
@@ -99,6 +101,53 @@ async function run() {
     assert.equal(await loc('#units-fami').getAttribute('max'),'99');
     assert.equal(looked.length,0);
     assert.equal(posted.length,0);
+    network='paused';
+    await p.goto(store+'/reservation/');
+    await show('#booking-paused');
+    assert.match(await text('#booking-paused'),/예약 신청을 잠시 중단/);
+    assert.equal(await text('#booking-reserve span'),'요금 미리보기');
+    assert.equal(await loc('#booking-options .desk-stock:visible').count(),0);
+    for(const w of [320,390,768,1512]) {
+      await width(w);
+      if(w===390||w===1512)await snap('paused-'+w);
+    }
+    await p.goto(store+'/reservation/'+fleet);
+    await show('#booking-paused');
+    await chosen();
+    await show('#review-availability button');
+    assert.match(await text('#review-availability'),/잠시 중단/);
+    assert.equal(await loc(form).isVisible(),false);
+    assert.equal(await loc(submit).isDisabled(),true);
+    assert.equal(await text('#review-amount'),'90,000원');
+    await width(320);
+    await snap('paused-review');
+    await click('#review-add');
+    await show('#rental-basket .basket-continue');
+    await click('.basket-continue');
+    await show('#review-availability button');
+    assert.equal(await loc(submit).isDisabled(),true);
+    assert.equal(posted.length,0);
+    network='ready';
+    await click('#review-availability button');
+    await show(form);
+    await hide('#booking-paused');
+    await fill();
+    result='paused';
+    await click(submit);
+    await show('#review-availability button');
+    assert.match(await text('#review-availability'),/잠시 중단/);
+    assert.equal(await loc(form).isVisible(),false);
+    assert.equal(await loc(submit).isDisabled(),true);
+    assert.equal(await loc(field('phone')).inputValue(),'');
+    assert.equal(await text('#basket-count'),'1');
+    assert.equal(posted.length,1);
+    posted.length=0;
+    result='ok';
+    await click('#booking-review .sheet-close');
+    await show('#booking-paused');
+    await click('#booking-paused button');
+    await hide('#booking-paused');
+    await show('#coco .desk-stock');
     for (network of ['closed','offline','invalid','stale']) {
       await p.goto(store+'/reservation/?test='+network+fleet);
       await chosen();
@@ -213,7 +262,7 @@ async function run() {
     assert.equal(await loc(submit).isDisabled(),true);
     assert.equal(posted.length,5);
     assert.deepEqual(errors,[]);
-    console.log('Mock reservation OK · no external requests, 320–1512px, consent, preview, cart, KST, sold-out, retry, 409, 200, 201');
+    console.log('Mock reservation OK · no external requests, 320–1512px, pause/reopen, consent, preview, cart, KST, sold-out, retry, 409, 200, 201');
   } finally {
     await browser.close();
   }
