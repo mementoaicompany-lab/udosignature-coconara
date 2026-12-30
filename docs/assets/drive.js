@@ -140,14 +140,13 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
   const fallback = el('fallback');
   const controls = el('controls');
   const toggle = el('toggle'), sound = el('sound'), full = el('full');
-  const listen = el('listen');
   const seek = el('seek'), time = el('time');
   const events = {signal:window.udoPage?.signal};
   const motion = document.querySelector('.udo-motion');
   const reduced = window.matchMedia?.('(prefers-reduced-motion:reduce)');
   const portrait = window.matchMedia?.('(max-width:600px) and (orientation:portrait)');
   const wide = fallback.href;
-  let firstSound = true, resumeAt = null, promptSound = false;
+  let firstSound = true, resumeAt = null, policyMuted = false;
   let pending = null;
   const automatic = () => !navigator.connection?.saveData && !reduced?.matches &&
     !motion?.classList.contains('udo-start');
@@ -182,8 +181,6 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
     root.classList.toggle('audible', !silent);
     sound.title = !silent ? '소리 끄기' : firstSound ? '소리 켜고 처음부터 보기' : '소리 켜기';
     sound.setAttribute('aria-label', '예약 안내 영상 ' + sound.title);
-    listen.hidden = !promptSound || !silent || controls.hidden;
-    listen.setAttribute('aria-label',sound.title);
   }
   function play() {
     load();
@@ -197,7 +194,7 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
       // Try sound first. A policy denial gets exactly one silent inline retry.
       if (error.name === 'NotAllowedError' && !video.muted) {
         video.muted = true;
-        promptSound = true;
+        policyMuted = true;
         indicate();
         sync();
         return;
@@ -215,6 +212,10 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
   }
   function change() {
     if (video.paused) {
+      if (policyMuted) {
+        policyMuted=false;
+        video.muted=false;
+      }
       intent='play';
       blocked=false;
       play();
@@ -236,7 +237,8 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
     seek.style.setProperty('--played',t/d*100+'%');
     time.textContent=stamp(t)+' / '+stamp(d);
   }
-  video.muted=!automatic();
+  // Motion and data preferences defer playback, not sound on an explicit play.
+  video.muted=false;
   video.controls=false;
   selectFilm();
   portrait?.addEventListener?.('change',selectFilm,events);
@@ -260,7 +262,6 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
   video.addEventListener('error',()=>{
     if(disposed) return;
     controls.hidden=true;
-    listen.hidden=true;
     fallback.hidden=false;
   });
   seek.addEventListener('input',()=>{
@@ -272,10 +273,12 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
     show();
   });
   toggle.addEventListener('click',change);
-  video.addEventListener('click',change);
-  listen.addEventListener('click',()=>sound.click());
-  sound.addEventListener('click',()=>{
-    promptSound=false;
+  // A tap on the picture starts sound only after a browser-imposed mute.
+  // The pause button always pauses, even in the silent preview.
+  video.addEventListener('click',()=>policyMuted ? toggleSound() : change());
+  sound.addEventListener('click',toggleSound);
+  function toggleSound(){
+    policyMuted=false;
     if (firstSound && video.muted) {
       resumeAt=null;
       if (video.currentTime) video.currentTime=0;
@@ -286,7 +289,7 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
     if (!video.muted && video.paused) change();
     indicate();
     show();
-  });
+  }
   document.addEventListener('fullscreenchange',()=>{
     full.setAttribute('aria-label',document.fullscreenElement===root?'예약 안내 영상 전체 화면 닫기':'예약 안내 영상 전체 화면');
     show();
@@ -307,6 +310,8 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
   indicate();
   const observer = window.IntersectionObserver ? new IntersectionObserver(([entry])=>{
     visible=entry.isIntersecting;
+    root.classList.toggle('offscreen',!visible);
+    window.dispatchEvent(new Event('udo:reel-visibility'));
     sync();
   }) : null;
   if (observer) observer.observe(root);

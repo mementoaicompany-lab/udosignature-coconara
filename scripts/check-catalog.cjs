@@ -44,12 +44,13 @@ function test(route,today){
       assert.equal(q('.coast-model a[href^="/reservation/"]'),null);
       assert.equal(q('#coast-gallery .coast-controls span, .day-heading a'),null);
       const film = q('.coco-reel video');
-      assert(film.muted && !film.getAttribute('src')); // Motion reduction is respected.
+      assert(film.paused && !film.getAttribute('src')); // Motion reduction defers playback.
       assert.equal(q('.reel-book').getAttribute('href'),'/reservation/');
       assert.equal(q('.reel-more a').href,'https://guide.udosignature.com/promo/coconara.mp4');
       assert.equal(q('.reel-more a[href="/assets/why-book-credits.txt"]').textContent,'영상 출처');
       assert(read('assets/why-book-credits.txt').trim(),'Film credits should be included in the published assets');
       click('.reel-toggle');
+      assert(!film.muted,'A manual start should include the narration');
       assert.equal(new URL(film.src).pathname,'/promo/why-book-tall.mp4');
       assert.equal(plays,3);
     }

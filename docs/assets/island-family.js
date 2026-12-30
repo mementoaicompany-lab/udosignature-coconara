@@ -88,6 +88,7 @@
   const status = document.querySelector('.udo-family .udo-music-status');
   const level = .22;
   let enabled = !navigator.connection?.saveData;
+  let musicOverSilentFilm = false;
   let hidden = document.hidden, waiting = false, failed = false, retry = false;
   let frame, messageTimer, attempt = 0;
   audio.preload = 'none';
@@ -108,11 +109,16 @@
     } catch {}
   }
   function indicate(on) {
+    if (filmHasPriority()) on=false;
     button.setAttribute('aria-pressed', String(on));
     button.title = on ? button.dataset.mute : button.dataset.play;
   }
-  // Do not compete with voiced instruction videos. Silent banner films are fine.
+  // Muting or pausing the home film should not start a different soundtrack.
+  function filmHasPriority() {
+    return !musicOverSilentFilm && document.querySelector('.coco-reel:not(.offscreen)');
+  }
   function foreground() {
+    if (filmHasPriority()) return true;
     return Array.from(document.querySelectorAll('audio, video')).some(media =>
       !media.paused && !media.ended && !media.muted && media.volume > 0);
   }
@@ -177,6 +183,7 @@
   audio.addEventListener('error', unavailable);
   button.addEventListener('click', () => {
     enabled = button.getAttribute('aria-pressed') !== 'true';
+    musicOverSilentFilm = enabled && !!document.querySelector('.coco-reel');
     try { window.localStorage.setItem('udo:music:v1', enabled ? 'on' : 'off'); } catch {}
     failed = retry = false;
     status.textContent = '';
@@ -202,8 +209,14 @@
     document.addEventListener(event, mediaChange, true);
   }
   // Removing a lesson video does not always dispatch pause on the document.
+  function syncMusic() {
+    if (foreground()) stop();
+    else if (audio.paused && !retry) play();
+  }
+  window.addEventListener('udo:reel-visibility', syncMusic);
   window.addEventListener('udo:mount', () => {
-    if (audio.paused && !retry && !foreground()) play();
+    musicOverSilentFilm = false;
+    syncMusic();
   });
   function visibility(next) {
     if (hidden === next) return;

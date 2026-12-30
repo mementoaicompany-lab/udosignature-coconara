@@ -15,7 +15,8 @@ async function check(mode,tall) {
     const film=q('.coco-reel video'), motion=q('.udo-motion');
     let paused=true, observe;
     const attempts=[];
-    const listen=q('.reel-listen');
+    assert.equal(q('#reel-title').textContent,'굳이 예약해야 할까요??');
+    assert.equal(q('.reel-listen'),null);
     const optedOut=mode==='save' || mode==='reduced';
     const blocked=mode==='blocked' || mode==='manual';
     const portrait = new w.EventTarget();
@@ -47,24 +48,28 @@ async function check(mode,tall) {
     assert(film.poster.includes('/assets/why-book-'+layout+'.webp?v='));
     assert.equal(q('.reel-time').textContent,'0:00 / 0:39');
     assert.equal(film.getAttribute('src'), null);
-    assert(listen.hidden);
+    assert(!film.muted && !film.defaultMuted);
     observe(true);
     observe(true);
     await next();
     assert.deepEqual(attempts,optedOut?[]:blocked?[false,true]:[false]);
-    assert.equal(film.muted,mode!=='auto');
+    assert.equal(film.muted,blocked);
     assert.equal(film.paused,optedOut || mode==='manual');
-    assert.equal(listen.hidden,!blocked);
     if(mode==='manual') {
       observe(false);
       observe(true);
       await next();
       assert.equal(attempts.length,2,'No endless retry if even inline silent autoplay is blocked');
-      listen.click();
-      assert(!film.muted && listen.hidden);
+      q('.reel-toggle').click();
+      assert(!film.muted);
     } else if(paused) q('.reel-toggle').click();
     assert(!paused);
     await next();
+    if(mode==='blocked' && !tall) {
+      film.currentTime=6;
+      film.click();
+      assert(!paused && !film.muted && film.currentTime===0,'Tap the silent picture to hear the whole film');
+    }
     assert.match(new URL(film.src).search, /^[?]v=[0-9a-f]+$/);
     assert.equal(film.src.split('?')[0],'https://guide.udosignature.com/promo/why-book-'+layout+'.mp4');
     Object.defineProperty(film,'duration',{value:44});
@@ -96,26 +101,31 @@ async function check(mode,tall) {
     observe(false);
     observe(true);
     assert(paused,'banner changes must respect manual pause');
-    q('.reel-toggle').click();
+    if(mode==='blocked' && tall) {
+      assert(film.muted);
+      q('.reel-seek').value='17';
+      q('.reel-seek').dispatchEvent(new w.Event('input'));
+      q('.reel-sound').click();
+    } else {
+      q('.reel-toggle').click();
+    }
     assert.equal(film.currentTime,17);
     assert(!paused);
     if(tall){
       q('.reel-seek').value='18';
       q('.reel-seek').dispatchEvent(new w.Event('input'));
     }
-    if(film.muted) {
-      if(mode==='blocked') listen.click();
-      else q('.reel-sound').click();
-      assert.equal(film.currentTime,tall?18:0,'Start narration at zero unless the visitor has scrubbed');
-    }
-    assert(!film.muted && listen.hidden);
+    assert(!film.muted);
     film.currentTime=17;
     q('.reel-sound').click();
     assert(film.muted);
     observe(false);
     observe(true);
     await next();
-    assert(!paused && film.muted && listen.hidden,'Do not undo a deliberate mute');
+    film.click();
+    assert(paused && film.muted);
+    film.click();
+    assert(!paused && film.muted,'Do not undo a deliberate mute');
     q('.reel-sound').click();
     assert(!film.muted && film.currentTime===17);
     const dialog=q('dialog');
