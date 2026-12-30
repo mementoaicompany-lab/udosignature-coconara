@@ -147,7 +147,8 @@ ferry=(D/'udo-ferry/index.html').read_text()
 check(all(value in ferry for value in ('data-ferry-status','data-ferry-return','data-ferry-last','id="timetable"',
                                       '마지막 배 출항 1시간 전','tel:064-782-5670',C['ferrySource'])),
       'Dedicated ferry page must keep return times, timetable, operator and notice source')
-check(home.count('data-cinema=')==2 and sum({'coast-inner','coco-reel'}<=set(a.get('class','').split()) for t,a in files[D/'index.html'].tags)==1 and 'promo/coconara.mp4' in home and 'muted playsinline' in home and home.count('<strong>20%</strong>')==3,'Missing film or partner benefit')
+check(home.count('data-cinema=')==2 and sum({'coast-inner','coco-reel'}<=set(a.get('class','').split()) for t,a in files[D/'index.html'].tags)==1 and 'muted playsinline' in home and home.count('<strong>20%</strong>')==3,'Missing film or partner benefit')
+check('promo/coconara.mp4' not in home and '/assets/why-book-credits.txt' not in home_links,'Removed extra links below the booking film')
 for layout in ('wide','tall'):
  poster=f'assets/why-book-{layout}.webp'
  check((D/poster).is_file() and f'data-{layout}-poster="/{poster}?v=' in home and

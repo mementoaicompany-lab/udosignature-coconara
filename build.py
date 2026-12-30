@@ -187,7 +187,8 @@ def render(route,p):
  footer=read('footer').replace('{{COUNTER}}',widget(C['visitorCounter']['site'],PATH,route=='404.html')).replace('{{BUSINESS}}',business).replace('{{HOURS}}',esc(b["openingHours"]))
  address=b['address'].removeprefix(b['addressStructured']['addressRegion']+' ')
  directions=read('directions').replace('{{ADDRESS}}',esc(address)).replace('{{MAP}}',esc(C['mapUrl']))
- footer=footer.replace('{{DIRECTIONS}}',directions)
+ credits=' · <a href="/assets/why-book-credits.txt" target="_blank" rel="noopener">영상 제작 정보</a>' if not route else ''
+ footer=footer.replace('{{DIRECTIONS}}',directions).replace('{{FILM_CREDITS}}',credits)
  header,body,footer=map(symbols,(header,body,footer))
  assert '[[icon:' not in header+body+footer
  # The same card describes the page in previews and the WebPage node.

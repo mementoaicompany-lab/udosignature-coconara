@@ -46,8 +46,9 @@ function test(route,today){
       const film = q('.coco-reel video');
       assert(film.paused && !film.getAttribute('src')); // Motion reduction defers playback.
       assert.equal(q('.reel-book').getAttribute('href'),'/reservation/');
-      assert.equal(q('.reel-more a').href,'https://guide.udosignature.com/promo/coconara.mp4');
-      assert.equal(q('.reel-more a[href="/assets/why-book-credits.txt"]').textContent,'영상 출처');
+      assert.equal(q('.reel-more'),null);
+      assert(q('.coco-reel + .island-day'));
+      assert(q('.site-footer .copyright a[href="/assets/why-book-credits.txt"]'));
       assert(read('assets/why-book-credits.txt').trim(),'Film credits should be included in the published assets');
       click('.reel-toggle');
       assert(!film.muted,'A manual start should include the narration');
