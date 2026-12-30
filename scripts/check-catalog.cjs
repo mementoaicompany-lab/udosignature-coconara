@@ -50,7 +50,7 @@ function test(route,today){
       assert.equal(q('.reel-more a[href="/assets/why-book-credits.txt"]').textContent,'영상 출처');
       assert(read('assets/why-book-credits.txt').trim(),'Film credits should be included in the published assets');
       click('.reel-toggle');
-      assert(film.src.endsWith('/promo/why-book-tall.mp4'));
+      assert.equal(new URL(film.src).pathname,'/promo/why-book-tall.mp4');
       assert.equal(plays,3);
     }
     if(!route){

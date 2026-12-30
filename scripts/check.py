@@ -52,8 +52,8 @@ for route,m in meta.items():
   local=re.sub(r'href="https://guide[.]udosignature[.]com/training/(?:fami|coco|open)[.]mp4[?]v=[0-9a-f]+"', '',local)
  if route=='':
   local=re.sub(r'href="https://guide[.]udosignature[.]com/(?:promo/coconara|broadcast/(?:exchange|change-days))[.]mp4"', '',local)
-  local=local.replace('"contentUrl": "https://guide.udosignature.com/promo/why-book-wide.mp4"', '')
-  local=re.sub(r'(?:href|data-tall)="https://guide[.]udosignature[.]com/promo/why-book-(?:wide|tall)[.]mp4"', '',local)
+  local=re.sub(r'"contentUrl": "https://guide[.]udosignature[.]com/promo/why-book-wide[.]mp4[?]v=[0-9a-f]+"', '',local)
+  local=re.sub(r'(?:href|data-tall)="https://guide[.]udosignature[.]com/promo/why-book-(?:wide|tall)[.]mp4[?]v=[0-9a-f]+"', '',local)
  check(not re.search(r'https?://(?!coconara\.)(?:[a-z0-9-]+\.)?udosignature\.com',local),route+': another brand website')
  # Only explicit first-party requests and reviews. No native form actions or checkout.
  forms=[a for t,a in p.tags if t=='form']
@@ -151,7 +151,7 @@ check(home.count('data-cinema=')==2 and sum({'coast-inner','coco-reel'}<=set(a.g
 for layout in ('wide','tall'):
  poster=f'assets/why-book-{layout}.webp'
  check((D/poster).is_file() and f'data-{layout}-poster="/{poster}?v=' in home and
-       f'https://guide.udosignature.com/promo/why-book-{layout}.mp4' in home,'Booking film and poster: '+layout)
+       f'https://guide.udosignature.com/promo/why-book-{layout}.mp4?v=' in home,'Booking film and poster: '+layout)
 training=(D/'training/index.html').read_text()
 for film_page in (training,home):
  check(film_page.count('id="cinema"')==1 and film_page.count('preload="none"')>=1,'On-demand player missing')

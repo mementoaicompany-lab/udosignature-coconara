@@ -40,7 +40,7 @@ async function check(mode,tall) {
     w.eval(read('assets/drive.js'));
     const layout=tall?'tall':'wide';
     assert(film.poster.includes('/assets/why-book-'+layout+'.webp?v='));
-    assert.equal(q('.reel-time').textContent,'0:00 / 0:30');
+    assert.equal(q('.reel-time').textContent,'0:00 / 0:39');
     assert.equal(film.getAttribute('src'), null);
     observe(true);
     await next();
@@ -48,7 +48,8 @@ async function check(mode,tall) {
     assert.equal(film.paused,mode!=='auto');
     if(paused)q('.reel-toggle').click();
     assert(!paused);
-    assert.equal(film.src,'https://guide.udosignature.com/promo/why-book-'+layout+'.mp4');
+    assert.match(new URL(film.src).search, /^[?]v=[0-9a-f]+$/);
+    assert.equal(film.src.split('?')[0],'https://guide.udosignature.com/promo/why-book-'+layout+'.mp4');
     Object.defineProperty(film,'duration',{value:44});
     film.dispatchEvent(new w.Event('loadedmetadata'));
     assert.equal(q('.reel-time').textContent,'0:00 / 0:44');
@@ -62,7 +63,7 @@ async function check(mode,tall) {
     q('.reel-toggle').click();
     assert(paused);
     rotate();
-    assert(film.src.endsWith(tall?'why-book-wide.mp4':'why-book-tall.mp4'));
+    assert(film.src.split('?')[0].endsWith(tall?'why-book-wide.mp4':'why-book-tall.mp4'));
     assert(paused && film.currentTime===17);
     rotate();
     motion.classList.add('udo-start');

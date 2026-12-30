@@ -94,7 +94,7 @@ homepage=(R/'docs/index.html').read_text()
 assert P['']['title'].startswith('우도 코코나라 공식 홈페이지')
 graph=json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',homepage)[1])['@graph']
 film=next(item for item in graph if item['@type']=='VideoObject')
-assert film['duration']=='PT30S' and film['contentUrl'] in homepage.split('<body',1)[1]
+assert film['duration']=='PT39S' and film['contentUrl'] in homepage.split('<body',1)[1]
 assert (R/'docs'/film['thumbnailUrl'].removeprefix(C['baseUrl'])).is_file()
 assert 'id="return-deadline"' in (R/'docs/reservation/index.html').read_text()
 for route,model in (('udo-scooter/', 'coco'), ('udo-electric-car/', 'fami')):

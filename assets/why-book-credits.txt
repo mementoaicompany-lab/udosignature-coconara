@@ -1,29 +1,40 @@
-우도 코코나라 | 우도, 왜 미리 예약할까요?
-2026년 12월 제작 · 코코나라
+우도 코코나라 | 우도에서 탈 차, 꼭 예약해야 할까요?
+2026년 12월 30일 제작 · 코코나라
 
-승객이 배에서 내리는 첫 장면은 태국에서 촬영한 자료 화면입니다.
-Peggy Anke, Passengers Disembarking from the Ferry Boat, Pexels
-https://www.pexels.com/video/passengers-disembarking-from-the-ferry-boat-4012927/
-https://www.pexels.com/license/
-원본 일부를 발췌해 화면 비율과 속도를 조정했습니다.
+영상 속 상황과 요금 안내
 
-우도 해안도로와 서빈백사 항공 촬영
+배에서 사람들이 내리는 장면과 여행객이 땡볕에 걷는 장면은 상황을 설명하기 위해 만든 애니메이션입니다.
+지도에 표시한 매진 상황은 예시입니다. 실제 대여점 위치나 실시간 재고를 나타내지 않습니다.
+
+2인승 전기차 1대 기준으로 비교했습니다.
+성수기 현장 요금 2시간 5만~6만 원은 코코나라가 제공한 다른 대여점의 사례입니다. 실제 요금은 업체, 시기와 차종에 따라 달라집니다.
+코코나라 파미·오픈카 종일권은 선착순 할인가 3만 원, 정상가 4만 원입니다. 할인 적용 여부는 예약 화면에서 확인해 주세요.
+종일권은 마지막 배 출항 1시간 전까지 반납해 주세요.
+
+제주 항공 촬영
+
 제주콘텐츠진흥원(2023) 〈우도(여름 드론영상) 17〉
 https://www.kogl.or.kr/recommend/recommendDivView.do?division=video&recommendIdx=61459
 제주콘텐츠진흥원(2023) 〈우도(여름 드론영상) 32〉
 https://www.kogl.or.kr/recommend/recommendDivView.do?division=video&recommendIdx=61474
-공공누리 제1유형 · 구간 발췌, 화면 비율 및 속도 조정, 그래픽 합성
+제주콘텐츠진흥원(2023) 〈성산일출봉(가을 드론영상) 21〉
+https://www.kogl.or.kr/recommend/recommendDivView.do?division=video&recommendIdx=61248
+공공누리 제1유형 · 구간 발췌, 화면 비율, 속도와 색상 조정, 그래픽 합성
 https://www.kogl.or.kr/info/license.do
 
-차량 주행과 헬멧 전달, 일몰은 코코나라의 기존 광고 및 차종 소개용 AI 재연 영상입니다.
+차량과 지도
+
+차량 주행, 전조등, 헬멧 전달과 일몰은 코코나라 광고 및 차종 소개용 AI 재연 영상입니다.
 Higgsfield · Kling 3.0
-차종별 매진 표시는 이해를 돕기 위한 예시입니다. 날짜별 예약 가능 여부와 할인 적용 여부는 예약 화면에서 확인해 주세요.
+지도 데이터 © OpenStreetMap contributors · 지형과 도로를 참고해 그래픽으로 재구성
+https://www.openstreetmap.org/copyright
+
+소리
 
 한국어 내레이션 · ElevenLabs
+음악 · OpenAI Sound
+도항선 기적, 발걸음 및 차량 등 효과음 · 자체 제작
 파도 소리 · rizzin, Beach ambience, early morning
 https://freesound.org/people/rizzin/sounds/401326/
 CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
 일부 발췌, 겹치기, 좌우 배치, 음색과 음량 조정
-
-모션 디자인 참고 · MotionSites의 Reelmark
-https://motionsites.ai/design/reelmark-v2

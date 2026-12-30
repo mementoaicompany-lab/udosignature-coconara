@@ -112,10 +112,11 @@ def render(route,p):
   trail['@id']=canonical+'#breadcrumb'
   schema[2]['breadcrumb']={'@id':canonical+'#breadcrumb'}
  if not route:
-  film={'@type':'VideoObject','@id':BASE+'#why-book','name':'우도, 왜 미리 예약할까요?',
-        'description':'성수기 우도 여행에서 이동수단을 미리 예약하는 이유와 하우목동항 앞 코코나라 종일권을 소개합니다.',
-        'uploadDate':'2026-12-30T12:38:00+09:00','duration':'PT30S','inLanguage':'ko-KR',
-        'thumbnailUrl':BASE+'assets/why-book-wide.webp','contentUrl':'https://guide.udosignature.com/promo/why-book-wide.mp4',
+  film_version='?v=f0289370'  # guide.udosignature.com media revision
+  film={'@type':'VideoObject','@id':BASE+'#why-book','name':'우도 코코나라 | 우도에서 탈 차, 꼭 예약해야 할까요?',
+        'description':'성수기에는 우도 전역에서 전기차와 스쿠터가 매진될 수 있어요. 일부 대여점의 현장 시간제 요금 예시와 코코나라 2인승 전기차 종일 예약 요금을 비교합니다.',
+        'uploadDate':'2026-12-30T13:09:00+09:00','duration':'PT39S','inLanguage':'ko-KR',
+        'thumbnailUrl':BASE+'assets/why-book-wide.webp','contentUrl':'https://guide.udosignature.com/promo/why-book-wide.mp4'+film_version,
         'publisher':{'@id':BASE+'#organization'},'isPartOf':{'@id':BASE+'#webpage'}}
   schema[2]['video']={'@id':film['@id']}
   schema.append(film)
@@ -126,6 +127,8 @@ def render(route,p):
  if not route:
   body=body.replace('{{BOARDWALK}}',read('boardwalk'))
   for layout in ('wide','tall'):
+   film_path=f'/promo/why-book-{layout}.mp4'
+   body=body.replace(film_path,film_path+film_version)
    poster=f'assets/why-book-{layout}.webp'
    body=body.replace('/'+poster,asset_url(poster))
  if route=='reservation/':
