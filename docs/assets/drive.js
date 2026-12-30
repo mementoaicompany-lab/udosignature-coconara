@@ -140,13 +140,15 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
   const fallback = el('fallback');
   const controls = el('controls');
   const toggle = el('toggle'), sound = el('sound'), full = el('full');
+  const listen = el('listen');
   const seek = el('seek'), time = el('time');
   const events = {signal:window.udoPage?.signal};
   const motion = document.querySelector('.udo-motion');
   const reduced = window.matchMedia?.('(prefers-reduced-motion:reduce)');
   const portrait = window.matchMedia?.('(max-width:600px) and (orientation:portrait)');
   const wide = fallback.href;
-  let firstSound = true, resumeAt = null;
+  let firstSound = true, resumeAt = null, promptSound = false;
+  let pending = null;
   const automatic = () => !navigator.connection?.saveData && !reduced?.matches &&
     !motion?.classList.contains('udo-start');
   let disposed = false, blocked = false, visible = false, intent = 'auto', hoverTimer;
@@ -160,6 +162,7 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
     video.poster = tall ? video.dataset.tallPoster : video.dataset.widePoster;
     fallback.href = tall ? fallback.dataset.tall : wide;
     if (!video.hasAttribute('src') || video.src === fallback.href) return;
+    pending = null;
     resumeAt ??= video.currentTime;
     video.preload = 'metadata';
     video.src = fallback.href;
@@ -179,11 +182,26 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
     root.classList.toggle('audible', !silent);
     sound.title = !silent ? '소리 끄기' : firstSound ? '소리 켜고 처음부터 보기' : '소리 켜기';
     sound.setAttribute('aria-label', '예약 안내 영상 ' + sound.title);
+    listen.hidden = !promptSound || !silent || controls.hidden;
+    listen.setAttribute('aria-label',sound.title);
   }
   function play() {
     load();
-    video.play().catch(error => {
-      if (disposed || error.name === 'AbortError') return;
+    const request = pending = video.play();
+    request.then(() => {
+      if (pending === request) pending = null;
+    }, error => {
+      if (disposed || pending !== request) return;
+      pending = null;
+      if (error.name === 'AbortError') return;
+      // Try sound first. A policy denial gets exactly one silent inline retry.
+      if (error.name === 'NotAllowedError' && !video.muted) {
+        video.muted = true;
+        promptSound = true;
+        indicate();
+        sync();
+        return;
+      }
       blocked = true;
       indicate();
       show();
@@ -191,8 +209,9 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
   }
   function sync() {
     if (!active() || intent === 'pause' || blocked || (intent === 'auto' && !automatic())) {
+      pending = null;
       if (!video.paused && !video.webkitDisplayingFullscreen) video.pause();
-    } else if (video.paused) play();
+    } else if (video.paused && !pending) play();
   }
   function change() {
     if (video.paused) {
@@ -201,6 +220,7 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
       play();
     } else {
       intent='pause';
+      pending=null;
       video.pause();
     }
     show();
@@ -216,7 +236,7 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
     seek.style.setProperty('--played',t/d*100+'%');
     time.textContent=stamp(t)+' / '+stamp(d);
   }
-  video.muted=true;
+  video.muted=!automatic();
   video.controls=false;
   selectFilm();
   portrait?.addEventListener?.('change',selectFilm,events);
@@ -231,12 +251,16 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
     tick();
   });
   video.addEventListener('play',indicate);
-  video.addEventListener('playing',show);
+  video.addEventListener('playing',()=>{
+    if (!video.muted) firstSound=false;
+    show();
+  });
   video.addEventListener('pause',indicate);
   video.addEventListener('volumechange',indicate);
   video.addEventListener('error',()=>{
     if(disposed) return;
     controls.hidden=true;
+    listen.hidden=true;
     fallback.hidden=false;
   });
   seek.addEventListener('input',()=>{
@@ -249,7 +273,9 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
   });
   toggle.addEventListener('click',change);
   video.addEventListener('click',change);
+  listen.addEventListener('click',()=>sound.click());
   sound.addEventListener('click',()=>{
+    promptSound=false;
     if (firstSound && video.muted) {
       resumeAt=null;
       if (video.currentTime) video.currentTime=0;
