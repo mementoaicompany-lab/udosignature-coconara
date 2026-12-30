@@ -61,8 +61,8 @@ function page({route='reservation/',hash='',raw,mode,now='2026-12-19T14:59:59Z'}
   assert.equal(q('#site-nav a').getAttribute('href'),'/');
   assert.equal(q('#basket-more').getAttribute('href'),'/reservation/');
   assert.equal(q('#basket-open').hidden,false);
-  assert.equal(q('.basket-end button').disabled,true);
-  assert.equal(d.querySelector('form:not(#coco-review-form)'),null);
+  assert.equal(d.querySelector('.basket-end button'),null);
+  assert.equal(d.querySelector('form:not(#coco-review-form,#booking-request)'),null);
   const count=()=>Number(q('#basket-count').textContent);
   const saved=()=>w.localStorage.getItem(key);
   return {w,d,q,click,change,count,saved,time,tool};
@@ -100,7 +100,7 @@ async function run(){
   assert.ok(dialog.textContent.includes('동승자와 해외 면허'));
   assert.ok(dialog.textContent.includes('환불받을 수 없어요'));
   const limits = q('.check-limits');
-  assert.equal(d.querySelectorAll('a[href="#ride-rules"]').length,1);
+  assert.equal(d.querySelectorAll('a[href="#ride-rules"]').length,2);
   assert.equal(limits.getAttribute('href'),'#ride-rules');
   assert.equal(limits.getAttribute('aria-controls'),dialog.id);
   assert.equal(limits.getAttribute('aria-haspopup'),'dialog');
@@ -172,7 +172,7 @@ async function run(){
   assert.ok(review.open);
   assert.match(q('#review-ferry').textContent,/09:00/);
   assert.equal(d.activeElement,q('#booking-review .sheet-close'));
-  assert.match(q('#review-note').textContent,/예약 준비 중/);
+  assert.match(q('#review-note').textContent,/매장 확인 후 확정/);
   assert.equal(q('#review-date').textContent,'2027년 2월 28일 (일)');
   assert.equal(q('#review-cars').textContent,'파미 1대 · 오픈카 1대 · 코코 2대');
   assert.match(q('#review-count').textContent,/운전자 4명/);

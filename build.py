@@ -183,7 +183,7 @@ for route,p in PAGES.items():
  target=D/route if route.endswith('.html') else D/route/'index.html';target.parent.mkdir(parents=True,exist_ok=True);target.write_text(render(route,p))
 facts={'name':C['name'],'url':BASE,'language':'ko','lastUpdated':PAGES['']['updatedAt'],'currency':'KRW',
  'knownExceptions':C['closures'],'pricing':C['pricing'],'conditions':C['rules'],'store':{k:C['business'][k] for k in ('address','phone','openingHours')},
- 'booking':{'url':BASE+'reservation/','enabled':False,'status':'preview_only','notice':'예약 준비 중입니다. 날짜별 요금을 확인하고 이 브라우저의 장바구니에 담을 수 있습니다. 신청 접수와 결제는 지원하지 않습니다.'},
+ 'booking':{'url':BASE+'reservation/','enabled':False,'status':'request_on_site','notice':'접수가 열린 이용일에는 홈페이지 예약 화면에서 직접 신청할 수 있습니다. 매장 확인 후 확정되며 온라인 결제는 없습니다.'},
  'pages':{p['label']:BASE+r for r,p in PAGES.items() if not p.get('noindex')},
  'pickupAndReturn':BASE+'location/#voyage','returnDeadline':BASE+'udo-ferry/','map':C['mapUrl'],'talk':C['inquiryUrl']}
 facts['training']=[dict(model=v, title=C['pricing']['vehicles'][v]['name']+' 교육영상',

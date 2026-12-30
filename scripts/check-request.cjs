@@ -1,0 +1,221 @@
+// Exercise the generated store with synthetic data only. All requests are
+// intercepted, including assets, visitor counters, availability and booking.
+'use strict';
+const {chromium} = require('playwright');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+const docs = path.resolve(__dirname,'../docs');
+const store = 'http://localhost:8331';
+const desk = 'https://ops.udosignature.com/desk/';
+const shot = process.env.SHOTS;
+const date = '2027-02-14';
+const fleet = '#fleet~'+date+'~1~2~0';
+const preview = '#desk-preview='+date+',1,3,0';
+const valid = {coco:false,fami:true,open:true};
+const posted = [], errors = [], looked = [];
+const headers = {'access-control-allow-origin':store, 'access-control-allow-methods':'GET, POST, OPTIONS',
+  'access-control-allow-headers':'content-type'};
+let network = 'ready', result = 'ok';
+async function run() {
+  const browser = await chromium.launch({channel:'chrome',headless:true});
+  try {
+    const p = await browser.newPage({locale:'ko-KR',timezoneId:'Asia/Seoul',
+      viewport:{width:1440,height:960},serviceWorkers:'block',reducedMotion:'reduce'});
+    p.setDefaultTimeout(4200);
+    await p.clock.setFixedTime(new Date('2026-12-30T03:00:00Z'));
+    p.on('pageerror',error=>errors.push(error.message));
+    await p.route('**/*',async r=>{
+      const req=r.request(), url=new URL(req.url());
+      const json=(data,status=200)=>r.fulfill({json:data,status,headers});
+      if(url.origin===store && req.method()==='GET') {
+        const file=path.resolve(docs,'.'+url.pathname+(url.pathname.endsWith('/')?'index.html':''));
+        if(file.startsWith(docs+path.sep)&&fs.existsSync(file))return r.fulfill({path:file});
+      }
+      if(url.href.startsWith(desk)) {
+        if(req.method()==='OPTIONS')return r.fulfill({status:204,headers});
+        if(req.method()==='GET'&&url.pathname==='/desk/availability') {
+          const day=url.searchParams.get('day');
+          looked.push(day);
+          if(network==='offline')return r.abort();
+          if(network==='invalid')return json({day,enabled:true,available:{...valid,open:2}});
+          if(network==='stale')return json({day:'2027-01-01',enabled:true,available:valid});
+          return json({day,enabled:network!=='closed',available:valid});
+        }
+        if(req.method()==='POST'&&url.href===desk+'booking') {
+          const data=req.postDataJSON();
+          posted.push(data);
+          if(req.headers().cookie || req.headers().referer ||
+            req.headers()['content-type']!=='application/json')errors.push('Request privacy or content type');
+          if(result==='offline')return r.abort();
+          if(result==='conflict')return json({error:'선택한 차종의 신청이 마감됐어요.'},409);
+          if(result==='bad')return json({status:'confirmed'},201);
+          return json({status:'requested',day:data.day,ref:'CO-20270214-AB3456',amount:90000},result==='retry'?200:201);
+        }
+        errors.push('Unexpected API call '+url.pathname);
+      }
+      return r.abort();
+    });
+    const loc=s=>p.locator(s);
+    const click=s=>loc(s).click();
+    const show=s=>loc(s).waitFor();
+    const hide=s=>loc(s).waitFor({state:'hidden'});
+    const text=s=>loc(s).innerText();
+    const width=async (w,h=844)=>{
+      await p.setViewportSize({width:w,height:h});
+      await p.evaluate(()=>document.fonts.ready);
+      const problems=await p.evaluate(()=>[document.documentElement,...document.querySelectorAll('dialog[open],dialog[open] .sheet-body, #booking-request, #review-plan, #request-receipt, .booking-option')]
+        .filter(e=>e.clientWidth && e.scrollWidth > e.clientWidth+1)
+        .map(e=>[e.id||e.className,e.clientWidth,e.scrollWidth]));
+      assert.deepEqual(problems,[],'overflow at '+w+': '+JSON.stringify(problems));
+    };
+    const snap=async id=>{
+      if (!shot) return;
+      fs.mkdirSync(shot,{recursive:true});
+      await p.screenshot({path:path.join(shot,id+'.png'),animations:'disabled'});
+    };
+    const chosen=async()=>{
+      await loc('#booking-ferry-time').selectOption('10:00');
+      await click('#booking-reserve');
+    };
+    const form='#booking-request', submit='#request-send', error='#request-error';
+    const field=id=>form+' [name='+id+']';
+    const fill=async()=>{
+      await loc(field('name')).fill('신청예시');
+      await loc(field('phone')).fill('010-0000-1234');
+      await loc(field('request')).fill('짐 보관을 부탁드려요.');
+      await loc(field('driving')).check();
+      await loc(field('consent')).check();
+    };
+    const noContacts = async()=>{
+      const trace = await p.evaluate(()=>JSON.stringify([location.href,localStorage,sessionStorage,history.state,window.udosignatureEvents]));
+      assert.doesNotMatch(trace,/신청예시|0000-1234|00001234|짐 보관을 부탁/);
+    };
+    await p.goto(store+'/reservation/'+preview);
+    await chosen();
+    assert.equal(await loc(form).isVisible(),false);
+    assert.equal(await loc(submit).isDisabled(),true);
+    assert.doesNotMatch(await text('#booking-options'),/잔여/);
+    assert.equal(await loc('#units-fami').getAttribute('max'),'99');
+    assert.equal(looked.length,0);
+    assert.equal(posted.length,0);
+    for (network of ['closed','offline','invalid','stale']) {
+      await p.goto(store+'/reservation/?test='+network+fleet);
+      await chosen();
+      await show('#review-availability button');
+      assert.equal(await loc(form).isVisible(),false);
+      assert.equal(await loc(submit).isDisabled(),true);
+      assert.equal(await text('#review-amount'),'90,000원');
+      await click('#review-add');
+      await show('#rental-basket .basket-continue');
+      assert.equal(await text('#basket-count'),'1');
+    }
+    network='ready';
+    await p.goto(store+'/reservation/#fleet~'+date+'~0~0~1');
+    await show('#coco .desk-stock');
+    assert.equal(await text('#coco .desk-stock'),'매진');
+    assert.equal(await loc('#units-coco').getAttribute('max'),'99');
+    await chosen();
+    await show('#review-availability button');
+    assert.match(await text('#review-availability'),/매진/);
+    assert.equal(await loc(submit).isDisabled(),true);
+    assert.equal(posted.length,0);
+    await p.goto(store+'/faq/');
+    await click('#basket-open');
+    await width(320);
+    await snap('basket');
+    await click('.basket-continue');
+    await show(form);
+    assert.equal(await text('#review-ferry'),'10:00쯤');
+    assert.equal(await text('#review-cars'),'파미 1대 · 오픈카 2대');
+    assert(!p.url().includes('10:00'));
+    for (const w of [320,390,768,1512]){
+      await width(w);
+      await loc('#booking-review').evaluate(e=>{e.scrollTop=0;});
+      if(w===390||w===1512)await snap('form-'+w);
+    }
+    await width(390);
+    await click(submit);
+    assert.match(await text(error),/신청자명/);
+    await loc(field('name')).fill('신청예시');
+    await loc(field('phone')).fill('1234');
+    await click(submit);
+    assert.match(await text(error),/전화번호/);
+    await loc(field('phone')).fill('01000001234');
+    await loc(field('phone')).press('Enter');
+    await click(submit);
+    assert.match(await text(error),/운전자/);
+    await click(field('driving'));
+    await click(submit);
+    assert.match(await text(error),/개인정보/);
+    await click(form+' a[href="#ride-rules"]');
+    await show('#limit-dialog');
+    await click('#limit-dialog .sheet-close');
+    await fill();
+    await noContacts();
+    assert.equal(posted.length,0);
+    await loc(submit).scrollIntoViewIfNeeded();
+    await snap('form-mobile-end');
+    result='conflict';
+    await click(submit);
+    await show(error);
+    assert.match(await text(error),/마감/);
+    assert.equal(await text('#basket-count'),'1');
+    result='offline';
+    await loc(submit).evaluate(b=>{b.click();b.click()});
+    await loc(error).filter({hasText:'다시 눌러'}).waitFor();
+    assert.equal(posted.length,2);
+    result='bad';
+    await click(submit);
+    await p.waitForFunction(()=>!document.querySelector('#request-send').disabled);
+    assert.equal(posted.length,3);
+    assert.equal(await loc('#request-receipt').isVisible(),false);
+    result='retry';
+    await click(submit);
+    await show('#request-receipt');
+    assert.equal(posted.length,4);
+    assert.equal(posted[1].token,posted[2].token);
+    assert.deepEqual(posted[1],posted[3]);
+    const {token,...payload}=posted[1];
+    assert.match(token,/^[0-9a-f-]{36}$/);
+    assert.deepEqual(payload,{day:date,quantities:{fami:1,open:2,coco:0},ferryTime:'10:00',
+      name:'신청예시',phone:'01000001234',request:'짐 보관을 부탁드려요.',consent:true});
+    assert.equal(await text('#request-ref'),'CO-20270214-AB3456');
+    assert.match(await text('#request-receipt'),/매장 확인 후 확정/);
+    assert.equal(await text('#basket-count'),'0');
+    assert.equal(await loc(field('phone')).inputValue(),'');
+    await noContacts();
+    await width(320); await width(390); await snap('received');
+    await click('#request-done');
+    await click('#basket-add');
+    await click('.basket-continue');
+    await show('#review-availability');
+    assert.match(await text('#review-availability'),/이미 신청/);
+    assert.equal(await loc(submit).isDisabled(),true);
+    await click('#booking-review .sheet-close');
+    await click('#open [data-step="-1"]');
+    await chosen();
+    await show(form);
+    await fill();
+    result='ok';
+    await click(submit);
+    await show('#request-receipt');
+    assert.equal(posted.length,5);
+    assert.notEqual(posted[4].token,token);
+    await click('#request-done');
+    await p.goto(store+'/reservation/#fleet~2027-12-30~1~0~0');
+    assert.equal(await loc('[data-day="2027-12-31"]').isDisabled(),true);
+    assert.equal(await loc('#booking-next').isDisabled(),true);
+    await chosen();await show(form);
+    await p.evaluate(hash=>{location.hash=hash;},preview);
+    await hide('#booking-review');
+    await chosen();
+    assert.equal(await loc(submit).isDisabled(),true);
+    assert.equal(posted.length,5);
+    assert.deepEqual(errors,[]);
+    console.log('Mock reservation OK · no external requests, 320–1512px, consent, preview, cart, KST, sold-out, retry, 409, 200, 201');
+  } finally {
+    await browser.close();
+  }
+}
+run().catch(error=>{console.error(error);process.exitCode=1;});

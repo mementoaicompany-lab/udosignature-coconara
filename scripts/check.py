@@ -53,16 +53,19 @@ for route,m in meta.items():
  if route=='':
   local=re.sub(r'href="https://guide[.]udosignature[.]com/(?:promo/coconara|broadcast/(?:exchange|change-days))[.]mp4"', '',local)
  check(not re.search(r'https?://(?!coconara\.)(?:[a-z0-9-]+\.)?udosignature\.com',local),route+': another brand website')
- # The sole form is a local dialog. No checkout, reservation form or external review writer.
+ # Only explicit first-party requests and reviews. No native form actions or checkout.
  forms=[a for t,a in p.tags if t=='form']
  submits=[a.get('id') for t,a in p.tags if t in ('button','input') and a.get('type','').lower()=='submit']
- check(forms==([{'id':'coco-review-form','method':'dialog','autocomplete':'off'}] if route=='reviews/' else []),route+': unexpected form')
+ form_id={'reviews/':'coco-review-form','reservation/':'booking-request'}.get(route)
+ allowed={'id':form_id,'method':'dialog','autocomplete':'off'}
+ if route=='reservation/':allowed['hidden']=None
+ check(forms==([allowed] if form_id else []),route+': unexpected form')
  check(submits==(['visitor-send'] if route=='reviews/' else []),route+': unexpected submit button')
  for review_url in (PLACE_REVIEW,STORE_REVIEW):
   links=[a for t,a in p.tags if t=='a' and a.get('href')==review_url]
   check(len(links)==int(route=='reviews/') and all(a.get('target')=='_blank' and 'noopener' in a.get('rel','').split() for a in links),route+': check external review source '+review_url)
  commerce=s.replace('href="'+STORE_REVIEW+'"','',1) if route=='reviews/' else s
- check(not re.search(r'smartstore[.]naver|booking[.]naver|nt_detail|booking_click|checkout[.]js|formaction|m[.]place[.]naver[.]com/my/checkin|order[.]pay[.]naver[.]com/home',commerce,re.I),route+': booking and checkout must remain disabled')
+ check(not re.search(r'smartstore[.]naver|booking[.]naver|nt_detail|booking_click|checkout[.]js|formaction|m[.]place[.]naver[.]com/my/checkin|order[.]pay[.]naver[.]com/home',commerce,re.I),route+': external booking and checkout must remain disabled')
  for marker in ('id="reviews"','id="visitor-dialog"','/assets/reviews.js?','/assets/reviews.css?'):
   check(s.count(marker)==int(route=='reviews/'),route+': review board isolation '+marker)
  if redirect:
@@ -99,7 +102,7 @@ for route,m in meta.items():
         and s.count('class="nav-badge"')==2,route+': booking and lesson badges')
   check('AI 연출' not in s and '원하는 차는 미리 예약!' not in s,route+': stale label')
   check(s.count('id="rental-data"')==1 and s.count('id="basket-open"')==1 and s.count('id="rental-basket"')==1,route+': rental basket')
-  check('<button type="button" class="btn" disabled>예약 준비 중</button>' in s,route+': check disabled reservation')
+  check('예약 준비 중' not in s and '일정별로 신청해 주세요.' in s,route+': basket directions')
   check('id="rental-calculator"' not in s and 'data-guests=' not in s,route+': unexpected legacy calculator')
   schema=re.findall(r'<script type="application/ld\+json">(.*?)</script>',s);check(bool(schema),route+': structured data')
   for payload in schema:check(json.loads(payload).get('@context')=='https://schema.org',route+': schema JSON')
@@ -146,12 +149,14 @@ for film_page in (training,home):
 booking=(D/'reservation/index.html').read_text()
 for key in ('booking-grid','booking-options','book-regular','book-saving','book-amount','basket-add'):
  check(f'id="{key}"' in booking, 'Missing booking item: '+key)
-check('type="checkbox"' in booking and '예약 준비 중' in booking,'Booking availability or presentation')
+for field in ('name','phone','request','consent','driving'):
+ check('name="'+field+'"' in booking, 'Booking form field '+field)
+check('id="request-send" class="btn" type="button" disabled' in booking and '온라인 결제 없음' in booking and '이용일 90일 후' in booking, 'Explicit booking request only')
 faq=(D/'faq/index.html').read_text()
 check('/assets/help.js?' in faq and faq.count('<details id="faq-')>=26,'FAQ search or questions missing')
 check('id="booking-copy"' not in booking and 'id="booking-reserve"' in booking,'Reservation preview button')
-check('aria-controls="booking-review"' in booking and 'id="booking-review"' in booking and 'id="booking-note"' in booking, 'Reservation preview only')
-check(booking.count('href="#ride-rules"')==1 and 'id="ride-limits"' in booking and '전 차종 공통 탑승 제한' in booking, 'One accessible restrictions fallback')
+check('aria-controls="booking-review"' in booking and 'id="booking-review"' in booking and 'id="booking-note"' in booking, 'Reservation review dialog')
+check(booking.count('href="#ride-rules"')==2 and 'id="ride-limits"' in booking and '전 차종 공통 탑승 제한' in booking, 'One accessible restrictions fallback')
 booking_links=main_links(booking)
 for shortcut in ('#return-time','#cancellation'):
  check(shortcut not in booking_links,'Removed reservation shortcut: '+shortcut)
@@ -205,7 +210,7 @@ for f in (D/'assets').glob('*.js'):
   check('if-match' in text and 'host === HOSTS[site]' in text,'Visitor concurrency and host checks')
   continue
  music=f.read_text()
- if f.name in ('booking.js','basket.js','rental.js'):
+ if f.name in ('basket.js','rental.js'):
   check(not re.search(r'fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|[.]submit\s*\(|requestSubmit',music),f.name+': estimates and basket must stay on-device')
  if f.name=='island-family.js':
   for choice in ("window.localStorage.setItem('udo:music:v1', enabled ? 'on' : 'off')",
@@ -218,6 +223,12 @@ for f in (D/'assets').glob('*.js'):
    text=f.read_text()
    check("const storageKey = 'coconara:plans:v1'" in text and text.count(token)==1 and 'window.localStorage.setItem(storageKey,JSON.stringify(rows))' in text,'Local reservation basket only')
    check(not re.search(r'fetch\(|XMLHttpRequest|sendBeacon|WebSocket', text),'No basket network writes')
+   continue
+  if token=="method:'POST'" and f.name=='booking.js':
+   check(music.count(token)==1 and music.count("await fetch(")==2 and
+         all(item in music for item in ("https://ops.udosignature.com/desk/", "endpoint+'availability?day='", "endpoint+'booking'", "credentials:'omit'", "send.onclick = async", "window.crypto.randomUUID()", "JSON.stringify(payload)")),
+         'Only day lookup and explicit booking request')
+   check(not re.search(r'localStorage|sessionStorage|sendBeacon|WebSocket|XMLHttpRequest|requestSubmit|\.submit\s*\(',music),'No booking persistence or other submissions')
    continue
   if token=="method:'POST'" and f.name=='reviews.js':
    check(music.count(token)==1 and "https://feedback.udosignature.com/reviews" in music and "await request(endpoint, {" in music and "JSON.stringify(input)" in music,'Review submissions only')

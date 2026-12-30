@@ -5,7 +5,7 @@
     </div>
     <aside id="desk-preview" hidden aria-label="관리자 연습 미리보기">
       <div><strong>관리자 연습 미리보기 · 실제 재고와 무관합니다</strong>
-        <p><b id="desk-date"></b> · 이 날짜의 연습용 잔여 대수만 표시합니다.</p>
+        <p><b id="desk-date"></b> · 이 날짜의 연습용 매진 여부만 표시합니다.</p>
       </div>
       <a href="/reservation/">미리보기 종료 [[icon:x]]</a>
     </aside>
@@ -15,7 +15,7 @@
     <div id="booking-fallback">
       <p>1대 정상가 · 파미 {{REGULAR_FAMI}} / 오픈카 {{REGULAR_OPEN}} / 코코 {{REGULAR_COCO}}</p>
       {{LIMIT_SUMMARY}}
-      <p>예약 준비 중입니다.<noscript> 자바스크립트를 켜면 날짜와 대수에 따른 예상 요금을 확인할 수 있어요.</noscript></p>
+      <p>매장 확인 후 예약이 확정됩니다. 온라인 결제는 없어요.<noscript> 자바스크립트를 켜면 요금 확인과 예약 신청을 할 수 있어요.</noscript></p>
     </div>
     <div id="booking" hidden>
       <section class="booking-calendar" aria-labelledby="booking-date-title">
@@ -45,6 +45,10 @@
         <div class="booking-section-head">
           <h2 id="booking-model-title">차량과 대수</h2>
           <span>여러 차종 선택 가능</span>
+        </div>
+        <div id="booking-availability" class="booking-availability" hidden>
+          <p role="status" aria-atomic="true"></p>
+          <button type="button" hidden>다시 확인</button>
         </div>
         <div id="booking-options">
           <div id="fami"></div><div id="open"></div><div id="coco"></div>
@@ -95,10 +99,10 @@
             </div>
           </div>
           <div class="booking-actions">
-            <button type="button" id="booking-reserve" aria-haspopup="dialog" aria-controls="booking-review" aria-describedby="booking-note" hidden>[[icon:calendar-check]] <span>예약하기</span></button>
+            <button type="button" id="booking-reserve" aria-haspopup="dialog" aria-controls="booking-review" aria-describedby="booking-note" hidden>[[icon:calendar-check]] <span>예약 내용 확인</span></button>
             <button type="button" id="basket-add" aria-haspopup="dialog" aria-controls="rental-basket" hidden>[[icon:shopping-bag]] 장바구니</button>
           </div>
-          <p class="booking-note" id="booking-note"><strong>예약 준비 중</strong> · 지금은 일정과 예상 요금만 확인할 수 있어요.</p>
+          <p class="booking-note" id="booking-note">예약은 매장 확인 후 확정돼요. 온라인 결제는 없어요.</p>
           <p class="booking-note" id="desk-note" hidden>연습용 예상 요금입니다. 장바구니에 저장되거나 예약·결제되지 않습니다.</p>
         </div>
       </section>
@@ -109,25 +113,74 @@
         <button type="button" class="sheet-close" aria-label="예약 내용 닫기" autofocus>[[icon:x]]</button>
       </div>
       <div class="sheet-body">
-        <div class="basket-help" id="review-note">
-          <b>온라인 예약 준비 중</b>
-          <p>장바구니에 일정을 담아도 차량이 확보되거나 결제되지 않아요.</p>
+        <div id="request-receipt" hidden>
+          <div class="request-success" tabindex="-1" role="status">
+            [[icon:check]]
+            <h3>예약신청 접수</h3>
+            <p>매장 확인 후 확정 · 온라인 결제 없음</p>
+          </div>
+          <p class="request-reference">예약번호<strong id="request-ref"></strong></p>
+          <p>아직 예약이 확정되지 않았어요. 예약번호를 기록해 두시고 매장 확인을 기다려 주세요.</p>
+          <dl>
+            <div><dt>이용일</dt><dd id="request-day"></dd></div>
+            <div><dt>차량</dt><dd id="request-cars"></dd></div>
+            <div><dt>승선 예상</dt><dd id="request-time"></dd></div>
+            <div><dt>예상 대여료</dt><dd id="request-amount"></dd></div>
+          </dl>
+          <p>변경·취소 문의 시 <a href="tel:0507-1373-2359">0507-1373-2359</a>로 예약번호를 알려 주세요.</p>
+          <button type="button" class="btn" id="request-done">확인</button>
         </div>
-        <div class="basket-help" id="desk-review-note" hidden>
-          <b>관리자 연습 미리보기 · 실제 재고와 무관합니다</b>
-          <p>장바구니에 저장되거나 예약·결제되지 않습니다.</p>
+        <div id="review-plan">
+          <div id="review-summary">
+            <div class="basket-help" id="review-note">
+              <b>매장 확인 후 확정 · 온라인 결제 없음</b>
+              <p>‘예약 신청’을 눌러야 접수돼요.</p>
+            </div>
+            <div class="basket-help" id="desk-review-note" hidden>
+              <b>관리자 연습 미리보기 · 실제 재고와 무관합니다</b>
+              <p>장바구니에 저장되거나 예약·결제되지 않습니다.</p>
+            </div>
+            <div class="booking-line booking-trip"><b id="review-date"></b><span id="review-count"></span></div>
+            <div class="booking-line booking-boarding-line"><span>하우목동항행 배 탑승 예상</span><b id="review-ferry"></b></div>
+            <p id="review-cars"></p>
+            <div class="booking-receipt">
+              <div class="booking-line" id="review-base"><span>정상가 합계</span><s id="review-regular"></s></div>
+              <div class="booking-line" id="review-discount"><span>선착순 할인</span><b id="review-saving"></b></div>
+              <div class="booking-line booking-final"><b id="review-amount-label"></b><strong id="review-amount"></strong></div>
+              <p class="booking-note" id="review-limit">선착순 할인 수량이 소진되면 정상가가 적용돼요.</p>
+            </div>
+            <a class="text-link" id="review-terms" href="#driver-check">면허와 탑승 조건 확인 [[icon:chevron-right]]</a>
+            <div id="review-availability" class="booking-availability" hidden>
+              <p role="status" aria-atomic="true"></p>
+              <button type="button" hidden>다시 확인</button>
+            </div>
+          </div>
+          <form id="booking-request" method="dialog" autocomplete="off" hidden>
+            <fieldset disabled>
+              <legend>신청자 정보</legend>
+              <div class="request-fields">
+                <label>신청자명
+                  <input name="name" type="text" placeholder="이름 전체" required minlength="2" maxlength="40" autocomplete="off" spellcheck="false">
+                </label>
+                <label>전화번호
+                  <input name="phone" type="tel" inputmode="tel" placeholder="010-0000-0000" required maxlength="20" autocomplete="off">
+                </label>
+              </div>
+              <label>요청사항 <small>선택 · 300자 이내</small>
+                <textarea name="request" rows="2" maxlength="300" placeholder="면허번호 등 개인정보는 적지 마세요." autocomplete="off" spellcheck="false"></textarea>
+              </label>
+              <div class="request-conditions">
+                <label><input type="checkbox" name="driving" required><span>운전자 면허와 탑승 조건을 확인했어요. <b>필수</b></span></label>
+                <p>차량마다 만 21~64세 운전자 1명이 2종 보통 이상 면허증을 지참해야 해요. <a href="#ride-rules">탑승 제한 보기</a></p>
+                <label><input type="checkbox" name="consent" required><span>개인정보 수집·이용에 동의해요. <b>필수</b></span></label>
+                <p>코코나라는 예약 관리와 연락을 위해 이름, 전화번호, 이용일, 차종·대수, 승선 예상 시각과 작성하신 요청사항을 Cloudflare에 보관하고 이용일 90일 후 삭제해요. 동의를 거부할 수 있으나 신청은 어려워요. <a href="/privacy/#booking-privacy" target="_blank" rel="noopener noreferrer">개인정보 안내</a></p>
+              </div>
+            </fieldset>
+            <p id="request-error" role="alert" tabindex="-1" hidden></p>
+            <button id="request-send" class="btn" type="button" disabled>예약 신청</button>
+          </form>
+          <button type="button" class="btn" id="review-add" aria-haspopup="dialog" aria-controls="rental-basket" hidden>[[icon:shopping-bag]] 장바구니 담기</button>
         </div>
-        <div class="booking-line booking-trip"><b id="review-date"></b><span id="review-count"></span></div>
-        <div class="booking-line booking-boarding-line"><span>하우목동항행 배 탑승 예상</span><b id="review-ferry"></b></div>
-        <p id="review-cars"></p>
-        <div class="booking-receipt">
-          <div class="booking-line" id="review-base"><span>정상가 합계</span><s id="review-regular"></s></div>
-          <div class="booking-line" id="review-discount"><span>선착순 할인</span><b id="review-saving"></b></div>
-          <div class="booking-line booking-final"><b id="review-amount-label"></b><strong id="review-amount"></strong></div>
-          <p class="booking-note" id="review-limit">선착순 할인 수량이 소진되면 정상가가 적용돼요.</p>
-        </div>
-        <a class="text-link" id="review-terms" href="#driver-check">면허와 탑승 조건 확인 [[icon:chevron-right]]</a>
-        <button type="button" class="btn" id="review-add" aria-haspopup="dialog" aria-controls="rental-basket" hidden>[[icon:shopping-bag]] 장바구니 담기</button>
       </div>
     </dialog>
     {{RIDE_GUIDE}}

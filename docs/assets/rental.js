@@ -105,7 +105,7 @@
       cocoDiscountPeriod:[config.discountStart,config.discountEnd],
       terms:config.discountTerms, conditions:config.conditions,
       pricingDate:config.checkedAt, bookingEnabled:false,
-      nextStep:'예약 준비 중입니다. 수량에 따른 예상 요금이며 실제 예약이나 결제는 진행되지 않습니다.',
+      nextStep:'예상 요금입니다. 접수가 열린 날에는 예약 화면에서 직접 신청할 수 있어요. 매장 확인 후 확정되며 온라인 결제는 없습니다.',
       link
     };
   }

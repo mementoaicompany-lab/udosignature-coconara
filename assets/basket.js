@@ -28,7 +28,17 @@
       ? {day,quantities,ferryTime:time} : {day,quantities};
     const cars = row => models.filter(id=>row.quantities[id]).map(id=>
       config.vehicles[id].name+' '+row.quantities[id]+'대').join(' + ');
-    let rows=[], local=true, editing=null;
+    let rows=[], local=true, editing=null, choose;
+    function find(plan){
+      restore();
+      return rows.find(row=>key(row)===key(plan));
+    }
+    function accepted(plan){
+      const row=find(plan);
+      if(!row||row.ferryTime!==plan.ferryTime)return;
+      rows=rows.filter(item=>item!==row);
+      commit();
+    }
     function unavailable(){
       local=false;
       storage.textContent='브라우저에 저장할 수 없어 이 페이지를 떠나면 담은 일정이 사라져요.';
@@ -161,6 +171,23 @@
       if(q)buttons.append(node('b',money(q.estimated)+(q.saving?'~':'')));
       buttons.append(amend,remove);
       li.append(top,buttons);
+      if(q){
+        const link=node('a','예약 신청으로 이동','basket-continue');
+        link.setAttribute('aria-label',description+' 예약 신청으로 이동');
+        // Use the existing quote fields only. Ferry time stays out of the link.
+        link.href='/reservation/'+new URL(q.link).hash.replace('#fleet~','#cart~');
+        link.onclick=event=>{
+          if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+          if(location.hash.startsWith('#desk-preview')){event.preventDefault();return;}
+          if(!choose){basket.close();return;}
+          event.preventDefault();
+          const current=find(entry);
+          if(!current){load();note.textContent='장바구니가 변경됐어요. 일정을 다시 골라 주세요.';return;}
+          basket.close();
+          choose(current);
+        };
+        li.append(link);
+      }
       return li;
     }
     function render(){
@@ -219,7 +246,7 @@
     window.addEventListener('pageshow',load,events);
     window.udoPage?.dispose(()=>{if(basket.open)basket.close();});
     load();
-    return {add,refresh:load};
+    return {add,refresh:load,find,accepted,onChoose(fn){choose=fn;}};
   };
   window.udoPage?.dispose(()=>{delete window.cocoReservation;});
 })();

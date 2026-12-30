@@ -29,11 +29,11 @@ def sales(prices,route):
     start,end=[date.fromisoformat(prices[k]).strftime('%Y.%m.%d') for k in ('discountStart','discountEnd')]
     if route=='udo-electric-car/':
         return f'''<aside class="terms"><strong>파미와 오픈카 모두 선착순 한정 수량</strong>
-        <p>선택한 날짜에 할인 옵션이 남아 있을 때만 할인이 적용됩니다. 일반권과 차량 및 이용 시간이 같아요. 실제 예약은 준비 중이에요.</p>
+        <p>선택한 날짜에 할인 옵션이 남아 있을 때만 할인이 적용됩니다. 일반권과 차량 및 이용 시간이 같아요. 예약은 매장에서 신청을 확인한 뒤 확정돼요.</p>
         <small>1대 기준 · {prices['checkedAt']} {prices['source']}</small></aside>'''
     return f'''<aside class="terms" data-through="{prices['discountEnd']}">
     <strong>코코 할인 이용일 {start} – {end}</strong>
-    <p>{escape(prices['discountTerms'])} 실제 예약은 준비 중이에요.</p>
+    <p>{escape(prices['discountTerms'])} 예약은 매장에서 신청을 확인한 뒤 확정돼요.</p>
     <small>1대 기준 · {prices["checkedAt"]} {prices["source"]}</small></aside>'''
 def rate(v):
     return f'''<div class="rate"><span>1대 정상가 <b>{money(v["regular"])}</b></span>

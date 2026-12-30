@@ -24,14 +24,14 @@ async function run() {
   assert.ok(q('#booking-prev').disabled && q('#booking-next').disabled && q('#booking-reset').hidden);
   assert.match(q('#fami .desk-stock').textContent,/매진/);
   assert.equal(d.querySelectorAll('#fami :enabled').length,0);
-  assert.equal(q('#coco .desk-stock').textContent,'잔여 2대');
-  assert.equal(q('#open .desk-stock').textContent,'잔여 3대');
-  assert.equal(q('#units-coco').max,'2');
-  assert.equal(q('#units-open').max,'3');
-  change('#units-coco','3');
+  assert.equal(q('#coco .desk-stock').textContent,'선택 가능');
+  assert.equal(q('#open .desk-stock').textContent,'선택 가능');
+  assert.equal(q('#units-coco').max,'99');
+  assert.equal(q('#units-open').max,'99');
+  change('#units-coco','100');
   assert.ok(q('#booking-reserve').disabled);
   change('#units-coco','2');
-  assert.ok(q('#coco [data-step="1"]').disabled);
+  assert.ok(!q('#coco [data-step="1"]').disabled);
   change('#units-open','3');
   assert.match(q('#booking-count').textContent,/총 5대/);
   assert.ok(q('#basket-add').hidden && q('#basket-open').disabled);
@@ -47,6 +47,7 @@ async function run() {
   assert.match(q('#review-ferry').textContent,/10:30/);
   assert.ok(!q('#desk-review-note').hidden && q('#review-note').hidden);
   assert.ok(q('#review-add').hidden && q('#review-add').disabled);
+  assert.ok(q('#booking-request').hidden && q('#request-send').disabled);
   click('#review-add');
   click('#basket-add');
   click('#basket-open');
@@ -61,7 +62,7 @@ async function run() {
   assert.match(q('#booking-error').textContent,/매진/);
   route(w,'#desk-preview=2027-01-22,999,1,0');
   assert.equal(q('#units-coco').max,'99');
-  assert.match(q('#coco .desk-stock').textContent,/999대/);
+  assert.doesNotMatch(q('#booking-options').textContent,/잔여|999대/);
   route(w,'');
   assert.ok(q('#desk-preview').hidden && !q('#basket-open').disabled && !q('#basket-add').hidden);
   assert.equal(q('#booking-ferry-time').value,'');

@@ -29,13 +29,14 @@
       el('booking-month-label').textContent = year+'년 '+month+'월';
       el('booking-reset').hidden = !!lock;
       prev.disabled = !!lock || shown <= today;
-      next.disabled = !!lock || shown === '9999-12-01';
+      const last = dateAt(today,365);
+      next.disabled = !!lock || shown.slice(0,7) >= last.slice(0,7);
       const days = new Date(Date.UTC(year,month,0)).getUTCDate();
       const nodes = [];
       for (let n=1;n<=days;n++) {
         const value = dateAt(shown,n-1);
         const b = button(n,value);
-        b.disabled = value < today || closed(value) || (!!lock && value !== lock);
+        b.disabled = value < today || value > last || closed(value) || (!!lock && value !== lock);
         b.className = ['sunday','','','','','','saturday'][new Date(value).getUTCDay()];
         b.setAttribute('aria-pressed',String(!b.disabled && value === selected));
         const tag = closed(value) ? '휴무' : value === today ? '오늘' : '';
@@ -66,7 +67,7 @@
       event.preventDefault();
       let day = dateAt(event.target.dataset.day,delta);
       while (closed(day)) day = dateAt(day,Math.sign(delta));
-      if (validDay(day)) draw(day,day);
+      if (validDay(day) && day <= dateAt(kstDate(),365)) draw(day,day);
     });
     prev.onclick = () => draw(dateAt(shown,-1));
     next.onclick = () => draw(dateAt(shown,31));
@@ -74,11 +75,11 @@
     return day => {
       selected = day;
       if (!shown || !day || lock !== lockedDay() || drawnOn !== kstDate() || !day.startsWith(shown.slice(0,7))) {
-        draw(lockedDay() || day || kstDate());
+        draw(lockedDay() || (day && day <= dateAt(kstDate(),365) ? day : kstDate()));
         return;
       }
       for (const b of grid.children) {
-        b.disabled = !validDay(b.dataset.day) || (!!lock && b.dataset.day !== lock);
+        b.disabled = !validDay(b.dataset.day) || b.dataset.day > dateAt(kstDate(),365) || (!!lock && b.dataset.day !== lock);
         const match = day === b.dataset.day && !b.disabled;
         b.setAttribute('aria-pressed',String(match));
         b.tabIndex = match ? 0 : -1;
@@ -134,6 +135,224 @@
     } else fromLink();
   }
 
+  // The quote and basket are local. Only the date lookup and the explicit
+  // final action below talk to the desk. A preview never reaches either API.
+  function setupRequests(api,basket,controls,isPreview) {
+    const endpoint = 'https://ops.udosignature.com/desk/';
+    const form = el('booking-request'), fields = form.querySelector('fieldset');
+    const review = el('booking-review'), close = review.querySelector('.sheet-close');
+    const send = el('request-send'), error = el('request-error');
+    const notices = [el('booking-availability'), el('review-availability')];
+    const receipt = el('request-receipt');
+    let plan, selectedDay, lookup, snapshot, state, sending = false, submitted = false;
+    // Preserve the same idempotency token across an uncertain response, even
+    // if the sheet is reopened. Never retain a name, phone or request here.
+    const tokens = new Map(), accepted = new Set();
+    const tripKey = trip => trip.link+'|'+trip.ferryTime;
+    const eligible = day => api.validDay(day) && day <= dateAt(api.kstDate(),365);
+    const options = {credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'};
+    function soldOut() {
+      return plan?.vehicles.filter(v => snapshot?.available[v.id] === false) || [];
+    }
+    function available() {
+      return !!plan && !isPreview() && eligible(plan.day) && !accepted.has(tripKey(plan)) && snapshot?.day === plan.day &&
+        snapshot.enabled && !soldOut().length && !!window.crypto?.randomUUID;
+    }
+    function display() {
+      const blocked = !available(), preview = isPreview();
+      let text = '';
+      if (!preview && api.validDay(selectedDay)) {
+        if (plan && accepted.has(tripKey(plan))) text = '이 일정은 이미 신청했어요. 변경이 필요하면 매장에 문의해 주세요.';
+        else if (!eligible(selectedDay)) text = '예약 신청은 오늘부터 365일 뒤까지 가능해요.';
+        else if (state === 'loading') text = '예약 접수 여부를 확인하고 있어요.';
+        else if (state === 'failed') text = '접수 여부를 확인할 수 없어요. 요금 확인과 장바구니는 이용할 수 있어요.';
+        else if (!snapshot?.enabled) text = '이 날짜는 온라인 접수가 닫혀 있어요. 요금 확인과 장바구니는 이용할 수 있어요.';
+        else if (!window.crypto?.randomUUID) text = '예약 신청은 최신 브라우저에서 이용해 주세요.';
+        else if (soldOut().length) text = soldOut().map(v=>v.name).join('·')+' 매진 · 다른 차종이나 날짜를 선택해 주세요.';
+        else if (!plan) text = '접수 가능한 날짜예요.';
+      }
+      for (const notice of notices) {
+        notice.hidden = !text;
+        notice.toggleAttribute('data-blocked',state!=='loading');
+        notice.querySelector('p').textContent = text;
+        notice.querySelector('button').hidden = (plan && accepted.has(tripKey(plan))) || state==='loading' || !eligible(selectedDay) || !blocked;
+      }
+      for (const id of api.models) {
+        const {stock} = controls[id];
+        if (preview) continue;
+        const sold = snapshot?.enabled && !snapshot.available[id];
+        stock.hidden = !sold;
+        stock.toggleAttribute('data-sold',!!sold);
+        stock.textContent = sold ? '매진' : '';
+        stock.id = 'remaining-'+id;
+        const {tick,field,minus,plus} = controls[id];
+        for (const input of [tick,field,minus,plus])
+          input.setAttribute('aria-describedby','limits-'+id+(sold ? ' '+stock.id : ''));
+      }
+      el('booking-reserve').querySelector('span').textContent = preview ? '연습용 예약 내용 확인' :
+        blocked ? '요금 미리보기' : '예약 내용 확인';
+      el('review-note').hidden = preview || blocked;
+      review.setAttribute('aria-describedby', preview ? 'desk-review-note' :
+        submitted ? 'request-receipt' : blocked ? 'review-availability' : 'review-note');
+      form.hidden = blocked || submitted;
+      send.disabled = fields.disabled = form.hidden || sending || !review.open;
+      el('review-terms').hidden = !form.hidden;
+      el('review-add').hidden = preview || !basket;
+      send.textContent = sending ? '신청 중…' : '예약 신청';
+      close.disabled = sending;
+      el('review-add').disabled = preview || sending;
+    }
+    async function refresh() {
+      lookup?.abort();
+      lookup = snapshot = null;
+      if (isPreview() || !eligible(selectedDay)) { state = ''; display(); return; }
+      if (!window.fetch || !window.AbortController) { state = 'failed'; display(); return; }
+      const day = selectedDay;
+      const request = new AbortController();
+      lookup = request;
+      const timeout = setTimeout(()=>request.abort(),8000);
+      state = 'loading';
+      display();
+      try {
+        const response = await fetch(endpoint+'availability?day='+day, {...options,signal:request.signal});
+        if (!response.ok) throw Error();
+        const data = await response.json();
+        if (request.signal.aborted || data?.day !== day || typeof data.enabled !== 'boolean' ||
+            !api.models.every(id => typeof data.available?.[id] === 'boolean')) throw Error();
+        if (request !== lookup) return;
+        snapshot = data;
+        state = 'ready';
+      } catch {
+        if (request === lookup) state = 'failed';
+      } finally {
+        clearTimeout(timeout);
+        if (request === lookup) display();
+      }
+    }
+    for (const notice of notices) notice.querySelector('button').onclick = refresh;
+    function clear() {
+      form.reset();
+      for (const item of fields.elements) {
+        item.removeAttribute('aria-invalid');
+        item.removeAttribute('aria-describedby');
+      }
+      error.hidden = true;
+      error.textContent = '';
+      submitted = false;
+      receipt.hidden = true;
+      el('request-ref').textContent = '';
+      el('review-title').textContent = '예약 내용 확인';
+      el('review-plan').hidden = false;
+    }
+    function warn(text,field) {
+      error.textContent = text;
+      error.hidden = false;
+      if (field) {
+        field.setCustomValidity(text);
+        field.reportValidity();
+        field.setCustomValidity('');
+        field.setAttribute('aria-invalid','true');
+        field.setAttribute('aria-describedby','request-error');
+      }
+      (field || error).focus();
+    }
+    function received(result,trip) {
+      clear();
+      submitted = true;
+      el('review-title').textContent = '신청 내역';
+      el('review-plan').hidden = true;
+      el('request-ref').textContent = result.ref;
+      el('request-day').textContent = api.label(trip.day);
+      el('request-time').textContent = api.boardingLabel(trip.ferryTime);
+      el('request-cars').textContent = trip.vehicles.map(v=>v.name+' '+v.count+'대').join(' · ');
+      el('request-amount').textContent = api.money(result.amount);
+      receipt.hidden = false;
+      review.scrollTop = 0;
+      receipt.querySelector('.request-success').focus();
+      basket?.accepted(trip);
+      refresh();
+    }
+    form.oninput = event => {
+      event.target.removeAttribute('aria-invalid');
+      event.target.removeAttribute('aria-describedby');
+      error.hidden = true;
+    };
+    // Do not submit on implicit Enter, link navigation, or an SDK action.
+    form.onsubmit = event => event.preventDefault();
+    send.onclick = async () => {
+      if (sending || submitted || !review.open || form.hidden || !available() ||
+          !api.validBoarding(plan.ferryTime) || !form.isConnected) return;
+      const f = form.elements;
+      const name = f.name.value.trim(), phone = f.phone.value.trim().replace(/[\s-]/g,'');
+      const request = f.request.value.trim();
+      if (name.length < 2 || name.length > 40) return warn('신청자명을 2~40자로 입력해 주세요.',f.name);
+      if (!/^0\d{8,10}$/.test(phone)) return warn('0으로 시작하는 전화번호 전체를 입력해 주세요. 숫자 9~11자리예요.',f.phone);
+      if (request.length > 300) return warn('요청사항은 300자 이내로 입력해 주세요.',f.request);
+      if (!f.driving.checked) return warn('운전자 면허와 탑승 조건을 확인해 주세요.',f.driving);
+      if (!f.consent.checked) return warn('개인정보 수집·이용에 동의해야 신청할 수 있어요.',f.consent);
+      const trip = plan;
+      const key = tripKey(trip);
+      if (!tokens.has(key)) tokens.set(key,window.crypto.randomUUID());
+      const payload = {
+        token:tokens.get(key), day:trip.day, ferryTime:trip.ferryTime, name, phone, request, consent:true,
+        quantities:Object.fromEntries(api.models.map(id=>[id,trip.quantities[id] || 0]))
+      };
+      sending = true;
+      error.hidden = true;
+      display();
+      const controller = new AbortController();
+      const timeout = setTimeout(()=>controller.abort(),15000);
+      try {
+        const response = await fetch(endpoint+'booking',{
+          ...options,signal:controller.signal,method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!review.isConnected || !review.open || isPreview()) return;
+        if (response.status >= 400 && response.status < 500 && response.status!==408) {
+          tokens.delete(key);
+          warn(typeof result?.error === 'string' ? result.error : '신청 내용을 다시 확인해 주세요.');
+          if (response.status === 409) refresh();
+          return;
+        }
+        if (![200,201].includes(response.status) || result?.status !== 'requested' || result.day !== trip.day ||
+            !/^CO-\d{8}-[A-Z0-9]{6}$/.test(result.ref) || !Number.isSafeInteger(result.amount) || result.amount<0)
+          throw Error();
+        tokens.delete(key);
+        accepted.add(key);
+        received(result,trip);
+      } catch {
+        if (review.isConnected && review.open && !isPreview())
+          warn('접수 결과를 확인하지 못했어요. 같은 내용으로 ‘예약 신청’을 다시 눌러 주세요. 계속되면 매장에 접수 여부를 문의해 주세요.');
+      } finally {
+        clearTimeout(timeout);
+        sending = false;
+        if (review.isConnected) display();
+      }
+    };
+    review.addEventListener('cancel',event=>{if(sending) event.preventDefault();});
+    review.addEventListener('close',()=>{if (!review.open) {clear(); display();}});
+    el('request-done').onclick = () => review.close();
+    window.addEventListener('pagehide', clear, api.events);
+    window.udoPage?.dispose(()=>{lookup?.abort();lookup = null;clear();});
+    return {
+      update(day,selection,previewOnly) {
+        plan = selection;
+        if (isPreview() || previewOnly) {
+          lookup?.abort();
+          lookup = snapshot = null;
+          selectedDay = '';
+          display();
+        } else if (selectedDay !== day) {
+          selectedDay = day;
+          refresh();
+        } else display();
+      },
+      open(){clear();display();if(!isPreview() && state!=='loading')refresh();},
+      busy(){return sending;}
+    };
+  }
+
   window.cocoBooking = (api,basket) => {
     const {config,models,maxUnits,validDay,kstDate,label,unit,money,quote,events} = api;
     const page = el('booking');
@@ -143,7 +362,8 @@
     const normalBoarding = api.boardingField(el('booking-boarding'),'booking');
     let boarding = normalBoarding, desk = null, normalSelection;
     el('booking-ferry').onclick = () => boarding.focus();
-    const closeReview = () => { if (review.open) review.close(); };
+    const isPreview = () => !!desk || location.hash.startsWith('#desk-preview');
+    const closeReview = () => { if (review.open && !requests.busy()) review.close(); };
     let day = dateAt(kstDate(),1), active, shared = false;
     while (api.closed(day)) day = dateAt(day,1);
     const controls = {};
@@ -186,6 +406,7 @@
       controls[id] = {tick,field,minus,plus,stock:row.querySelector('.desk-stock'),normal:row.querySelector('s'),actual:row.querySelector('strong')};
       el(id).append(row);
     }
+    const requests = setupRequests(api,basket,controls,isPreview);
     const coco = el('coco'), offer = el('coco-offer');
     coco.querySelector('.booking-option').prepend(offer);
     const through = offer.querySelector('time');
@@ -223,22 +444,23 @@
         ferry.setAttribute('aria-label','하우목동항행 배 탑승 예상 시각 '+action);
       }
       el(section+'discount').hidden = el(section+'base').hidden = !q.saving;
-      el(section+'amount-label').textContent = q.saving ? '할인 시 예상 결제금액' : '예상 결제금액';
+      el(section+'amount-label').textContent = q.saving ? '할인 시 예상 대여료' : '예상 대여료';
       el(prices+'regular').textContent = money(q.regular);
       el(prices+'saving').textContent = '−'+money(q.saving);
       el(prices+'amount').textContent = money(q.estimated);
     }
-    function render() {
+    function render(previewOnly=false) {
+      if (requests.busy()) return;
       const counts = {};
       const unavailable = desk && !validDay(desk.day);
       let invalid = false;
       for (const id of models) {
         const {tick,field,minus,plus,normal,actual,stock} = controls[id];
         const remaining = desk?.remaining[id];
-        const cap = unavailable ? 0 : Math.min(maxUnits,remaining ?? maxUnits);
+        const cap = unavailable || remaining===0 ? 0 : maxUnits;
         if (desk) {
           stock.textContent = unavailable ? (api.closed(day) ? '휴무' : '지난 날짜')
-            : !remaining ? '매진 · 잔여 0대' : '잔여 '+remaining+'대';
+            : !remaining ? '매진' : '선택 가능';
         }
         field.max = String(cap);
         tick.disabled = field.disabled = cap === 0;
@@ -264,6 +486,7 @@
       const changed = review.open && q?.link !== active?.link;
       if (changed) closeReview();
       active = q;
+      requests.update(day,q && {...q,ferryTime:boarding.value()},previewOnly===true);
       const special = !controls.coco.tick.disabled && !controls.coco.normal.hidden && validDay(day);
       offer.hidden = !special;
       coco.classList.toggle('special',special);
@@ -277,7 +500,6 @@
       if (!q) {
         error.textContent = unavailable ? '휴무일이거나 지난 날짜여서 차량을 선택할 수 없어요.'
           : desk && !Object.values(desk.remaining).some(Boolean) ? '선택한 날짜의 모든 차종이 매진됐어요.'
-          : desk && invalid ? '차종별 잔여 대수 안에서 정수로 입력해 주세요. 한 번에 차종별 최대 99대까지 선택할 수 있어요.'
           : !validDay(day) ? '이용할 수 없는 날짜예요. 달력에서 다른 날을 골라 주세요.'
           : invalid ? '차종별로 0~'+maxUnits+' 사이의 정수를 입력해 주세요.' : '차량을 한 대 이상 선택해 주세요.';
         if (changed) error.focus();
@@ -329,12 +551,14 @@
       render();
     }
     function restore() {
+      if (requests.busy()) return;
       shared = false;
       const next = deskSnapshot(api.isDate);
       if (next || desk) switchPreview(next);
       if (next) return;
+      if (isPreview()) { closeReview(); render(); return; }
       const hash = location.hash.slice(1) || new URLSearchParams(location.search).get('model');
-      const fleet = /^fleet~(\d{4}-\d{2}-\d{2})~(\d{1,2})~(\d{1,2})~(\d{1,2})$/.exec(hash);
+      const fleet = /^(?:fleet|cart)~(\d{4}-\d{2}-\d{2})~(\d{1,2})~(\d{1,2})~(\d{1,2})$/.exec(hash);
       const old = /^selection~(\d{4}-\d{2}-\d{2})(?:~([1-4])~(fami|open|coco))?$/.exec(hash);
       if (models.includes(hash)) fill({[hash]:1});
       else if (fleet || old) {
@@ -343,13 +567,32 @@
         const counts = fleet ? api.quantities(Object.fromEntries(models.map((id,i)=>[id,Number(fleet[i+2])])))
           : old[2] ? api.legacy(Number(old[2]),old[3]) : {fami:1};
         if (!counts) return;
+        if (hash.startsWith('cart~')) {
+          const plan = {day:when,quantities:counts};
+          choosePlan(basket?.find(plan) || plan);
+          return;
+        }
         day = when; shared = true;
         fill(counts);
       } else return;
       setDay(validDay(day) ? day : '');
       render();
     }
-    el('booking-boarding').addEventListener('input',render);
+    function choosePlan(plan) {
+      if (isPreview() || requests.busy()) return;
+      shared = false;
+      history.replaceState(history.state,'',location.pathname);
+      day = plan.day;
+      fill(plan.quantities);
+      boarding.field.querySelector('select').value = plan.ferryTime || '';
+      setDay(validDay(day) ? day : '');
+      render();
+      if (active && api.validBoarding(plan.ferryTime)) reserve.click();
+      else if (active) boarding.validate();
+      else el('booking-error').focus();
+    }
+    basket?.onChoose(choosePlan);
+    el('booking-boarding').addEventListener('input',()=>render());
     function selection() {
       render();
       if (!active || !boarding.validate()) return null;
@@ -357,16 +600,18 @@
     }
     reserve.hidden = typeof review.showModal !== 'function';
     reserve.onclick = () => {
-      if (!selection()) return;
+      if (review.open || requests.busy() || !selection()) return;
       receipt(active,'review-','review-');
       el('review-limit').hidden = !active.saving;
       el('review-cars').textContent = active.vehicles.map(v => v.name+' '+v.count+'대').join(' · ');
       reserve.focus({preventScroll:true});
       review.showModal();
+      requests.open();
       review.scrollTop = 0;
     };
     review.querySelector('.sheet-close').onclick = closeReview;
     el('review-terms').onclick = event => {
+      if (requests.busy()) {event.preventDefault();return;}
       closeReview();
       if (desk) {
         event.preventDefault();
@@ -383,12 +628,12 @@
     if (basket) {
       add.hidden = reviewAdd.hidden = false;
       add.onclick = () => {
-        if (desk) return;
+        if (isPreview() || requests.busy()) return;
         const plan = selection();
         if (plan) basket.add(plan);
       };
       reviewAdd.onclick = () => {
-        if (desk) return;
+        if (isPreview() || requests.busy()) return;
         const plan = selection();
         if (!review.open || !plan) return;
         closeReview();
@@ -412,10 +657,10 @@
           properties:Object.fromEntries(models.map(id => [id,{type:'integer',minimum:0,maximum:maxUnits}]))}
       }},
       async execute(input) {
-        if (desk) throw Error('Exit the training preview to compare other rental plans.');
+        if (isPreview() || requests.busy() || review.open) throw Error('Exit the training preview to compare other rental plans.');
         if (!input || Object.keys(input).some(key => !['day','quantities'].includes(key)) || !quote(input))
           throw Error('Choose a valid open date and at least one vehicle.');
-        day = input.day; fill(input.quantities); setDay(day); render();
+        day = input.day; fill(input.quantities); setDay(day); render(true);
         page.scrollIntoView({block:'start'});
         return active;
       }
