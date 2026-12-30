@@ -52,6 +52,7 @@ for route,m in meta.items():
   local=re.sub(r'href="https://guide[.]udosignature[.]com/training/(?:fami|coco|open)[.]mp4[?]v=[0-9a-f]+"', '',local)
  if route=='':
   local=re.sub(r'href="https://guide[.]udosignature[.]com/(?:promo/coconara|broadcast/(?:exchange|change-days))[.]mp4"', '',local)
+  local=re.sub(r'(?:href|data-tall)="https://guide[.]udosignature[.]com/promo/why-book-(?:wide|tall)[.]mp4"', '',local)
  check(not re.search(r'https?://(?!coconara\.)(?:[a-z0-9-]+\.)?udosignature\.com',local),route+': another brand website')
  # Only explicit first-party requests and reviews. No native form actions or checkout.
  forms=[a for t,a in p.tags if t=='form']
@@ -133,8 +134,11 @@ home=(D/'index.html').read_text()
 home_links=main_links(home)
 for shortcut in ('/reviews/','/reservation/#driver-check','#benefits','/reservation/#return-time'):
  check(shortcut not in home_links,'Removed home shortcut: '+shortcut)
-check('id="benefits"' in home and '/reservation/' not in home_links and '내 날짜로 요금 보기' not in home,
-      'Keep coupons and use the shared reservation tab without a duplicate home shortcut')
+hero_links=[a for t,a in Page(re.search(r'<main\b[^>]*>(.*?)</main>',home,re.S)[1]).tags
+            if t=='a' and a.get('href')=='/reservation/']
+check('id="benefits"' in home and '내 날짜로 요금 보기' not in home and len(hero_links)==1 and
+      'reel-book' in hero_links[0].get('class','').split() and '차량 예약하기' in home,
+      'Keep coupons and just one booking CTA beside the home film')
 check('/assets/home.css?' in home and 'id="vehicles"' in home,'Missing main vehicle comparison')
 for stale in ('port-band','data-port-notice','data-ferry','line-pick','coast-notes'):
  check(stale not in home,'Removed homepage element: '+stale)
@@ -143,6 +147,10 @@ check(all(value in ferry for value in ('data-ferry-status','data-ferry-return','
                                       '마지막 배 출항 1시간 전','tel:064-782-5670',C['ferrySource'])),
       'Dedicated ferry page must keep return times, timetable, operator and notice source')
 check(home.count('data-cinema=')==2 and sum({'coast-inner','coco-reel'}<=set(a.get('class','').split()) for t,a in files[D/'index.html'].tags)==1 and 'promo/coconara.mp4' in home and 'muted playsinline' in home and home.count('<strong>20%</strong>')==3,'Missing film or partner benefit')
+for layout in ('wide','tall'):
+ poster=f'assets/why-book-{layout}.webp'
+ check((D/poster).is_file() and f'data-{layout}-poster="/{poster}?v=' in home and
+       f'https://guide.udosignature.com/promo/why-book-{layout}.mp4' in home,'Booking film and poster: '+layout)
 training=(D/'training/index.html').read_text()
 for film_page in (training,home):
  check(film_page.count('id="cinema"')==1 and film_page.count('preload="none"')>=1,'On-demand player missing')

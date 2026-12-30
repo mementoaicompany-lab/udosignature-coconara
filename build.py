@@ -107,7 +107,11 @@ def render(route,p):
  body=(ROOT/'src'/p['file']).read_text().replace('{{REFUND}}',(ROOT/'src/refund.fragment.html').read_text())
  if route=='location/':body=body.replace('/assets/harbor.mp4', asset_url('assets/harbor.mp4'))
  if route=='reviews/':body=body.replace('<!--BLOG_FEED-->',blog_feed('코코나라',asset_url('assets/blog-posts.json')))
- if not route:body=body.replace('{{BOARDWALK}}',read('boardwalk'))
+ if not route:
+  body=body.replace('{{BOARDWALK}}',read('boardwalk'))
+  for layout in ('wide','tall'):
+   poster=f'assets/why-book-{layout}.webp'
+   body=body.replace('/'+poster,asset_url(poster))
  if route=='reservation/':
   cast=''.join(f'<span class="ride-frame on-{key}">{art(key)}</span>' for key in LINKS)
   body=body.replace('{{RIDE_GUIDE}}',read('ride-guide')).replace('{{DAY_DRIVE}}',read('coastal-road').replace('{{CAST}}',cast))

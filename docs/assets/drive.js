@@ -130,7 +130,7 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
   });
 })();
 
-// Play the full owner-hosted film in place. Offscreen pauses and browser
+// Play the booking film in place. Offscreen pauses and browser
 // restrictions must never override a visitor's explicit pause or sound choice.
 (() => {
   const root = document.querySelector('.coco-reel');
@@ -144,6 +144,9 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
   const events = {signal:window.udoPage?.signal};
   const motion = document.querySelector('.udo-motion');
   const reduced = window.matchMedia?.('(prefers-reduced-motion:reduce)');
+  const portrait = window.matchMedia?.('(max-width:600px) and (orientation:portrait)');
+  const wide = fallback.href;
+  let firstSound = true, resumeAt = null;
   const automatic = () => !navigator.connection?.saveData && !reduced?.matches &&
     !motion?.classList.contains('udo-start');
   let disposed = false, blocked = false, visible = false, intent = 'auto', hoverTimer;
@@ -151,6 +154,18 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
   const load = () => {
     if (!video.getAttribute('src')) video.src = fallback.href;
   };
+  function selectFilm() {
+    // An orientation change should not lose a visitor's place or start a paused film.
+    const tall = portrait?.matches;
+    video.poster = tall ? video.dataset.tallPoster : video.dataset.widePoster;
+    fallback.href = tall ? fallback.dataset.tall : wide;
+    if (!video.hasAttribute('src') || video.src === fallback.href) return;
+    resumeAt ??= video.currentTime;
+    video.preload = 'metadata';
+    video.src = fallback.href;
+    if (!video.paused) video.pause();
+    sync();
+  }
   const show = () => {
     clearTimeout(hoverTimer);
     root.classList.add('show-controls');
@@ -159,10 +174,11 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
   function indicate() {
     const on = !video.paused;
     root.classList.toggle('running', on);
-    toggle.setAttribute('aria-label', on ? '광고영상 일시정지' : '광고영상 재생');
+    toggle.setAttribute('aria-label', on ? '예약 안내 영상 일시정지' : '예약 안내 영상 재생');
     const silent = video.muted || !video.volume;
     root.classList.toggle('audible', !silent);
-    sound.setAttribute('aria-label', silent ? '광고영상 소리 켜기' : '광고영상 소리 끄기');
+    sound.title = !silent ? '소리 끄기' : firstSound ? '소리 켜고 처음부터 보기' : '소리 켜기';
+    sound.setAttribute('aria-label', '예약 안내 영상 ' + sound.title);
   }
   function play() {
     load();
@@ -202,8 +218,18 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
   }
   video.muted=true;
   video.controls=false;
+  selectFilm();
+  portrait?.addEventListener?.('change',selectFilm,events);
+  reduced?.addEventListener?.('change',sync,events);
+  navigator.connection?.addEventListener?.('change',sync,events);
   video.addEventListener('timeupdate',tick);
-  video.addEventListener('loadedmetadata',tick);
+  video.addEventListener('loadedmetadata',()=>{
+    if (resumeAt !== null) {
+      video.currentTime=resumeAt;
+      resumeAt=null;
+    }
+    tick();
+  });
   video.addEventListener('play',indicate);
   video.addEventListener('playing',show);
   video.addEventListener('pause',indicate);
@@ -215,18 +241,28 @@ for (const [selector, label] of [['#benefits','혜택'], ['#vehicles','차량 �
   });
   seek.addEventListener('input',()=>{
     load();
+    firstSound=false;
+    resumeAt=null;
     video.currentTime=Number(seek.value);
+    indicate();
     show();
   });
   toggle.addEventListener('click',change);
   video.addEventListener('click',change);
   sound.addEventListener('click',()=>{
-    video.muted=!video.muted;
+    if (firstSound && video.muted) {
+      resumeAt=null;
+      if (video.currentTime) video.currentTime=0;
+    }
+    firstSound=false;
+    video.muted=!(video.muted || !video.volume);
     if (!video.volume) video.volume=1;
     if (!video.muted && video.paused) change();
+    indicate();
+    show();
   });
   document.addEventListener('fullscreenchange',()=>{
-    full.setAttribute('aria-label',document.fullscreenElement===root?'광고영상 전체 화면 닫기':'광고영상 전체 화면');
+    full.setAttribute('aria-label',document.fullscreenElement===root?'예약 안내 영상 전체 화면 닫기':'예약 안내 영상 전체 화면');
     show();
   },events);
   full.hidden=!(root.requestFullscreen && document.fullscreenEnabled || video.webkitEnterFullscreen);

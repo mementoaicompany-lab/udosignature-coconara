@@ -1,22 +1,32 @@
 <div class="coast-home">
-  <section class="coast-inner coco-reel" aria-label="코코나라 광고영상">
+  <div class="coast-inner reel-intro">
+    <p id="reel-title">우도, 왜 미리 예약할까요?</p>
+    <a class="btn reel-book" href="/reservation/">차량 예약하기 [[icon:arrow-right]]</a>
+  </div>
+  <section class="coast-inner coco-reel" aria-labelledby="reel-title">
     <video width="1280" height="720" muted playsinline controls loop preload="none"
-           poster="/assets/drive-fami.webp" aria-label="코코나라와 달리는 우도 해안도로, 광고영상 1분 55초"></video>
-    <a class="reel-fallback" href="https://guide.udosignature.com/promo/coconara.mp4">코코나라 광고영상 보기 [[icon:arrow-up-right]]</a>
+           data-wide-poster="/assets/why-book-wide.webp" data-tall-poster="/assets/why-book-tall.webp"
+           aria-labelledby="reel-title"></video>
+    <a class="reel-fallback" href="https://guide.udosignature.com/promo/why-book-wide.mp4"
+       data-tall="https://guide.udosignature.com/promo/why-book-tall.mp4">예약 안내 영상 보기 [[icon:arrow-up-right]]</a>
     <div class="reel-controls" hidden>
-      <button class="reel-toggle" type="button" aria-label="광고영상 재생">
+      <button class="reel-toggle" type="button" aria-label="예약 안내 영상 재생">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3L21 12 6 21Z"/><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg>
       </button>
-      <button class="reel-sound" type="button" aria-label="광고영상 소리 켜기">
+      <button class="reel-sound" type="button" aria-label="예약 안내 영상 소리 켜기">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9H6L11 5V19L6 15H2Z"/><path d="M16 10l5 5m0-5-5 5"/><path d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg>
       </button>
-      <span class="reel-time" aria-hidden="true">0:00 / 1:55</span>
-      <input class="reel-seek" type="range" min="0" max="115" value="0" step="1" aria-label="광고영상 재생 위치">
-      <button class="reel-full" type="button" aria-label="광고영상 전체 화면">
+      <span class="reel-time" aria-hidden="true">0:00 / 0:30</span>
+      <input class="reel-seek" type="range" min="0" max="30" value="0" step="1" aria-label="예약 안내 영상 재생 위치">
+      <button class="reel-full" type="button" aria-label="예약 안내 영상 전체 화면">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg>
       </button>
     </div>
   </section>
+  <div class="coast-inner reel-more">
+    <a href="https://guide.udosignature.com/promo/coconara.mp4" target="_blank" rel="noopener">코코나라 광고영상 보기 [[icon:arrow-up-right]]</a>
+    <a href="/assets/why-book-credits.txt" target="_blank" rel="noopener">영상 출처</a>
+  </div>
   <section class="island-day" aria-labelledby="why-here">
     <div class="coast-inner">
       <div class="day-intro">

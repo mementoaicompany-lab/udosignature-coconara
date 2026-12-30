@@ -388,12 +388,44 @@ html:has(#cinema[open]){overflow:hidden}
   .lesson-perk strong {margin-bottom:5px}
 }
 
-/* Keep the entire 16:9 master inside the same margins as the vehicle grid. */
+/* Give the opening film the first screen, keeping the island and its controls. */
+body[data-page="home"] .udo-panorama{height:clamp(102px,8vw,116px);padding-top:2px}
+body[data-page="home"] .udo-land{height:97%;width:auto}
+body[data-page="home"] .udo-words{transform:rotate(-3deg)}
+body[data-page="home"] .udo-title{font-size:clamp(30px,3vw,42px)}
+body[data-page="home"] .udo-words span{margin-top:4px;font-size:14px;padding:3px 9px}
+.reel-intro,.coco-reel,.reel-more{max-width:clamp(690px,(100svh - 354px) * 16 / 9,1164px)}
+.reel-intro{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:clamp(12px,1vw,16px)}
+#reel-title{font:400 clamp(23px,2.3vw,36px)/1.2 var(--display);letter-spacing:-.04em;text-wrap:balance}
+.reel-book{flex:none;background:var(--jam);color:white}
+.reel-book:hover{background:#8f1c45}
+.reel-more{display:flex;justify-content:flex-end;align-items:center;gap:16px;margin-bottom:clamp(6px,1.2vw,18px)}
+.reel-more a{display:inline-flex;align-items:center;gap:4px;min-height:44px;color:var(--soft);font-size:14px;font-weight:800}
+.reel-more a+a{font-size:13px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.reel-more a:hover{color:var(--jam);text-decoration:underline}
 .coco-reel{
   position:relative;isolation:isolate;overflow:hidden;border-radius:var(--corner);
-  margin-block:clamp(16px,2.4vw,34px);background:#080608;color:#fff
+  background:#080608;color:#fff
 }
 .coco-reel video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;cursor:pointer}
+@media(max-width:690px){
+ body[data-page="home"] .udo-panorama{height:92px}
+ body[data-page="home"] .udo-title{font-size:clamp(23px,7vw,30px)}
+ body[data-page="home"] .udo-land{left:69%;height:min(25vw,90px)}
+ body[data-page="home"] .udo-words span{font-size:12px;padding:3px 6px}
+ .reel-intro{padding-block:10px}
+ #reel-title{font-size:clamp(17px,5vw,23px)}
+ .reel-book{min-height:44px;font-size:14px;gap:4px;padding:9px 12px}
+}
+@media(max-width:380px){
+ .reel-book svg{display:none}
+ .reel-book{padding-inline:10px}
+}
+@media(max-width:600px) and (orientation:portrait){
+ .coco-reel{max-width:clamp(270px,(100svh - 330px) * 9 / 16,400px)}
+ .coco-reel video{aspect-ratio:9/16}
+ .reel-more{justify-content:center}
+}
 .coco-reel:fullscreen{
   display:grid;place-items:center;grid-template:100% / 100%;
   width:100%;max-width:none;height:100%;margin:0;border-radius:0;background:#000
@@ -418,6 +450,9 @@ html:has(#cinema[open]){overflow:hidden}
  .reel-controls button{width:44px}
  .reel-time{font-size:11px;margin:0 4px}
  .reel-seek{margin-right:6px}
+}
+@media(max-width:690px) and (orientation:landscape){
+ .coco-reel:not(:fullscreen) .reel-controls{position:relative;opacity:1;pointer-events:auto;padding:0 6px;background:#291e25}
 }
 
 /* A short trip from the ferry to the discount tickets. */

@@ -1,4 +1,4 @@
-// Test five dialog films and the inline ad without contacting the guide or playing audio.
+// Test five dialog films and the booking film without contacting the guide or playing audio.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {JSDOM}=require('jsdom');
@@ -43,10 +43,14 @@ function test(route,today){
       assert.equal(q('.port-band, [data-ferry], [data-port-notice], .line-pick, .coast-notes'),null);
       assert.equal(q('.coast-model a[href^="/reservation/"]'),null);
       assert.equal(q('#coast-gallery .coast-controls span, .day-heading a'),null);
-      const ad = q('.coco-reel video');
-      assert(ad.muted && !ad.getAttribute('src')); // Motion reduction is respected.
+      const film = q('.coco-reel video');
+      assert(film.muted && !film.getAttribute('src')); // Motion reduction is respected.
+      assert.equal(q('.reel-book').getAttribute('href'),'/reservation/');
+      assert.equal(q('.reel-more a').href,'https://guide.udosignature.com/promo/coconara.mp4');
+      assert.equal(q('.reel-more a[href="/assets/why-book-credits.txt"]').textContent,'영상 출처');
+      assert(read('assets/why-book-credits.txt').trim(),'Film credits should be included in the published assets');
       click('.reel-toggle');
-      assert(ad.src.endsWith('/promo/coconara.mp4'));
+      assert(film.src.endsWith('/promo/why-book-tall.mp4'));
       assert.equal(plays,3);
     }
     if(!route){
