@@ -9,6 +9,10 @@ const docs = path.resolve(__dirname,'../docs');
 // Use the canonical origin for account.js's storefront check. Every request is intercepted below.
 const store = 'https://coconara.udosignature.com';
 const desk = 'https://ops.udosignature.com/desk/';
+const pay = 'https://pay.udosignature.com/';
+const checkoutUrl = pay+'#checkout='+'a'.repeat(64);
+const charge = {status:'payment',amount:90000,checkoutUrl};
+const visits = [];
 const shot = process.env.SHOTS;
 const date = '2027-02-14';
 const fleet = '#fleet~'+date+'~1~2~0';
@@ -32,6 +36,12 @@ async function run() {
       if(url.origin===store && req.method()==='GET') {
         const file=path.resolve(docs,'.'+url.pathname+(url.pathname.endsWith('/')?'index.html':''));
         if(file.startsWith(docs+path.sep)&&fs.existsSync(file))return r.fulfill({path:file});
+      }
+      if(url.origin===new URL(pay).origin) {
+        if(!req.isNavigationRequest()||req.method()!=='GET'||url.href!==pay||req.headers().authorization)
+          errors.push('Unexpected payment request');
+        visits.push(url.href);
+        return r.fulfill({contentType:'text/html',body:'<p>Mock checkout</p>'});
       }
       if(url.href==='https://account.udosignature.com/api/session')return json({authenticated:signedIn});
       if(url.href==='https://account.udosignature.com/api/booking-profile'){
@@ -58,6 +68,9 @@ async function run() {
           if(network==='offline')return r.abort();
           if(network==='invalid')return json({day,enabled:true,available:{...valid,open:2}});
           if(network==='stale')return json({day:'2027-01-01',enabled:true,available:valid});
+          if(network==='invalid-mode')return json({day,enabled:true,available:valid,payment:'unknown'});
+          if(network==='paused-pay')return json({day,enabled:true,paused:true,available:valid,payment:'toss'});
+          if(network==='toss')return json({day,enabled:true,available:valid,payment:'toss'});
           return json({day,enabled:network!=='closed',available:valid});
         }
         if(req.method()==='POST'&&url.href===desk+'booking') {
@@ -70,6 +83,7 @@ async function run() {
           if(result==='offline')return r.abort();
           if(result==='conflict')return json({error:'선택한 차종의 신청이 마감됐어요.'},409);
           if(result==='bad')return json({status:'confirmed'},201);
+          if(typeof result==='object')return json(result.body,result.code);
           return json({status:'requested',day:data.day,ref:'CO-20270214-AB3456',amount:90000},result==='retry'?200:201);
         }
         errors.push('Unexpected API call '+url.pathname);
@@ -166,7 +180,7 @@ async function run() {
     await click('#booking-paused button');
     await hide('#booking-paused');
     await show('#coco .desk-stock');
-    for (network of ['closed','offline','invalid','stale']) {
+    for (network of ['closed','offline','invalid','stale','invalid-mode','paused-pay']) {
       await p.goto(store+'/reservation/?test='+network+fleet);
       await chosen();
       await show('#review-availability button');
@@ -318,8 +332,87 @@ async function run() {
     await show('#request-receipt');
     assert.equal(posted.length,7);
     assert.equal(profileReads,1);
+    network='toss';
+    for(const member of [false,true]) {
+      guest=!member;
+      signedIn=member;
+      await p.goto(store+'/reservation/?test=payment-'+member+fleet);
+      await chosen();
+      await show('#review-payment');
+      await hide('#review-note');
+      if(member)await show('#request-fill');
+      assert.equal(await text('#review-amount-label'),'오늘 결제할 금액');
+      assert.equal(await text('#review-amount'),'90,000원');
+      assert.equal(await text(submit),'90,000원 결제하기');
+      assert.match(await text('#review-payment'),/가상계좌.*입금/);
+      assert.match(await text('#request-payment'),/토스페이먼츠/);
+      for(const w of [320,390,768,1512]) {
+        await width(w);
+        if(w===390||w===1512)await snap('checkout-'+w+'-'+member);
+      }
+      await width(390);
+      const initial=posted.length;
+      await fill();
+      await click(submit);
+      assert.match(await text(error),/전액 결제/);
+      assert.equal(posted.length,initial);
+      await loc(field('payConsent')).check();
+      await loc(submit).scrollIntoViewIfNeeded();
+      await snap('checkout-mobile-end');
+      if(member) {
+        await click('#request-guest');
+        assert.equal(await loc(field('payConsent')).isChecked(),false);
+        await click('#request-member');
+        await fill();
+        await loc(field('payConsent')).check();
+      }
+      if(!member) {
+        for(const invalid of [
+          {amount:89999},{amount:'90000'},{status:'requested'},
+          {checkoutUrl:checkoutUrl+'0'},{checkoutUrl:checkoutUrl.slice(0,-1)},
+          {checkoutUrl:checkoutUrl.replace('/#','/?amount=90000#')},
+          {checkoutUrl:checkoutUrl.replace('/#','/other/#')},
+          {checkoutUrl:checkoutUrl.replace('.com','.com.invalid')},
+          {checkoutUrl:checkoutUrl.replace('https:','http:')},
+          {checkoutUrl:[checkoutUrl]}
+        ]) {
+          result={code:201,body:{...charge,...invalid}};
+          await click(submit);
+          await show(error);
+          if('amount' in invalid)assert.match(await text(error),/금액/);
+          assert.equal(visits.length,0);
+          assert.equal(await loc('#request-receipt').isVisible(),false);
+          assert.deepEqual(posted.at(-1),posted[initial]);
+          await noContacts();
+        }
+        result={code:409,body:{error:'결제 기한이 지났어요.'}};
+        await click(submit);
+        await show('#review-payment');
+        await show(error);
+        assert.match(await text(error),/기한/);
+        assert.equal(await loc(field('payConsent')).isChecked(),false);
+        assert.deepEqual(posted.at(-1),posted[initial]);
+        await loc(field('payConsent')).check();
+      }
+      result={code:member?201:200,body:charge};
+      const count=posted.length;
+      await Promise.all([p.waitForURL(checkoutUrl),loc(submit).evaluate(b=>{b.click();b.click();})]);
+      assert.equal(posted.length,count+1);
+      if(!member)assert.notEqual(posted.at(-1).token,posted[initial].token);
+      assert.deepEqual(posted.at(-1),{...payload,payment:'toss',amount:90000,token:posted.at(-1).token});
+      assert.equal(p.url(),checkoutUrl);
+      await p.goBack();
+      await hide('#booking-review');
+      await chosen();
+      await show('#review-payment');
+      assert.equal(await loc(field('payConsent')).isChecked(),false);
+      assert.equal(await loc(field('phone')).inputValue(),'');
+      await noContacts();
+      assert(!await p.evaluate(()=>JSON.stringify([sessionStorage,localStorage,history.state]).includes('a'.repeat(64))));
+    }
+    assert.deepEqual(visits,[pay,pay]);
     assert.deepEqual(errors,[]);
-    console.log('Mock reservation OK · no external requests, 320–1512px, pause/reopen, consent, preview, cart, KST, sold-out, retry, 409, 200, 201');
+    console.log('Mock reservation OK · no external requests, 320–1512px, pause/reopen, consent, preview, cart, KST, sold-out, retry, 409, 200, 201, member/guest payment handoff, amount and URL checks');
   } finally {
     await browser.close();
   }

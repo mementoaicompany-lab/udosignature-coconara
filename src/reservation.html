@@ -21,7 +21,7 @@
     <div id="booking-fallback">
       <p>1대 정상가 · 파미 {{REGULAR_FAMI}} / 오픈카 {{REGULAR_OPEN}} / 코코 {{REGULAR_COCO}}</p>
       {{LIMIT_SUMMARY}}
-      <p>매장 확인 후 예약이 확정됩니다. 온라인 결제는 없어요.<noscript> 자바스크립트를 켜면 요금과 예약 신청 가능 여부를 확인할 수 있어요.</noscript></p>
+      <p>날짜와 차종을 선택하면 접수 여부와 예약 방법을 확인할 수 있어요.<noscript> 요금 계산과 예약 신청은 자바스크립트를 켜고 이용해 주세요.</noscript></p>
     </div>
     <div id="booking" hidden>
       <section class="booking-calendar" aria-labelledby="booking-date-title">
@@ -108,7 +108,7 @@
             <button type="button" id="booking-reserve" aria-haspopup="dialog" aria-controls="booking-review" aria-describedby="booking-note" hidden>[[icon:calendar-check]] <span>예약 내용 확인</span></button>
             <button type="button" id="basket-add" aria-haspopup="dialog" aria-controls="rental-basket" hidden>[[icon:shopping-bag]] 장바구니</button>
           </div>
-          <p class="booking-note" id="booking-note">예약은 매장 확인 후 확정돼요. 온라인 결제는 없어요.</p>
+          <p class="booking-note" id="booking-note">요금 확인이나 장바구니 담기만으로는 예약되지 않아요.</p>
           <p class="booking-note" id="desk-note" hidden>연습용 예상 요금입니다. 장바구니에 저장되거나 예약·결제되지 않습니다.</p>
         </div>
       </section>
@@ -141,6 +141,10 @@
             <div class="basket-help" id="review-note">
               <b>매장 확인 후 확정 · 온라인 결제 없음</b>
               <p>‘예약 신청’을 눌러야 접수돼요.</p>
+            </div>
+            <div class="basket-help" id="review-payment" hidden>
+              <b>대여료 전액을 결제하면 예약이 확정돼요.</b>
+              <p>가상계좌는 발급 후 기한 내 입금까지 마쳐야 해요.</p>
             </div>
             <div class="basket-help" id="desk-review-note" hidden>
               <b>관리자 연습 미리보기 · 실제 재고와 무관합니다</b>
@@ -190,6 +194,11 @@
                 <p>차량마다 만 21~64세 운전자 1명이 2종 보통 이상 면허증을 지참해야 해요. <a href="#ride-rules">탑승 제한 보기</a></p>
                 <label><input type="checkbox" name="consent" required><span>개인정보 수집·이용에 동의해요. <b>필수</b></span></label>
                 <p>코코나라는 예약 관리와 연락을 위해 이름, 전화번호, 이용일, 차종·대수, 승선 예상 시각, 작성하신 요청사항을 신청 시 Cloudflare에 보관하고 이용일 90일 후 삭제해요. 회원 예약만 내부 회원 번호를 함께 보관해요. 동의를 거부할 수 있으나 신청은 어려워요. <a href="/privacy/#booking-privacy" target="_blank" rel="noopener noreferrer">개인정보 안내</a></p>
+                <div id="request-payment" hidden>
+                  <label><input type="checkbox" name="payConsent" disabled><span>전액 결제와 취소·환불 기준에 동의해요. <b>필수</b></span></label>
+                  <p>이용 전날까지 전액 환불돼요. 당일은 배 결항이나 매장 운행 중단 시에만 환불돼요. <a href="/refund/" target="_blank" rel="noopener noreferrer">취소·환불 기준</a></p>
+                  <p>다음 화면에서 결제수단을 선택해 주세요. 결제를 위해 토스페이먼츠에 주문번호, 상품명, 금액을 전달해요.</p>
+                </div>
               </div>
             </fieldset>
             <p id="request-error" role="alert" tabindex="-1" hidden></p>

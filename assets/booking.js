@@ -142,6 +142,7 @@
     const form = el('booking-request'), fields = form.querySelector('fieldset');
     const review = el('booking-review'), close = review.querySelector('.sheet-close');
     const send = el('request-send'), error = el('request-error');
+    const payment = el('request-payment'), payConsent = form.elements.payConsent;
     const fleetNotice = el('booking-availability'), reviewNotice = el('review-availability');
     const notices = [fleetNotice,reviewNotice];
     const receipt = el('request-receipt');
@@ -150,7 +151,7 @@
     // The store-wide hold is independent of the selected day's inventory. Keep
     // the notice in place across date changes until a successful lookup clears it.
     let paused = false;
-    let plan, selectedDay, lookup, snapshot, state, sending = false, submitted = false;
+    let plan, selectedDay, lookup, snapshot, state, sending = false, submitted = false, departing = false;
     // Preserve the same idempotency token across an uncertain response, even
     // if the sheet is reopened. Never retain a name, phone or request here.
     const tokens = new Map(), accepted = new Set();
@@ -176,6 +177,7 @@
       if (member !== next) {
         resetProfile();
         form.elements.consent.checked = false;
+        payConsent.checked = false;
         error.hidden = true;
       }
       member = next;
@@ -250,9 +252,11 @@
     function display() {
       const blocked = !available(), preview = isPreview();
       const onHold = paused && !preview;
+      const paying = !blocked && snapshot.payment === 'toss';
       pauseNotice.hidden = !onHold;
       pauseNotice.querySelector('button').disabled = state === 'loading' || !eligible(selectedDay);
-      note.textContent = onHold ? '예약 신청이 일시 중단되어 장바구니에 담아도 예약되지 않아요.' : normalNote;
+      note.textContent = onHold ? '예약 신청이 일시 중단되어 장바구니에 담아도 예약되지 않아요.' :
+        blocked ? normalNote : paying ? '대여료 전액을 결제하면 예약이 확정돼요.' : '예약은 매장 확인 후 확정돼요. 온라인 결제는 없어요.';
       if (!submitted) el('review-title').textContent = onHold ? '요금 미리보기' : '예약 내용 확인';
       let text = '';
       if (!preview && api.validDay(selectedDay)) {
@@ -286,15 +290,22 @@
       }
       el('booking-reserve').querySelector('span').textContent = preview ? '연습용 예약 내용 확인' :
         blocked ? '요금 미리보기' : '예약 내용 확인';
-      el('review-note').hidden = preview || blocked;
+      el('review-note').hidden = blocked || paying;
+      el('review-payment').hidden = !paying;
+      el('review-amount-label').textContent = paying ? '오늘 결제할 금액' : plan?.saving ? '할인 시 예상 대여료' : '예상 대여료';
+      el('review-limit').hidden = paying || !plan?.saving;
       review.setAttribute('aria-describedby', preview ? 'desk-review-note' :
-        submitted ? 'request-receipt' : blocked ? 'review-availability' : 'review-note');
+        submitted ? 'request-receipt' : blocked ? 'review-availability' : paying ? 'review-payment' : 'review-note');
       form.hidden = blocked || submitted;
       if (form.hidden) resetProfile();
+      payment.hidden = payConsent.disabled = !paying;
+      payConsent.required = paying;
+      if (!paying) payConsent.checked = false;
       send.disabled = fields.disabled = form.hidden || sending || !review.open;
       el('review-terms').hidden = !form.hidden;
       el('review-add').hidden = preview || !basket;
-      send.textContent = sending ? '신청 중…' : '예약 신청';
+      send.textContent = paying ? (sending ? '결제 준비 중…' : api.money(plan.estimated)+' 결제하기') :
+        sending ? '신청 중…' : '예약 신청';
       close.disabled = sending;
       el('review-add').disabled = preview || sending;
     }
@@ -314,6 +325,8 @@
         if (!response.ok) throw Error();
         const data = await response.json();
         if (request.signal.aborted || data?.day !== day || typeof data.enabled !== 'boolean' ||
+            ('paused' in data && typeof data.paused !== 'boolean') ||
+            ('payment' in data && data.payment !== 'toss') ||
             !api.models.every(id => typeof data.available?.[id] === 'boolean')) throw Error();
         if (request !== lookup) return;
         paused = data.paused === true;
@@ -396,12 +409,24 @@
       if (!f.driving.checked) return warn('운전자 면허와 탑승 조건을 확인해 주세요.',f.driving);
       if (!f.consent.checked) return warn('개인정보 수집·이용에 동의해야 신청할 수 있어요.',f.consent);
       const trip = plan;
+      const paying = snapshot.payment === 'toss';
+      if (paying) {
+        if (window.self !== window.top) return warn('코코나라 홈페이지에서 직접 결제해 주세요.');
+        if (!payConsent.checked) return warn('취소·환불 기준을 확인하고 전액 결제에 동의해 주세요.',payConsent);
+        if (!Number.isSafeInteger(trip.estimated) || trip.estimated <= 0 ||
+            el('review-amount').textContent !== api.money(trip.estimated))
+          return warn('결제 금액을 확인할 수 없어요. 창을 닫고 요금을 다시 확인해 주세요.');
+      }
       const key = tripKey(trip);
       if (!tokens.has(key)) tokens.set(key,window.crypto.randomUUID());
       const payload = {
         token:tokens.get(key), day:trip.day, ferryTime:trip.ferryTime, name, phone, request, consent:true,
         quantities:Object.fromEntries(api.models.map(id=>[id,trip.quantities[id] || 0]))
       };
+      if (paying) {
+        payload.payment = 'toss';
+        payload.amount = trip.estimated;
+      }
       sending = true;
       error.hidden = true;
       display();
@@ -427,7 +452,7 @@
           body:JSON.stringify(payload)
         });
         const result = await response.json();
-        if (!review.isConnected || !review.open || isPreview()) return;
+        if (!review.isConnected || !review.open || isPreview() || controller.signal.aborted) return;
         if (response.status >= 400 && response.status < 500 && response.status!==408) {
           tokens.delete(key);
           if (response.status === 409 && result?.paused === true) {
@@ -443,6 +468,18 @@
           if (response.status === 409) refresh();
           return;
         }
+        if (paying) {
+          if (![200,201].includes(response.status) || result?.status !== 'payment' ||
+              typeof result.checkoutUrl !== 'string' ||
+              !/^https:\/\/pay\.udosignature\.com\/#checkout=[a-f0-9]{64}$/.test(result.checkoutUrl)) throw Error();
+          if (result.amount !== trip.estimated)
+            return warn('확인한 금액과 결제 금액이 달라 진행을 멈췄어요. 요금을 다시 확인해 주세요.');
+          // This handoff is not a confirmation. Never persist the checkout token
+          // or remove the cart entry before the customer has actually paid.
+          location.assign(result.checkoutUrl);
+          departing = true;
+          return;
+        }
         if (![200,201].includes(response.status) || result?.status !== 'requested' || result.day !== trip.day ||
             !/^CO-\d{8}-[A-Z0-9]{6}$/.test(result.ref) || !Number.isSafeInteger(result.amount) || result.amount<0)
           throw Error();
@@ -451,17 +488,27 @@
         received(result,trip);
       } catch {
         if (review.isConnected && review.open && !isPreview())
-          warn('접수 결과를 확인하지 못했어요. 같은 내용으로 ‘예약 신청’을 다시 눌러 주세요. 계속되면 매장에 접수 여부를 문의해 주세요.');
+          warn(paying ? '결제 화면을 열지 못했어요. 잠시 후 같은 내용으로 다시 시도해 주세요.' :
+            '접수 결과를 확인하지 못했어요. 같은 내용으로 ‘예약 신청’을 다시 눌러 주세요. 계속되면 매장에 접수 여부를 문의해 주세요.');
       } finally {
         clearTimeout(timeout);
-        sending = false;
-        if (review.isConnected) { syncAccount(); display(); }
+        if (!departing) {
+          sending = false;
+          if (review.isConnected) { syncAccount(); display(); }
+        }
       }
     };
     review.addEventListener('cancel',event=>{if(sending) event.preventDefault();});
     review.addEventListener('close',()=>{if (!review.open) {clear(); display();}});
     el('request-done').onclick = () => review.close();
     window.addEventListener('pagehide', clear, api.events);
+    window.addEventListener('pageshow',event=>{
+      if (!event.persisted || !departing) return;
+      departing = sending = false;
+      review.close();
+      syncAccount();
+      refresh();
+    },api.events);
     window.udoPage?.dispose(()=>{lookup?.abort();lookup = null;clear();});
     return {
       update(day,selection,previewOnly) {
@@ -731,7 +778,6 @@
     reserve.onclick = () => {
       if (review.open || requests.busy() || !selection()) return;
       receipt(active,'review-','review-');
-      el('review-limit').hidden = !active.saving;
       el('review-cars').textContent = active.vehicles.map(v => v.name+' '+v.count+'대').join(' · ');
       reserve.focus({preventScroll:true});
       review.showModal();

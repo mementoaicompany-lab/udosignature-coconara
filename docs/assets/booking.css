@@ -202,8 +202,8 @@
 #booking-review::backdrop {background:#24132580;backdrop-filter:blur(5px)}
 #booking-review .sheet-head {border-color:var(--line)}
 #booking-review .sheet-close {background:var(--petal);color:var(--jam)}
-#review-note {background:#e2f7f3;color:#174c49;border:0;padding:14px 16px;margin:18px 0;border-radius:14px;font-size:15px}
-#review-note p {margin-top:3px;color:inherit}
+#review-note,#review-payment {background:#e2f7f3;color:#174c49;border:0;padding:14px 16px;margin:18px 0;border-radius:14px;font-size:15px}
+#review-note p,#review-payment p {margin-top:3px;color:inherit}
 #review-cars {font-weight:800}
 #review-discount {color:var(--jam);margin-top:4px}
 #review-terms {margin:6px 0 10px}
@@ -544,7 +544,7 @@
     display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);
     grid-template-rows:auto 1fr;column-gap:26px;margin-top:22px;
   }
-  #review-plan:has(#booking-request:not([hidden])) #review-note {margin-top:0}
+  #review-plan:has(#booking-request:not([hidden])) :is(#review-note,#review-payment) {margin-top:0}
   #booking-request {
     grid-column:2;grid-row:1/3;border-top:none;border-left:1px solid var(--line);
     margin:0;padding:0 0 0 26px
