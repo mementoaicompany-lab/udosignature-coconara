@@ -1,7 +1,7 @@
 """Dependency-free static build. Edit src/, site.config.json and assets/, then python3 build.py."""
 from pathlib import Path
 from blog_feed import blog_feed
-from island_family import family
+from island_family import account_links, family
 from symbols import symbols
 from visitor_widget import widget
 import json,html,shutil,hashlib,re
@@ -189,7 +189,10 @@ def render(route,p):
  directions=read('directions').replace('{{ADDRESS}}',esc(address)).replace('{{MAP}}',esc(C['mapUrl']))
  credits=' · <a href="/assets/why-book-credits.txt" target="_blank" rel="noopener">영상 제작 정보</a>' if not route else ''
  footer=footer.replace('{{DIRECTIONS}}',directions).replace('{{FILM_CREDITS}}',credits)
+ extras+=f'<script src="{asset_url("assets/account.js")}" defer></script>'
  header,body,footer=map(symbols,(header,body,footer))
+ header=account_links(header, BASE if route=='404.html' else canonical)
+ body=account_links(body, canonical)
  assert '[[icon:' not in header+body+footer
  # The same card describes the page in previews and the WebPage node.
  card,alt={

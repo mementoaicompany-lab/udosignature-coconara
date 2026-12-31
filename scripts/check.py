@@ -1,7 +1,7 @@
 """Deployment checks: SEO, cross-page fragments, redirect targets, isolation and assets."""
 from pathlib import Path
 from html.parser import HTMLParser
-from urllib.parse import urlparse,unquote,urljoin
+from urllib.parse import urlparse,quote,unquote,urljoin
 import json,re,xml.etree.ElementTree as ET
 R=Path(__file__).resolve().parents[1];D=R/'docs';C=json.loads((R/'site.config.json').read_text());BASE=C['baseUrl'];prefix=urlparse(BASE).path
 meta=json.loads((R/('pages.json' if (R/'pages.json').exists() else 'seo.pages.json')).read_text());errors=[]
@@ -30,6 +30,15 @@ for route,m in meta.items():
  local=re.sub(r'<nav class="udo-route"[^>]*>.*?</nav>', '',s,flags=re.S)
  if not redirect:
   check(local!=s,route+': missing shared route bar')
+  for fragment in ('', '#basket') + (('#selection',) if route=='reservation/' else ()):
+   destination=quote((BASE if route=='404.html' else canonical)+fragment,safe='')
+   member=f'href="https://account.udosignature.com/?returnTo={destination}"'
+   check(local.count(member)==1,route+': missing or invalid account link '+fragment)
+   local=local.replace(member,'')
+ if route=='privacy/':
+  account_notice='href="https://account.udosignature.com/privacy/"'
+  check(local.count(account_notice)==1,'Member privacy notice')
+  local=local.replace(account_notice,'')
  if route=='reviews/':
   # A third-party post title can name multiple stores on the author's route.
   local,count=re.subn(r'<a class="blog-entry" href="https://blog\.naver\.com/[\w.-]+/\d+" target="_blank" rel="noopener noreferrer nofollow">.*?</a>','',local)
@@ -235,7 +244,8 @@ for f in (D/'assets').glob('*.js'):
    check(not re.search(r'fetch\(|XMLHttpRequest|sendBeacon|WebSocket', text),'No basket network writes')
    continue
   if token=="method:'POST'" and f.name=='booking.js':
-   check(music.count(token)==1 and music.count("await fetch(")==2 and
+   check(music.count(token)==2 and music.count("await fetch(")==3 and
+         "https://account.udosignature.com/api/checkout" in music and "JSON.stringify({request:payload.token})" in music and
          all(item in music for item in ("https://ops.udosignature.com/desk/", "endpoint+'availability?day='", "endpoint+'booking'", "credentials:'omit'", "send.onclick = async", "window.crypto.randomUUID()", "JSON.stringify(payload)")),
          'Only day lookup and explicit booking request')
    check(not re.search(r'localStorage|sessionStorage|sendBeacon|WebSocket|XMLHttpRequest|requestSubmit|\.submit\s*\(',music),'No booking persistence or other submissions')

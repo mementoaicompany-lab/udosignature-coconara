@@ -15,7 +15,7 @@ const preview = '#desk-preview='+date+',1,3,0';
 const valid = {coco:false,fami:true,open:true};
 const posted = [], errors = [], looked = [];
 const headers = {'access-control-allow-origin':store, 'access-control-allow-methods':'GET, POST, OPTIONS',
-  'access-control-allow-headers':'content-type'};
+  'access-control-allow-credentials':'true','access-control-allow-headers':'content-type, authorization'};
 let network = 'ready', result = 'ok';
 async function run() {
   const browser = await chromium.launch({channel:'chrome',headless:true});
@@ -32,6 +32,13 @@ async function run() {
         const file=path.resolve(docs,'.'+url.pathname+(url.pathname.endsWith('/')?'index.html':''));
         if(file.startsWith(docs+path.sep)&&fs.existsSync(file))return r.fulfill({path:file});
       }
+      if(url.href==='https://account.udosignature.com/api/checkout'){
+        if(req.method()==='OPTIONS') return r.fulfill({status:204,headers});
+        const body=req.postDataJSON();
+        if(Object.keys(body).join(',')!=='request'||!/^[-a-f0-9]{36}$/.test(body.request))
+          errors.push('Unexpected checkout data');
+        return json({authenticated:true,grant:'b'.repeat(64)});
+      }
       if(url.href.startsWith(desk)) {
         if(req.method()==='OPTIONS')return r.fulfill({status:204,headers});
         if(req.method()==='GET'&&url.pathname==='/desk/availability') {
@@ -46,6 +53,7 @@ async function run() {
         if(req.method()==='POST'&&url.href===desk+'booking') {
           const data=req.postDataJSON();
           posted.push(data);
+          if(req.headers().authorization!=='Bearer '+'b'.repeat(64)) errors.push('Missing member grant');
           if(req.headers().cookie || req.headers().referer ||
             req.headers()['content-type']!=='application/json')errors.push('Request privacy or content type');
           if(result==='paused')return json({paused:true,error:'온라인 예약 신청을 잠시 중단했어요.'},409);

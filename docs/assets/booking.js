@@ -319,8 +319,21 @@
       const controller = new AbortController();
       const timeout = setTimeout(()=>controller.abort(),15000);
       try {
+        // A one-time grant binds this request to the active account. Customer
+        // form fields never go to the account service, cookies never go to the desk.
+        const headers = {'Content-Type':'application/json'};
+        const auth = await fetch('https://account.udosignature.com/api/checkout',{
+          ...options,credentials:'include',signal:controller.signal,method:'POST',headers,
+          body:JSON.stringify({request:payload.token})
+        });
+        if (!auth.ok) throw Error();
+        const account = await auth.json();
+        if (account.authenticated === true && /^[a-f0-9]{64}$/.test(account.grant))
+          headers.Authorization = 'Bearer '+account.grant;
+        else if (account.authenticated !== false) throw Error();
+        if (!review.isConnected || !review.open || isPreview() || controller.signal.aborted) return;
         const response = await fetch(endpoint+'booking',{
-          ...options,signal:controller.signal,method:'POST',headers:{'Content-Type':'application/json'},
+          ...options,signal:controller.signal,method:'POST',headers,
           body:JSON.stringify(payload)
         });
         const result = await response.json();

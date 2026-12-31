@@ -3,7 +3,8 @@
     <a class="logo" href="/" aria-label="우도 코코나라 홈"><img src="/assets/wordmark.jpg" width="400" height="90" alt="우도 코코나라"></a>
     <nav id="site-nav" class="category-nav" aria-label="코코나라 메뉴">{{NAV}}</nav>
     <div class="header-links">
-      <button type="button" id="basket-open" hidden aria-haspopup="dialog" aria-controls="rental-basket">
+      {{ACCOUNT}}
+      <button type="button" data-account-cart id="basket-open" hidden aria-haspopup="dialog" aria-controls="rental-basket">
         [[icon:shopping-bag]] 장바구니 <b id="basket-count">0</b>
       </button>
     </div>
@@ -28,6 +29,7 @@
 <dialog id="rental-basket" class="rental-sheet" aria-labelledby="basket-title" aria-describedby="basket-notice">
   <div class="sheet-head">
     <h2 id="basket-title">장바구니</h2>
+    {{ACCOUNT#basket}}
     <button type="button" class="sheet-close" aria-label="장바구니 닫기" autofocus>[[icon:x]]</button>
   </div>
   <div class="sheet-body">

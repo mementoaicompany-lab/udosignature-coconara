@@ -2,6 +2,7 @@
   <div class="wrap">
     <div class="booking-head">
       <h1 id="booking-title">차량 예약</h1>
+      {{ACCOUNT#selection}}
     </div>
     <div id="booking-paused" class="booking-availability" data-blocked hidden>
       <p role="status"><strong>온라인 예약 신청을 잠시 중단했어요.</strong> 요금 확인과 장바구니는 계속 이용할 수 있어요.</p>
@@ -177,7 +178,7 @@
                 <label><input type="checkbox" name="driving" required><span>운전자 면허와 탑승 조건을 확인했어요. <b>필수</b></span></label>
                 <p>차량마다 만 21~64세 운전자 1명이 2종 보통 이상 면허증을 지참해야 해요. <a href="#ride-rules">탑승 제한 보기</a></p>
                 <label><input type="checkbox" name="consent" required><span>개인정보 수집·이용에 동의해요. <b>필수</b></span></label>
-                <p>코코나라는 예약 관리와 연락을 위해 이름, 전화번호, 이용일, 차종·대수, 승선 예상 시각과 작성하신 요청사항을 Cloudflare에 보관하고 이용일 90일 후 삭제해요. 동의를 거부할 수 있으나 신청은 어려워요. <a href="/privacy/#booking-privacy" target="_blank" rel="noopener noreferrer">개인정보 안내</a></p>
+                <p>코코나라는 예약 관리와 연락을 위해 이름, 전화번호, 이용일, 차종·대수, 승선 예상 시각, 작성하신 요청사항과 로그인한 경우 내부 회원 번호를 Cloudflare에 보관하고 이용일 90일 후 삭제해요. 동의를 거부할 수 있으나 신청은 어려워요. <a href="/privacy/#booking-privacy" target="_blank" rel="noopener noreferrer">개인정보 안내</a></p>
               </div>
             </fieldset>
             <p id="request-error" role="alert" tabindex="-1" hidden></p>
