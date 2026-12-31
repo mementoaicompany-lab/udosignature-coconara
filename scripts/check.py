@@ -35,6 +35,10 @@ for route,m in meta.items():
    member=f'href="https://account.udosignature.com/?returnTo={destination}"'
    check(local.count(member)==1,route+': missing or invalid account link '+fragment)
    local=local.replace(member,'')
+   if not fragment:
+    orders=f'href="https://account.udosignature.com/orders/?returnTo={destination}"'
+    check(local.count(orders)==1, route+': missing or invalid history link')
+    local=local.replace(orders,'')
  if route=='privacy/':
   account_notice='href="https://account.udosignature.com/privacy/"'
   check(local.count(account_notice)==1,'Member privacy notice')

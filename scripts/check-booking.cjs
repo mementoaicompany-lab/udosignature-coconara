@@ -179,7 +179,8 @@ async function run(){
   assert.equal(q('#review-regular').textContent,'140,000원');
   assert.equal(q('#review-saving').textContent,'−40,000원');
   assert.equal(q('#review-amount').textContent,'100,000원');
-  assert.equal(q('#review-terms').getAttribute('href'),'#driver-check');
+  assert.equal(d.querySelector('#review-terms'), null);
+  assert.equal(review.querySelector('a[href="#driver-check"]'), null);
   assert.equal(w.localStorage.getItem(key),null);
   click('#booking-review .sheet-close');
   assert.ok(!review.open);

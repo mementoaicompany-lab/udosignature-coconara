@@ -302,7 +302,6 @@
       payConsent.required = paying;
       if (!paying) payConsent.checked = false;
       send.disabled = fields.disabled = form.hidden || sending || !review.open;
-      el('review-terms').hidden = !form.hidden;
       el('review-add').hidden = preview || !basket;
       send.textContent = paying ? (sending ? '결제 준비 중…' : api.money(plan.estimated)+' 결제하기') :
         sending ? '신청 중…' : '예약 신청';
@@ -785,14 +784,6 @@
       review.scrollTop = 0;
     };
     review.querySelector('.sheet-close').onclick = closeReview;
-    el('review-terms').onclick = event => {
-      if (requests.busy()) {event.preventDefault();return;}
-      closeReview();
-      if (desk) {
-        event.preventDefault();
-        el('driver-check').focus();
-      }
-    };
     review.addEventListener('click',event => {
       if (event.target !== review) return;
       const rect = review.getBoundingClientRect();

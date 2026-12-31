@@ -160,7 +160,7 @@
 
 /* The selected vehicle follows the date. On narrow screens the day pass
    lists the return rule under the calendar without separating the inputs. */
-.ride-rules a,#review-terms {
+.ride-rules a {
   color:var(--jam);display:inline-flex;align-items:center;gap:5px;font-size:15px;
   font-weight:800;text-decoration:none;min-height:44px
 }
@@ -206,7 +206,6 @@
 #review-note p,#review-payment p {margin-top:3px;color:inherit}
 #review-cars {font-weight:800}
 #review-discount {color:var(--jam);margin-top:4px}
-#review-terms {margin:6px 0 10px}
 #review-add {width:100%;min-height:52px;justify-content:center;background:var(--jam);color:white;border-radius:15px;box-shadow:none}
 #booking-review .booking-final strong {font-size:29px}
 .ride-rules,.ride-changes {margin-top:clamp(28px,3vw,44px);scroll-margin-top:12px;line-height:1.68}
@@ -483,7 +482,6 @@
 #booking-review .sheet-body {padding-bottom:max(var(--inset),env(safe-area-inset-bottom))}
 #booking-review .booking-receipt {margin-top:12px;padding-top:12px}
 #booking-review .booking-final {margin-bottom:6px}
-#booking-review #review-terms {margin:2px 0}
 #booking-review #review-add {margin-top:10px;background:var(--petal);color:var(--jam);min-height:46px}
 #booking-review #review-add:hover {background:#f9dbe5}
 #booking-request {border-top:1px solid var(--line);margin-top:10px;padding-top:16px}

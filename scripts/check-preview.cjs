@@ -55,7 +55,9 @@ async function run() {
   assert.equal(saved(),raw);
   assert.equal(w.location.hash,hash);
   await assert.rejects(tool.execute({day:'2027-01-21',quantities:{fami:1}}));
-  click('#review-terms');
+  assert.equal(d.querySelector('#review-terms'), null);
+  click('#booking-review .sheet-close');
+  assert.ok(!q('#booking-review').open);
   assert.equal(w.location.hash,hash);
   route(w,'#desk-preview=2027-01-22,0,0,0');
   assert.ok(q('#booking-reserve').disabled);
