@@ -175,7 +175,7 @@
         const link=node('a','요금·예약 가능 여부 확인','basket-continue');
         link.setAttribute('aria-label',description+' 요금·예약 가능 여부 확인');
         // Use the existing quote fields only. Ferry time stays out of the link.
-        link.href='/reservation/'+new URL(q.link).hash.replace('#fleet~','#cart~');
+        link.href=reservationPath()+new URL(q.link).hash.replace('#fleet~','#cart~');
         link.onclick=event=>{
           if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
           if(location.hash.startsWith('#desk-preview')){event.preventDefault();return;}
@@ -190,9 +190,13 @@
       }
       return li;
     }
+    function reservationPath(){
+      return document.documentElement.hasAttribute('data-guest') ? '/reservation/?guest=1' : '/reservation/';
+    }
     function render(){
       badge.textContent=String(rows.length);
       if(!basket.open)return;
+      more.href=reservationPath();
       let base=0, sale=0, pending=false;
       const items=rows.map((row,i)=>{
         const q=quote(row);

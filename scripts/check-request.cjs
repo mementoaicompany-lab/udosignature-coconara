@@ -6,7 +6,8 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 const docs = path.resolve(__dirname,'../docs');
-const store = 'http://localhost:8331';
+// Use the canonical origin for account.js's storefront check. Every request is intercepted below.
+const store = 'https://coconara.udosignature.com';
 const desk = 'https://ops.udosignature.com/desk/';
 const shot = process.env.SHOTS;
 const date = '2027-02-14';
@@ -16,7 +17,7 @@ const valid = {coco:false,fami:true,open:true};
 const posted = [], errors = [], looked = [];
 const headers = {'access-control-allow-origin':store, 'access-control-allow-methods':'GET, POST, OPTIONS',
   'access-control-allow-credentials':'true','access-control-allow-headers':'content-type, authorization'};
-let network = 'ready', result = 'ok';
+let network = 'ready', result = 'ok', guest = false, signedIn = true, profileReads = 0;
 async function run() {
   const browser = await chromium.launch({channel:'chrome',headless:true});
   try {
@@ -32,7 +33,16 @@ async function run() {
         const file=path.resolve(docs,'.'+url.pathname+(url.pathname.endsWith('/')?'index.html':''));
         if(file.startsWith(docs+path.sep)&&fs.existsSync(file))return r.fulfill({path:file});
       }
+      if(url.href==='https://account.udosignature.com/api/session')return json({authenticated:signedIn});
+      if(url.href==='https://account.udosignature.com/api/booking-profile'){
+        if(req.method()==='OPTIONS')return r.fulfill({status:204,headers});
+        if(req.method()!=='POST'||req.postData()!==JSON.stringify({consent:true})||req.headers().referer)
+          errors.push('Unexpected profile request');
+        profileReads++;
+        return json({profile:{name:'신청예시',phone:'010-0000-1234'}});
+      }
       if(url.href==='https://account.udosignature.com/api/checkout'){
+        if(guest)errors.push('Guest requested a grant');
         if(req.method()==='OPTIONS') return r.fulfill({status:204,headers});
         const body=req.postDataJSON();
         if(Object.keys(body).join(',')!=='request'||!/^[-a-f0-9]{36}$/.test(body.request))
@@ -53,7 +63,7 @@ async function run() {
         if(req.method()==='POST'&&url.href===desk+'booking') {
           const data=req.postDataJSON();
           posted.push(data);
-          if(req.headers().authorization!=='Bearer '+'b'.repeat(64)) errors.push('Missing member grant');
+          if(req.headers().authorization!==(guest?undefined:'Bearer '+'b'.repeat(64))) errors.push('Member grant mismatch');
           if(req.headers().cookie || req.headers().referer ||
             req.headers()['content-type']!=='application/json')errors.push('Request privacy or content type');
           if(result==='paused')return json({paused:true,error:'온라인 예약 신청을 잠시 중단했어요.'},409);
@@ -186,6 +196,18 @@ async function run() {
     assert.equal(await text('#review-ferry'),'10:00쯤');
     assert.equal(await text('#review-cars'),'파미 1대 · 오픈카 2대');
     assert(!p.url().includes('10:00'));
+    await show('#request-fill');
+    assert.equal(profileReads,0);
+    await click('#request-fill');
+    await p.waitForFunction(()=>document.querySelector('[name=phone]').value==='010-0000-1234');
+    assert.equal(profileReads,1);
+    assert.equal(await loc(field('name')).inputValue(),'신청예시');
+    await noContacts();
+    await click('#request-guest');
+    await hide('#request-fill');
+    assert.equal(await loc(field('name')).inputValue(),'');
+    assert.equal(await loc(field('phone')).inputValue(),'');
+    await click('#request-member');
     for (const w of [320,390,768,1512]){
       await width(w);
       await loc('#booking-review').evaluate(e=>{e.scrollTop=0;});
@@ -269,6 +291,33 @@ async function run() {
     await chosen();
     assert.equal(await loc(submit).isDisabled(),true);
     assert.equal(posted.length,5);
+    guest=true;
+    await p.goto(store+'/faq/?guest=1#basket');
+    await show('#rental-basket [data-guest-note]');
+    assert.equal(await loc('#basket-more').getAttribute('href'),'/reservation/?guest=1');
+    const viaCart=await loc('.basket-continue').first().getAttribute('href');
+    assert(viaCart.startsWith('/reservation/?guest=1#cart~'));
+    await p.goto(store+viaCart);
+    await show('#request-method');
+    assert.equal(new URL(p.url()).search,'?guest=1');
+    assert.equal(await loc('#request-guest').getAttribute('aria-pressed'),'true');
+    assert.equal(await loc('#request-fill').isVisible(),false);
+    await fill();
+    await click(submit);
+    await show('#request-receipt');
+    assert.equal(posted.length,6);
+    signedIn=false;
+    // Fresh visitor on the ordinary reservation URL, without a login redirect.
+    await p.goto(store+'/reservation/#fleet~2027-04-10~1~0~0');
+    await chosen();
+    await show('#request-guest-note');
+    await hide('#request-method');
+    await hide('#request-fill');
+    await fill();
+    await click(submit);
+    await show('#request-receipt');
+    assert.equal(posted.length,7);
+    assert.equal(profileReads,1);
     assert.deepEqual(errors,[]);
     console.log('Mock reservation OK · no external requests, 320–1512px, pause/reopen, consent, preview, cart, KST, sold-out, retry, 409, 200, 201');
   } finally {

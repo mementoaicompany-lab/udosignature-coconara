@@ -491,6 +491,12 @@
 #booking-request legend {font-size:19px;font-weight:800;padding:0}
 #booking-request label {display:block;font-size:15px;line-height:1.45;font-weight:700;margin-top:12px}
 #booking-request label small {font-size:13px;font-weight:500;color:var(--quiet)}
+#request-method:not([hidden]) {display:flex;gap:4px;padding:4px;background:#f5f1f4;border-radius:12px;margin-top:12px}
+#request-method button {flex:1;border-radius:9px;min-height:44px;font-size:15px;font-weight:700;color:var(--quiet)}
+#request-method button[aria-pressed=true] {background:white;box-shadow:0 1px 4px #4121331a;color:var(--jam)}
+#request-guest-note,#request-profile {margin-top:10px;color:var(--quiet);font-size:14px;line-height:1.5}
+#request-fill {color:var(--jam);font-weight:700;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+#request-profile-status:not(:empty) {margin-top:6px;color:var(--plum);font-weight:700}
 .request-fields {display:grid;grid-template-columns:1fr 1.3fr;gap:12px}
 #booking-request :is(input:not([type=checkbox]),textarea) {
   display:block;width:100%;min-height:46px;font:inherit;font-weight:500;font-size:16px;

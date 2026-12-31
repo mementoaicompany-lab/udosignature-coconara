@@ -4,6 +4,7 @@
       <h1 id="booking-title">차량 예약</h1>
       {{ACCOUNT#selection}}
     </div>
+    <p class="guest-note" data-guest-note hidden>비회원으로 이용 중이에요. 예약 신청 시 이름과 전화번호를 직접 입력해 주세요.</p>
     <div id="booking-paused" class="booking-availability" data-blocked hidden>
       <p role="status"><strong>온라인 예약 신청을 잠시 중단했어요.</strong> 요금 확인과 장바구니는 계속 이용할 수 있어요.</p>
       <button type="button">다시 확인</button>
@@ -163,6 +164,16 @@
           <form id="booking-request" method="dialog" autocomplete="off" hidden>
             <fieldset disabled>
               <legend>신청자 정보</legend>
+              <div id="request-method" role="group" aria-label="예약 방식" hidden>
+                <button id="request-member" type="button" aria-pressed="false">회원 예약</button>
+                <button id="request-guest" type="button" aria-pressed="true">비회원 예약</button>
+              </div>
+              <p id="request-guest-note">비회원 예약은 이름과 전화번호를 직접 입력해 주세요. 계정에 연결되지 않아요.</p>
+              <div id="request-profile" hidden>
+                <button id="request-fill" type="button" aria-describedby="request-profile-note">회원 이름·전화번호 불러오기</button>
+                <p id="request-profile-note">누르면 공통 계정의 이름과 전화번호를 이번 예약에 불러오는 데 동의해요. 직접 입력하거나 수정해도 돼요.</p>
+                <p id="request-profile-status" role="status"></p>
+              </div>
               <div class="request-fields">
                 <label>신청자명
                   <input name="name" type="text" placeholder="이름 전체" required minlength="2" maxlength="40" autocomplete="off" spellcheck="false">
@@ -178,7 +189,7 @@
                 <label><input type="checkbox" name="driving" required><span>운전자 면허와 탑승 조건을 확인했어요. <b>필수</b></span></label>
                 <p>차량마다 만 21~64세 운전자 1명이 2종 보통 이상 면허증을 지참해야 해요. <a href="#ride-rules">탑승 제한 보기</a></p>
                 <label><input type="checkbox" name="consent" required><span>개인정보 수집·이용에 동의해요. <b>필수</b></span></label>
-                <p>코코나라는 예약 관리와 연락을 위해 이름, 전화번호, 이용일, 차종·대수, 승선 예상 시각, 작성하신 요청사항과 로그인한 경우 내부 회원 번호를 Cloudflare에 보관하고 이용일 90일 후 삭제해요. 동의를 거부할 수 있으나 신청은 어려워요. <a href="/privacy/#booking-privacy" target="_blank" rel="noopener noreferrer">개인정보 안내</a></p>
+                <p>코코나라는 예약 관리와 연락을 위해 이름, 전화번호, 이용일, 차종·대수, 승선 예상 시각, 작성하신 요청사항을 신청 시 Cloudflare에 보관하고 이용일 90일 후 삭제해요. 회원 예약만 내부 회원 번호를 함께 보관해요. 동의를 거부할 수 있으나 신청은 어려워요. <a href="/privacy/#booking-privacy" target="_blank" rel="noopener noreferrer">개인정보 안내</a></p>
               </div>
             </fieldset>
             <p id="request-error" role="alert" tabindex="-1" hidden></p>

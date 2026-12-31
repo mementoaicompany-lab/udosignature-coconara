@@ -157,6 +157,89 @@
     const tripKey = trip => trip.link+'|'+trip.ferryTime;
     const eligible = day => api.validDay(day) && day <= dateAt(api.kstDate(),365);
     const options = {credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'};
+    const profileButton = el('request-fill'), profileStatus = el('request-profile-status');
+    const copied = new Set();
+    let profileRequest, member = false, choice;
+    function resetProfile() {
+      profileRequest?.abort();
+      profileRequest = null;
+      profileButton.disabled = false;
+      profileStatus.textContent = '';
+      for (const input of copied) input.value = '';
+      copied.clear();
+    }
+    function syncAccount() {
+      if (sending) return;
+      const signedIn = document.documentElement.hasAttribute('data-member');
+      const guest = choice === 'guest' || (!choice && document.documentElement.hasAttribute('data-guest'));
+      const next = signedIn && !guest;
+      if (member !== next) {
+        resetProfile();
+        form.elements.consent.checked = false;
+        error.hidden = true;
+      }
+      member = next;
+      el('request-method').hidden = !signedIn;
+      el('request-guest').setAttribute('aria-pressed',String(!member));
+      el('request-member').setAttribute('aria-pressed',String(member));
+      el('request-profile').hidden = !member;
+      el('request-guest-note').hidden = member;
+    }
+    window.addEventListener('udo:account',syncAccount,api.events);
+    el('request-guest').onclick = () => { choice = 'guest'; syncAccount(); };
+    el('request-member').onclick = () => { choice = 'member'; syncAccount(); };
+    syncAccount();
+    profileButton.onclick = async () => {
+      if (!member || profileRequest || !review.open || fields.disabled || !available()) return;
+      const inputs = [form.elements.name,form.elements.phone];
+      if (inputs.every(input=>input.value.trim())) {
+        profileStatus.textContent = '이미 입력한 내용은 그대로 두었어요. 불러올 항목을 비우고 다시 눌러 주세요.';
+        return;
+      }
+      const controller = profileRequest = new AbortController();
+      const timeout = setTimeout(()=>controller.abort(),8000);
+      profileButton.disabled = true;
+      profileStatus.textContent = '회원 정보를 불러오고 있어요.';
+      try {
+        const response = await fetch('https://account.udosignature.com/api/booking-profile',{
+          ...options,method:'POST',credentials:'include',signal:controller.signal,
+          headers:{'Content-Type':'application/json'},body:JSON.stringify({consent:true})
+        });
+        if (profileRequest !== controller) return;
+        if (response.status === 401) {
+          profileStatus.textContent = '로그인이 만료됐어요. 비회원 예약을 선택하거나 다시 로그인해 주세요.';
+          return;
+        }
+        if (!response.ok) throw Error();
+        const {profile} = await response.json();
+        if (profileRequest !== controller || controller.signal.aborted || !review.open ||
+            !form.isConnected || fields.disabled || !member || !available()) return;
+        if (!profile) {
+          profileStatus.textContent = '저장된 예약 정보가 없어요. 이름과 전화번호를 직접 입력해 주세요.';
+          return;
+        }
+        if (!inputs.every(input=>typeof profile[input.name] === 'string')) throw Error();
+        for (const input of inputs) {
+          // Keep any edits made before or during the lookup.
+          if (input.value.trim()) continue;
+          input.value = profile[input.name];
+          input.removeAttribute('aria-invalid');
+          input.removeAttribute('aria-describedby');
+          copied.add(input);
+        }
+        error.hidden = true;
+        profileStatus.textContent = '빈칸에 회원 정보를 채웠어요. 신청 전에 확인해 주세요.';
+      } catch {
+        if (profileRequest === controller)
+          profileStatus.textContent = '불러오지 못했어요. 직접 입력하거나 다시 시도해 주세요.';
+      } finally {
+        clearTimeout(timeout);
+        if (profileRequest === controller) {
+          profileRequest = null;
+          profileButton.disabled = false;
+        }
+      }
+    };
     function soldOut() {
       return plan?.vehicles.filter(v => snapshot?.available[v.id] === false) || [];
     }
@@ -207,6 +290,7 @@
       review.setAttribute('aria-describedby', preview ? 'desk-review-note' :
         submitted ? 'request-receipt' : blocked ? 'review-availability' : 'review-note');
       form.hidden = blocked || submitted;
+      if (form.hidden) resetProfile();
       send.disabled = fields.disabled = form.hidden || sending || !review.open;
       el('review-terms').hidden = !form.hidden;
       el('review-add').hidden = preview || !basket;
@@ -247,6 +331,7 @@
       if (!document.hidden && paused && !sending && !isPreview() && selectedDay && state !== 'loading') refresh();
     },api.events);
     function clear() {
+      resetProfile();
       form.reset();
       for (const item of fields.elements) {
         item.removeAttribute('aria-invalid');
@@ -289,6 +374,9 @@
       refresh();
     }
     form.oninput = event => {
+      // A delayed session check must not attach an in-progress guest request.
+      if (!member) choice = 'guest';
+      copied.delete(event.target);
       event.target.removeAttribute('aria-invalid');
       event.target.removeAttribute('aria-describedby');
       error.hidden = true;
@@ -296,6 +384,7 @@
     // Do not submit on implicit Enter, link navigation, or an SDK action.
     form.onsubmit = event => event.preventDefault();
     send.onclick = async () => {
+      if (profileRequest) return warn('회원 정보를 불러온 뒤 신청해 주세요.');
       if (sending || submitted || !review.open || form.hidden || !available() ||
           !api.validBoarding(plan.ferryTime) || !form.isConnected) return;
       const f = form.elements;
@@ -322,15 +411,16 @@
         // A one-time grant binds this request to the active account. Customer
         // form fields never go to the account service, cookies never go to the desk.
         const headers = {'Content-Type':'application/json'};
-        const auth = await fetch('https://account.udosignature.com/api/checkout',{
-          ...options,credentials:'include',signal:controller.signal,method:'POST',headers,
-          body:JSON.stringify({request:payload.token})
-        });
-        if (!auth.ok) throw Error();
-        const account = await auth.json();
-        if (account.authenticated === true && /^[a-f0-9]{64}$/.test(account.grant))
+        if (member) {
+          const auth = await fetch('https://account.udosignature.com/api/checkout',{
+            ...options,credentials:'include',signal:controller.signal,method:'POST',headers,
+            body:JSON.stringify({request:payload.token})
+          });
+          const account = auth.ok && await auth.json();
+          if (account.authenticated !== true || !/^[a-f0-9]{64}$/.test(account.grant))
+            return warn('로그인 상태를 확인할 수 없어요. 비회원 예약을 선택하거나 다시 로그인해 주세요.');
           headers.Authorization = 'Bearer '+account.grant;
-        else if (account.authenticated !== false) throw Error();
+        }
         if (!review.isConnected || !review.open || isPreview() || controller.signal.aborted) return;
         const response = await fetch(endpoint+'booking',{
           ...options,signal:controller.signal,method:'POST',headers,
@@ -365,7 +455,7 @@
       } finally {
         clearTimeout(timeout);
         sending = false;
-        if (review.isConnected) display();
+        if (review.isConnected) { syncAccount(); display(); }
       }
     };
     review.addEventListener('cancel',event=>{if(sending) event.preventDefault();});
@@ -619,7 +709,8 @@
     function choosePlan(plan) {
       if (isPreview() || requests.busy()) return;
       shared = false;
-      history.replaceState(history.state,'',location.pathname);
+      const guest = document.documentElement.hasAttribute('data-guest') || new URLSearchParams(location.search).get('guest') === '1';
+      history.replaceState(history.state,'',location.pathname + (guest ? '?guest=1' : ''));
       day = plan.day;
       fill(plan.quantities);
       boarding.field.querySelector('select').value = plan.ferryTime || '';

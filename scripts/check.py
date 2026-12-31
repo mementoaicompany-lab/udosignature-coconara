@@ -244,10 +244,12 @@ for f in (D/'assets').glob('*.js'):
    check(not re.search(r'fetch\(|XMLHttpRequest|sendBeacon|WebSocket', text),'No basket network writes')
    continue
   if token=="method:'POST'" and f.name=='booking.js':
-   check(music.count(token)==2 and music.count("await fetch(")==3 and
+   check(music.count(token)==3 and music.count("await fetch(")==4 and
+         "https://account.udosignature.com/api/booking-profile" in music and
+         "profileButton.onclick = async" in music and "JSON.stringify({consent:true})" in music and
          "https://account.udosignature.com/api/checkout" in music and "JSON.stringify({request:payload.token})" in music and
          all(item in music for item in ("https://ops.udosignature.com/desk/", "endpoint+'availability?day='", "endpoint+'booking'", "credentials:'omit'", "send.onclick = async", "window.crypto.randomUUID()", "JSON.stringify(payload)")),
-         'Only day lookup and explicit booking request')
+         'Only day lookup, opt-in profile load and explicit booking request')
    check(not re.search(r'localStorage|sessionStorage|sendBeacon|WebSocket|XMLHttpRequest|requestSubmit|\.submit\s*\(',music),'No booking persistence or other submissions')
    continue
   if token=="method:'POST'" and f.name=='reviews.js':
