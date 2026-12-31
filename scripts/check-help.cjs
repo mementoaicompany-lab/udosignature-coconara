@@ -63,6 +63,10 @@ try {
     assert.equal(q('#answer-title'),d.activeElement);
     assert.equal(q('#answer-title').textContent,summary.textContent);
     assert.equal(select('#answer-copy p').map(p=>p.textContent).join('\n'),q(selector+' p').textContent);
+    if(id==='refund'){
+      assert.equal(q('.answer-action').getAttribute('href'),'/refund/');
+      assert.equal(select('#answer-copy p').length,3);
+    }
     if(id==='reviews')assert.equal(q('.answer-action').getAttribute('href'),'/reviews/');
     const related=q('.help-more button span').textContent;
     click('.help-more button');
@@ -78,7 +82,7 @@ try {
   for (const [query, expected] of Object.entries({
     '현장결제':'onsite','시간애매':'time','시간변경':'late','보증':'deposit','면허증 분실':'missing',
     '리뷰 쓰기':'reviews', '우도 전기차 3인승':'three', '세 명':'three', '4인 가족':'four', '천진항에 내렸어요':'wrong-port',
-    '면허증':'license', '예약취소':'refund', '비가 와요':'rain', '강아지':'pet', '반납':'return',
+    '면허증':'license', '예약취소':'refund','위약금':'refund','노쇼':'refund','청약철회':'refund', '비가 와요':'rain', '강아지':'pet', '반납':'return',
     '당일 예약':'today', '짐 보관':'luggage', '가격':'price', '쿠폰':'benefits', '오늘 남은 차량':'today',
     '차량 비교':'models', '늦으면 어떻게 하나요':'late', '네이버로 예약할 수 있나요?':'preview'
   })) {

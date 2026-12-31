@@ -346,6 +346,8 @@ async function run() {
       assert.equal(await text(submit),'90,000원 결제하기');
       assert.match(await text('#review-payment'),/가상계좌.*입금/);
       assert.match(await text('#request-payment'),/토스페이먼츠/);
+      assert.match(await text('#refund-deadline'),/2027년 2월 13일 .*밤 11시 59분/);
+      assert.equal(await loc(field('refundConsent')).isChecked(),false);
       for(const w of [320,390,768,1512]) {
         await width(w);
         if(w===390||w===1512)await snap('checkout-'+w+'-'+member);
@@ -354,6 +356,10 @@ async function run() {
       const initial=posted.length;
       await fill();
       await click(submit);
+      assert.match(await text(error),/당일 취소와 환불/);
+      assert.equal(posted.length,initial);
+      await loc(field('refundConsent')).check();
+      await click(submit);
       assert.match(await text(error),/전액 결제/);
       assert.equal(posted.length,initial);
       await loc(field('payConsent')).check();
@@ -361,9 +367,11 @@ async function run() {
       await snap('checkout-mobile-end');
       if(member) {
         await click('#request-guest');
+        assert.equal(await loc(field('refundConsent')).isChecked(),false);
         assert.equal(await loc(field('payConsent')).isChecked(),false);
         await click('#request-member');
         await fill();
+        await loc(field('refundConsent')).check();
         await loc(field('payConsent')).check();
       }
       if(!member) {
@@ -390,8 +398,10 @@ async function run() {
         await show('#review-payment');
         await show(error);
         assert.match(await text(error),/기한/);
+        assert.equal(await loc(field('refundConsent')).isChecked(),false);
         assert.equal(await loc(field('payConsent')).isChecked(),false);
         assert.deepEqual(posted.at(-1),posted[initial]);
+        await loc(field('refundConsent')).check();
         await loc(field('payConsent')).check();
       }
       result={code:member?201:200,body:charge};
@@ -399,7 +409,7 @@ async function run() {
       await Promise.all([p.waitForURL(checkoutUrl),loc(submit).evaluate(b=>{b.click();b.click();})]);
       assert.equal(posted.length,count+1);
       if(!member)assert.notEqual(posted.at(-1).token,posted[initial].token);
-      assert.deepEqual(posted.at(-1),{...payload,payment:'toss',amount:90000,token:posted.at(-1).token});
+      assert.deepEqual(posted.at(-1),{...payload,payment:'toss',refundPolicy:'coco-20270101-v1',amount:90000,token:posted.at(-1).token});
       assert.equal(p.url(),checkoutUrl);
       await p.goBack();
       await hide('#booking-review');
@@ -410,6 +420,22 @@ async function run() {
       await noContacts();
       assert(!await p.evaluate(()=>JSON.stringify([sessionStorage,localStorage,history.state]).includes('a'.repeat(64))));
     }
+    // Crossing midnight invalidates the previous full-refund notice before any POST.
+    const countBeforeMidnight = posted.length;
+    await p.clock.setFixedTime(new Date('2027-02-13T14:59:00Z'));
+    await p.goto(store+'/reservation/?test=midnight'+fleet);
+    await chosen();
+    await show('#review-payment');
+    await fill();
+    await loc(field('refundConsent')).check();
+    await loc(field('payConsent')).check();
+    await p.clock.setFixedTime(new Date('2027-02-13T15:00:00Z'));
+    await click(submit);
+    await show(error);
+    assert.match(await text('#refund-deadline'),/오늘 이용/);
+    assert.equal(await loc(field('refundConsent')).isChecked(),false);
+    assert.equal(await loc(field('payConsent')).isChecked(),false);
+    assert.equal(posted.length,countBeforeMidnight);
     assert.deepEqual(visits,[pay,pay]);
     assert.deepEqual(errors,[]);
     console.log('Mock reservation OK · no external requests, 320–1512px, pause/reopen, consent, preview, cart, KST, sold-out, retry, 409, 200, 201, member/guest payment handoff, amount and URL checks');

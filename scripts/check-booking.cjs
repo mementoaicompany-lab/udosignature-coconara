@@ -94,11 +94,13 @@ async function run(){
   assert.equal(d.querySelectorAll('.ride-rules .vehicle-limits').length,0);
   assert.equal(d.querySelector('.booking-hints, .booking-alert > a'),null);
   assert.ok(q('#driver-check').textContent.includes('2종 보통'));
-  assert.equal(d.querySelector('#return-time, [data-ferry], [data-ferry-return], .return-day, #cancellation a'),null);
+  assert.equal(d.querySelector('#return-time, [data-ferry], [data-ferry-return], .return-day'),null);
+  assert.ok(q('#cancellation a[href="/refund/"]'));
+  assert.match(q('#cancellation').textContent,/법정 청약철회에는 위약금이 없어요/);
   const dialog = q('#limit-dialog');
   assert.equal(d.querySelectorAll('#limit-dialog li').length,5);
   assert.ok(dialog.textContent.includes('동승자와 해외 면허'));
-  assert.ok(dialog.textContent.includes('환불받을 수 없어요'));
+  assert.ok(dialog.textContent.includes('전액 환불이 제한될 수 있어요'));
   const limits = q('.check-limits');
   assert.equal(d.querySelectorAll('a[href="#ride-rules"]').length,2);
   assert.equal(limits.getAttribute('href'),'#ride-rules');
@@ -119,7 +121,7 @@ async function run(){
   ]);
   assert.deepEqual(refunds,[
     ['이용 전날까지 취소','전액 환불'],
-    ['당일 취소·미방문','환불 불가'],
+    ['당일 취소·미방문','환불 제한 가능'],
     ['배 결항·매장 운행 중단','당일도 전액 환불']
   ]);
   assert.ok(q('#booking-prev').disabled);

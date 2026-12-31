@@ -85,3 +85,34 @@ body:is([data-page="customer-guide/"],[data-page="location/"],[data-page="refund
   .refund-grid>div { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px 12px }
   .refund-grid strong { margin:0; font-size:22px }
 }
+
+/* Use the same status colours as the reservation summary. */
+[data-page="refund/"] .refund-grid {gap:12px}
+[data-page="refund/"] .refund-grid>div {border:0;background:#dcf5f0;color:#165859}
+[data-page="refund/"] .refund-grid>div:nth-child(2) {background:#ffe7ec;color:#982749}
+[data-page="refund/"] .refund-grid>div:last-child {background:#fff1c6;color:#714412}
+[data-page="refund/"] .refund-grid>div strong {color:inherit}
+#refund a[href^="tel:"] {white-space:nowrap}
+.refund-exceptions {padding:0 0 0 1.22em;margin:16px 0}
+.refund-exceptions li+li {margin-top:12px}
+.refund-exceptions span,.refund-edition {color:var(--quiet);font-size:14px}
+.refund-exceptions span {display:block;margin-top:2px}
+.refund-edition {border-top:1px solid var(--line);margin-top:36px;padding-top:18px}
+.change-guide p {color:var(--quiet);text-wrap:pretty}
+.change-guide p strong,.change-guide p a,.refund-law a {color:var(--ink);font-weight:800}
+.change-guide .refund-sample {background:var(--blush);padding:12px 16px;border-radius:12px;color:var(--ink);font-weight:800}
+.refund-contacts {display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+#refund .refund-contacts a {margin:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;background:#fee500;color:#281f1b;font-size:16px;font-weight:800;text-decoration:none;border-radius:24px}
+#refund .refund-contacts a+a {background:#e0f6eb;color:#135839}
+.refund-law {margin-top:20px;border-block:1px solid var(--line);font-size:16px}
+.refund-law summary {padding:14px 0;color:var(--teal);font-weight:800}
+.refund-law ul {padding-left:1.2em;margin:16px 0}
+.refund-law li+li {margin-top:6px}
+@media(max-width:520px) {
+  .refund-contacts a {width:100%}
+  .refund-grid span {font-size:15px}
+  .refund-grid strong {font-size:clamp(18px,5vw,22px)}
+  .refund-grid>div {padding:14px 12px}
+  .change-guide {gap:16px;padding-top:26px;margin-top:26px}
+  .change-guide p {font-size:16px}
+}

@@ -142,7 +142,25 @@
     const form = el('booking-request'), fields = form.querySelector('fieldset');
     const review = el('booking-review'), close = review.querySelector('.sheet-close');
     const send = el('request-send'), error = el('request-error');
-    const payment = el('request-payment'), payConsent = form.elements.payConsent;
+    const payment = el('request-payment');
+    const {payConsent,refundConsent} = form.elements;
+    function setPaymentTerms(paying) {
+      payment.hidden = !paying;
+      for (const field of [refundConsent,payConsent]) {
+        field.disabled = !paying;
+        field.required = paying;
+        if (!paying) field.checked = false;
+      }
+      if (!paying) return;
+      const sameDay = plan.day === api.kstDate();
+      const cutoff = el('refund-deadline');
+      const message = sameDay ? '오늘 이용하는 예약은 지금부터 당일 취소 기준이 적용돼요.' :
+        api.label(dateAt(plan.day,-1)) + ' 밤 11시 59분까지 취소 시 전액 환불 (한국 시간)';
+      if (cutoff.textContent !== message) {
+        cutoff.textContent = message;
+        refundConsent.checked = payConsent.checked = false;
+      }
+    }
     const fleetNotice = el('booking-availability'), reviewNotice = el('review-availability');
     const notices = [fleetNotice,reviewNotice];
     const receipt = el('request-receipt');
@@ -177,7 +195,7 @@
       if (member !== next) {
         resetProfile();
         form.elements.consent.checked = false;
-        payConsent.checked = false;
+        refundConsent.checked = payConsent.checked = false;
         error.hidden = true;
       }
       member = next;
@@ -298,9 +316,7 @@
         submitted ? 'request-receipt' : blocked ? 'review-availability' : paying ? 'review-payment' : 'review-note');
       form.hidden = blocked || submitted;
       if (form.hidden) resetProfile();
-      payment.hidden = payConsent.disabled = !paying;
-      payConsent.required = paying;
-      if (!paying) payConsent.checked = false;
+      setPaymentTerms(paying);
       send.disabled = fields.disabled = form.hidden || sending || !review.open;
       el('review-add').hidden = preview || !basket;
       send.textContent = paying ? (sending ? '결제 준비 중…' : api.money(plan.estimated)+' 결제하기') :
@@ -411,7 +427,10 @@
       const paying = snapshot.payment === 'toss';
       if (paying) {
         if (window.self !== window.top) return warn('코코나라 홈페이지에서 직접 결제해 주세요.');
-        if (!payConsent.checked) return warn('취소·환불 기준을 확인하고 전액 결제에 동의해 주세요.',payConsent);
+        // Recheck the KST cutoff if the customer kept this sheet open overnight.
+        setPaymentTerms(true);
+        if (!refundConsent.checked) return warn('당일 취소와 환불 기준을 먼저 확인해 주세요.',refundConsent);
+        if (!payConsent.checked) return warn('대여료 전액 결제에 동의해 주세요.',payConsent);
         if (!Number.isSafeInteger(trip.estimated) || trip.estimated <= 0 ||
             el('review-amount').textContent !== api.money(trip.estimated))
           return warn('결제 금액을 확인할 수 없어요. 창을 닫고 요금을 다시 확인해 주세요.');
@@ -424,6 +443,7 @@
       };
       if (paying) {
         payload.payment = 'toss';
+        payload.refundPolicy = refundConsent.value;
         payload.amount = trip.estimated;
       }
       sending = true;

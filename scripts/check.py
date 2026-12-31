@@ -191,7 +191,13 @@ check(booking.count('href="#ride-rules"')==2 and 'id="ride-limits"' in booking a
 booking_links=main_links(booking)
 for shortcut in ('#return-time','#cancellation'):
  check(shortcut not in booking_links,'Removed reservation shortcut: '+shortcut)
-check('당일 취소·미방문' in booking and '환불 불가' in booking and '배 결항·매장 운행 중단' in booking and '당일도 전액 환불' in booking, 'Rental terms')
+check('당일 취소·미방문' in booking and '환불 제한 가능' in booking and '배 결항·매장 운행 중단' in booking and '당일도 전액 환불' in booking, 'Rental terms')
+refund=(D/'refund/index.html').read_text()
+for policy in (refund,booking,(D/'faq/index.html').read_text()):
+ check(all(v not in policy for v in ('환불 불가','환불이 불가','환불받을 수 없어요','시에만 환불','재배정이 불가능')), 'Outdated denial of refund')
+ check('당일 취소·미방문' in policy and '청약철회' in policy and '전액 환불' in policy,'Missing cancellation rights')
+check('name="refundConsent" value="coco-20270101-v1" disabled' in booking and 'id="refund-deadline"' in booking, 'Prepayment policy acknowledgement')
+check(all(item in refund for item in ('이용일 0시 전','3영업일','제17조','제18조','약관규제법','카카오톡으로 요청','네이버 톡톡으로 요청')), 'Cancellation methods and rules')
 for stale in ('class="booking-hints"','배시간 자세히 보기','변경·환불 문의','class="stop-route"','class="return-months"','id="languages"','id="safety"','장바구니에만 담은 일정','날짜나 차종을 바꾸려면','href="#reviews"'):
  check(stale not in booking,'Removed reservation detail: '+stale)
 location=(D/'location/index.html').read_text()
