@@ -388,12 +388,7 @@ html:has(#cinema[open]){overflow:hidden}
   .lesson-perk strong {margin-bottom:5px}
 }
 
-/* Give the opening film the first screen, keeping the island and its controls. */
-body[data-page="home"] .udo-panorama{height:clamp(102px,8vw,116px);padding-top:2px}
-body[data-page="home"] .udo-land{height:97%;width:auto}
-body[data-page="home"] .udo-words{transform:rotate(-3deg)}
-body[data-page="home"] .udo-title{font-size:clamp(30px,3vw,42px)}
-body[data-page="home"] .udo-words span{margin-top:4px;font-size:14px;padding:3px 9px}
+/* Opening film */
 .reel-intro,.coco-reel{width:min(90%,1160px);max-width:none}
 .reel-intro{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:clamp(12px,1vw,16px)}
 #reel-title{font:400 clamp(32px,3vw,46px)/1.15 var(--display);letter-spacing:-.034em;white-space:nowrap}
@@ -424,10 +419,6 @@ body[data-page="home"] .udo-words span{margin-top:4px;font-size:14px;padding:3px
 }
 .coco-reel video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;cursor:pointer}
 @media(max-width:690px){
- body[data-page="home"] .udo-panorama{height:92px}
- body[data-page="home"] .udo-title{font-size:clamp(23px,7vw,30px)}
- body[data-page="home"] .udo-land{left:69%;height:min(25vw,90px)}
- body[data-page="home"] .udo-words span{font-size:12px;padding:3px 6px}
  .reel-intro{padding-block:10px}
  #reel-title{font-size:clamp(18px,6vw,32px)}
  .reel-book{min-height:44px;font-size:14px;gap:4px;padding:9px 12px}
