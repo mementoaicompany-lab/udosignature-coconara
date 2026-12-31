@@ -1,5 +1,6 @@
 {
   "name": "코코나라",
+  "kakaoChannel": "https://pf.kakao.com/_xnYtSn",
   "project": "udosignature-coconara",
   "baseUrl": "https://coconara.udosignature.com/",
   "repository": "https://github.com/mementoaicompany-lab/udosignature-coconara",

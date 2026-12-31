@@ -184,14 +184,15 @@
       p.textContent = line;
       return p;
     }));
-    const [, href, label] = actions.find(([keys]) => keys.split(' ').includes(id)) || ['', '.help-talk', '네이버 톡톡 문의'];
+    const [, href, label] = actions.find(([keys]) => keys.split(' ').includes(id)) || ['', '.help-kakao', '카카오톡 1:1 상담'];
     const link = href.startsWith('.') ? find(href).cloneNode(false) : document.createElement('a');
     if (!href.startsWith('.')) link.href = href;
     link.className = 'answer-action';
     link.textContent = label;
     const links = find('.answer-links');
     links.replaceChildren(link);
-    if (href !== '.help-talk') links.append(find('.help-talk').cloneNode(true));
+    if (href !== '.help-kakao') links.append(find('.help-kakao').cloneNode(true));
+    links.append(find('.help-talk').cloneNode(true));
     const next = byId.get(relatedQuestions[id]);
     more.parentElement.hidden = !next;
     if (next) {

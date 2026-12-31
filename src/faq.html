@@ -26,13 +26,14 @@
       <div class="help-filters" role="group" aria-label="세부 주제" hidden></div>
       <p class="help-count sr-only" role="status" aria-atomic="true"></p>
       <div class="help-miss" hidden>
-        <p>찾는 질문이 없어요. 짧은 단어로 검색하거나 톡톡으로 문의해 주세요.</p>
+        <p>찾는 질문이 없어요. 짧은 단어로 검색하거나 아래에서 매장에 문의해 주세요.</p>
       </div>
       {{FAQ}}
       <button type="button" class="help-all" hidden>질문 전체 보기 [[icon:chevron-down]]</button>
     </div>
     <aside class="help-contact" aria-labelledby="help-more">
       <strong id="help-more">매장에 직접 물어보세요</strong>
+      <a class="help-kakao" {{CHAT}}>{{BUBBLE}} 카카오톡 1:1 상담 [[icon:arrow-up-right]]</a>
       <a class="help-talk" href="{{INQUIRY}}" target="_blank" rel="noopener noreferrer" data-event="inquiry_click">[[icon:message-circle]] 네이버 톡톡 문의 [[icon:arrow-up-right]]</a>
       <a class="help-call" href="tel:0507-1373-2359" data-event="inquiry_click">[[icon:phone]] 0507-1373-2359</a>
     </aside>

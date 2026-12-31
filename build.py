@@ -3,6 +3,7 @@ from pathlib import Path
 from blog_feed import blog_feed
 from island_family import account_links, family
 from symbols import symbols
+from kakao import with_kakao
 from visitor_widget import widget
 import json,html,shutil,hashlib,re
 from rental import components, LINKS, art
@@ -183,6 +184,7 @@ def render(route,p):
   showroom+=f'<link rel="stylesheet" href="{asset_url("assets/coast-motion.css")}">'
  if route=='reviews/':showroom+=f'<link rel="stylesheet" href="{asset_url("assets/reviews.css")}">'
  showroom+=f'<link rel="stylesheet" href="{asset_url("assets/directions.css")}">'
+ showroom+=f'<link rel="stylesheet" href="{asset_url("assets/kakao.css")}">'
  header=family('coco', not route)+read('header').replace('{{NAV}}',nav)
  footer=read('footer').replace('{{COUNTER}}',widget(C['visitorCounter']['site'],PATH,route=='404.html')).replace('{{BUSINESS}}',business).replace('{{HOURS}}',esc(b["openingHours"]))
  address=b['address'].removeprefix(b['addressStructured']['addressRegion']+' ')
@@ -190,7 +192,8 @@ def render(route,p):
  credits=' · <a href="/assets/why-book-credits.txt" target="_blank" rel="noopener">영상 제작 정보</a>' if not route else ''
  footer=footer.replace('{{DIRECTIONS}}',directions).replace('{{FILM_CREDITS}}',credits)
  extras+=f'<script src="{asset_url("assets/account.js")}" defer></script>'
- header,body,footer=map(symbols,(header,body,footer))
+ support=read('kakao')
+ header,body,footer=(symbols(with_kakao(part,C,support)) for part in (header,body,footer))
  header=account_links(header, BASE if route=='404.html' else canonical)
  body=account_links(body, canonical)
  assert '[[icon:' not in header+body+footer
