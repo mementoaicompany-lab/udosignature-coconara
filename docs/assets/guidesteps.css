@@ -116,3 +116,20 @@ body:is([data-page="customer-guide/"],[data-page="location/"],[data-page="refund
   .change-guide {gap:16px;padding-top:26px;margin-top:26px}
   .change-guide p {font-size:16px}
 }
+
+#guest-lookup {margin:18px 0;padding:clamp(16px,2vw,24px);border:1px solid var(--line);border-radius:18px}
+.guest-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.guest-fields label {font-size:16px;font-weight:800}
+.guest-fields input {width:100%;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid #978a91;font-weight:500}
+.guest-fields input::placeholder {color:var(--quiet)}
+.guest-actions {display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:16px}
+#guest-lookup button {min-height:44px;font-size:16px;font-weight:800}
+#guest-lookup button:disabled {opacity:.6;cursor:wait}
+#guest-lookup #guest-status:not(:empty) {margin-top:16px;color:var(--teal);font-weight:800}
+#guest-result {margin-top:14px;padding-top:16px;border-top:1px solid var(--line)}
+#guest-result p {margin:0 0 8px}
+#guest-cancel {color:var(--pink);text-decoration:underline;text-underline-offset:4px}
+#guest-confirm {background:var(--blush);padding:16px;border-radius:12px}
+@media(max-width:620px) {
+  .guest-fields {grid-template-columns:minmax(0,1fr)}
+}

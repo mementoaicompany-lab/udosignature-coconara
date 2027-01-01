@@ -105,7 +105,7 @@
         const q=quote(changed);
         save.disabled=true;
         if(!isDate(changed.day)||changed.day<kstDate())detail.textContent='오늘 또는 이후 날짜를 골라 주세요.';
-        else if(closed(changed.day))detail.textContent='휴무일이에요. 다른 날을 골라 주세요.';
+        else if(closed(changed.day))detail.textContent=api.dayMode(changed.day)==='ferry'?'배가 결항돼요. 다른 날을 골라 주세요.':'휴무일이에요. 다른 날을 골라 주세요.';
         else if(!changed.quantities)detail.textContent='차종별로 0~'+maxUnits+'대까지, 한 대 이상 선택해 주세요.';
         else if(duplicate(changed))detail.textContent='같은 일정이 이미 있어요.';
         else {
@@ -146,7 +146,7 @@
       const text=node('div');
       text.append(node('strong',label(entry.day)),node('p',cars(entry)));
       if(q)text.append(node('span','운전자 '+q.drivers+'명 필요'));
-      else text.append(node('em',closed(entry.day)?'휴무일':'이용일 지남'));
+      else text.append(node('em',api.dayMode(entry.day)==='ferry'?'결항':closed(entry.day)?'휴무일':'이용일 지남'));
       text.append(node('span','하우목동항행 탑승 예상 · '+api.boardingLabel(entry.ferryTime),'basket-ferry'));
       const art = node('span',null,'basket-picture');
       const frame = node('span',null,'ride-frame');
@@ -250,7 +250,7 @@
     window.addEventListener('pageshow',load,events);
     window.udoPage?.dispose(()=>{if(basket.open)basket.close();});
     load();
-    return {add,refresh:load,find,accepted,onChoose(fn){choose=fn;}};
+    return {add,refresh:load,refreshModes(){if (!editing) render();},find,accepted,onChoose(fn){choose=fn;}};
   };
   window.udoPage?.dispose(()=>{delete window.cocoReservation;});
 })();

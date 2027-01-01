@@ -62,7 +62,7 @@ function page({route='reservation/',hash='',raw,mode,now='2026-12-19T14:59:59Z'}
   assert.equal(q('#basket-more').getAttribute('href'),'/reservation/');
   assert.equal(q('#basket-open').hidden,false);
   assert.equal(d.querySelector('.basket-end button'),null);
-  assert.equal(d.querySelector('form:not(#coco-review-form,#booking-request)'),null);
+  assert.equal(d.querySelector('form:not(#coco-review-form,#booking-request,#guest-lookup)'),null);
   const count=()=>Number(q('#basket-count').textContent);
   const saved=()=>w.localStorage.getItem(key);
   return {w,d,q,click,change,count,saved,time,tool};

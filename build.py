@@ -163,6 +163,7 @@ def render(route,p):
  if route=='udo-ferry/':extras+=f'<script src="{asset_url("assets/ferry.js")}" defer></script>'
  if route=='udo-ferry/':
   extras+=f'<link rel="stylesheet" href="{asset_url("assets/travel.css")}">'
+ if route=='refund/':extras+=f'<script src="{asset_url("assets/guest-booking.js")}" defer></script>'
  if route=='reservation/':extras+=f'<script src="{asset_url("assets/booking.js")}" defer></script>'
  if route=='reviews/':extras+=f'<script src="{asset_url("assets/blog.js")}" defer></script><link rel="stylesheet" href="{asset_url("assets/blog.css")}">'
  if route=='reviews/':extras+=f'<script src="{asset_url("assets/reviews.js")}" defer></script>'

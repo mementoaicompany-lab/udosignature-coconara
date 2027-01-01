@@ -6,7 +6,9 @@
   const maxUnits = 99; // Two-digit estimate input, not an inventory count.
   const kstDate = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0,10);
   const money = amount => amount.toLocaleString('ko-KR') + '원';
-  const closed = day => config.closures.some(item => item.date === day);
+  const modes = new Map();
+  const dayMode = day => modes.get(day) || (config.closures.some(item => item.date === day) ? 'closed' : '');
+  const closed = day => !!dayMode(day);
   const isDate = day => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day)
     && Number.isFinite(Date.parse(day)) && new Date(day).toISOString().slice(0,10) === day;
   const validDay = day => isDate(day) && day >= kstDate() && !closed(day);
@@ -112,7 +114,7 @@
 
   // Keep published season labels accurate for tabs left open across midnight.
   const events = {signal:window.udoPage?.signal};
-  const api = {config,models,maxUnits,kstDate,money,closed,isDate,validDay,label,
+  const api = {config,models,maxUnits,kstDate,money,modes,dayMode,closed,isDate,validDay,label,
     quantities,legacy,unit,quote,events,validBoarding,boardingLabel,boardingField};
   function checkSale() {
     if (kstDate() <= config.discountEnd) return;

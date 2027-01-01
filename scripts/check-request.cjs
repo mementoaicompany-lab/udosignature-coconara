@@ -18,7 +18,10 @@ const date = '2027-02-14';
 const fleet = '#fleet~'+date+'~1~2~0';
 const preview = '#desk-preview='+date+',1,3,0';
 const valid = {coco:false,fami:true,open:true};
-const posted = [], errors = [], looked = [];
+const posted = [], errors = [], looked = [], guestActions = [];
+const ref = 'CO-20270214-AB3456';
+let dayModes = {}, modeReads = 0, guestStatus = 200;
+let guestBooking = {day:date,ref,status:'confirmed',payment:'paid'};
 const headers = {'access-control-allow-origin':store, 'access-control-allow-methods':'GET, POST, OPTIONS',
   'access-control-allow-credentials':'true','access-control-allow-headers':'content-type, authorization'};
 let network = 'ready', result = 'ok', guest = false, signedIn = true, profileReads = 0;
@@ -61,9 +64,24 @@ async function run() {
       }
       if(url.href.startsWith(desk)) {
         if(req.method()==='OPTIONS')return r.fulfill({status:204,headers});
+        if(req.method()==='GET'&&url.href===desk+'day-modes') {
+          if(req.headers().cookie || req.headers().referer)errors.push('Calendar privacy');
+          modeReads++;
+          return json({days:dayModes});
+        }
+        if(req.method()==='POST'&&url.href===desk+'guest-booking') {
+          const body=req.postDataJSON();
+          if(req.headers().cookie || req.headers().authorization || req.headers().referer ||
+            req.headers()['content-type']!=='application/json')errors.push('Guest lookup privacy or content type');
+          guestActions.push(body);
+          if(guestStatus!==200)return json({error:'Untrusted text'},guestStatus);
+          const booking=body.action==='request'?{...guestBooking,cancelRequestedAt:'2027-02-13T11:30:00Z'}:guestBooking;
+          return json({ok:true,booking});
+        }
         if(req.method()==='GET'&&url.pathname==='/desk/availability') {
           const day=url.searchParams.get('day');
           looked.push(day);
+          if(network==='ferry')return json({day,enabled:false,dayMode:'ferry',available:{coco:false,fami:false,open:false}});
           if(network==='paused')return json({day,enabled:false,paused:true,available:{coco:false,fami:false,open:false}});
           if(network==='offline')return r.abort();
           if(network==='invalid')return json({day,enabled:true,available:{...valid,open:2}});
@@ -132,6 +150,7 @@ async function run() {
     assert.doesNotMatch(await text('#booking-options'),/잔여/);
     assert.equal(await loc('#units-fami').getAttribute('max'),'99');
     assert.equal(looked.length,0);
+    assert.equal(modeReads,0);
     assert.equal(posted.length,0);
     network='paused';
     await p.goto(store+'/reservation/');
@@ -437,8 +456,132 @@ async function run() {
     assert.equal(await loc(field('payConsent')).isChecked(),false);
     assert.equal(posted.length,countBeforeMidnight);
     assert.deepEqual(visits,[pay,pay]);
+
+    // Known closures disable the calendar even while the store is on hold.
+    await p.clock.setFixedTime(new Date('2027-02-13T01:00:00Z'));
+    const daySelector=day=>'#booking-grid [data-day="2027-02-'+day+'"]';
+    network='paused';
+    dayModes={[date]:'ferry','2027-02-15':'closed'};
+    await p.goto(store+'/reservation/?test=modes'+fleet);
+    await show('#booking-day-notice');
+    assert.match(await text('#booking-day-notice'),/결항/);
+    for (const [n,label] of [[14,'결항'],[15,'휴무']]) {
+      assert.equal(await text(daySelector(n)+' small'),label);
+      assert.equal(await loc(daySelector(n)).isDisabled(),true);
+      assert.equal(await loc(daySelector(n)).getAttribute('aria-pressed'),'false');
+    }
+    for (const item of ['#booking-reserve','#basket-add']) assert.equal(await loc(item).isDisabled(),true);
+    await width(320);
+    await click(daySelector(13));
+    await loc(daySelector(13)).press('ArrowRight');
+    assert.equal(await p.evaluate(()=>document.activeElement.dataset.day),'2027-02-16');
+    await click(daySelector(16));
+    await hide('#booking-day-notice');
+    await show('#booking-paused');
+    // A later availability or booking response overrides a stale calendar.
+    dayModes={};
+    network='ferry';
+    await p.goto(store+'/reservation/?test=ferry'+fleet);
+    await show('#booking-day-notice');
+    assert.equal(await text(daySelector(14)+' small'),'결항');
+    network='ready';
+    result={code:409,body:{error:'휴무일에는 예약할 수 없어요.'}};
+    await click(daySelector(16));
+    await chosen();
+    await show(form);
+    await fill();
+    await click(submit);
+    await hide('#booking-review');
+    await show('#booking-day-notice');
+    assert.equal(await text(daySelector(16)+' small'),'휴무');
+    assert.equal(await loc('#booking-reserve').isDisabled(),true);
+    // Once the store reopens, background refresh should allow the day again.
+    await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+    await hide('#booking-day-notice');
+    assert.equal(await loc(daySelector(16)).isDisabled(),false);
+    assert.equal(await loc('#booking-reserve').isDisabled(),false);
+
+    // Visit the guest form through client-side navigation as well as direct loads.
+    await click('#cancellation a[href="/refund/"]');
+    await show('#guest-lookup');
+    assert.equal(await loc('#guest-booking a[href*="/orders/"]').getAttribute('href'),
+      'https://account.udosignature.com/orders/?returnTo=https%3A%2F%2Fcoconara.udosignature.com%2F');
+    const enter=async()=>{
+      await loc('#guest-ref').fill(ref.toLowerCase());
+      await loc('#guest-phone').fill('010-0000-1234');
+      await click('#guest-find');
+    };
+    await loc('#guest-ref').fill('incomplete');
+    await loc('#guest-phone').fill('123');
+    await click('#guest-find');
+    assert.equal(guestActions.length,0);
+    await enter();
+    await show('#guest-cancel');
+    assert.deepEqual(guestActions,[{action:'lookup',ref,phone:'01000001234'}]);
+    assert.match(await text('#guest-summary'),/예약확정.*결제완료/);
+    await click('#guest-cancel');
+    await show('#guest-send');
+    for (const w of [320,390,768,1512]) await width(w);
+    await click('#guest-back');
+    assert.equal(guestActions.length,1);
+    await loc('#guest-phone').fill('010-0000-1235');
+    await hide('#guest-result');
+    await enter();
+    await click('#guest-cancel');
+    await loc('#guest-send').evaluate(b=>{b.click();b.click();});
+    await loc('#guest-status').filter({hasText:'접수'}).waitFor();
+    assert.equal(guestActions.length,3);
+    assert.deepEqual(guestActions.at(-1),{action:'request',ref,phone:'01000001234'});
+    await hide('#guest-cancel');
+    assert.equal(await loc('#guest-phone').inputValue(),'');
+    await noContacts();
+    assert(!await p.evaluate(value=>JSON.stringify([location.href,localStorage,sessionStorage,history.state]).includes(value),ref));
+    await p.goto(store+'/refund/?test=guest#guest-booking');
+    assert.equal(await loc('#guest-ref').inputValue(),'');
+    const original=guestBooking;
+    for (const patch of [{payment:'pending'},{payment:'refunded'},{status:'completed'},{status:'cancelled'},
+                         {cancelRequestedAt:'2027-01-20T09:00:00Z'},{cancelReason:'결항 <b>기상 악화</b>'},
+                         {cancelReason:'매장 휴무',status:'cancelled',payment:'refunded'}]) {
+      guestBooking={...original,...patch};
+      await enter();
+      await show('#guest-result');
+      await hide('#guest-cancel');
+      if(patch.cancelReason) {
+        assert.equal(await text('#guest-reason'),'취소 사유 · '+patch.cancelReason);
+        assert.equal(await loc('#guest-reason *').count(),0);
+        assert.match(await text('#guest-result'),patch.payment==='refunded'?/환불완료/:/결제완료/);
+      }
+    }
+    guestBooking={...original,status:'requested',payment:'unpaid'};
+    guestStatus=404;
+    await enter();
+    await loc('#guest-status').filter({hasText:'찾을 수 없어요'}).waitFor();
+    await hide('#guest-result');
+    guestStatus=200;
+    await enter();
+    await click('#guest-cancel');
+    guestStatus=409;
+    await click('#guest-send');
+    await loc('#guest-status').filter({hasText:'다시 조회'}).waitFor();
+    await hide('#guest-send');
+    guestStatus=200;
+    await enter();
+    await click('#guest-cancel');
+    const before=guestActions.length;
+    await p.clock.setFixedTime(new Date('2027-02-13T15:00:00Z'));
+    await click('#guest-send');
+    await hide('#guest-send');
+    assert.match(await text('#guest-note'),/기한/);
+    assert.equal(guestActions.length,before);
+    await enter();
+    await show('#guest-result');
+    await hide('#guest-cancel');
+    await click('#guest-lookup button[type="reset"]');
+    await hide('#guest-result');
+    assert.equal(await loc('#guest-ref').inputValue(),'');
+    await noContacts();
     assert.deepEqual(errors,[]);
-    console.log('Mock reservation OK · no external requests, 320–1512px, pause/reopen, consent, preview, cart, KST, sold-out, retry, 409, 200, 201, member/guest payment handoff, amount and URL checks');
+    console.log('Mock reservation OK · no external requests, 320–1512px, pause/reopen, consent, preview, cart, KST, sold-out, retry, 409, 200, 201, member/guest payment handoff, amount and URL checks, day modes, guest lookup/cancel, midnight cutoff');
   } finally {
     await browser.close();
   }

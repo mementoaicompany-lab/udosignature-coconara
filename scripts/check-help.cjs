@@ -64,8 +64,8 @@ try {
     assert.equal(q('#answer-title').textContent,summary.textContent);
     assert.equal(select('#answer-copy p').map(p=>p.textContent).join('\n'),q(selector+' p').textContent);
     if(id==='refund'){
-      assert.equal(q('.answer-action').getAttribute('href'),'/refund/');
-      assert.equal(select('#answer-copy p').length,3);
+      assert.equal(q('.answer-action').getAttribute('href'),'/refund/#guest-booking');
+      assert.equal(select('#answer-copy p').length,4);
     }
     if(id==='reviews')assert.equal(q('.answer-action').getAttribute('href'),'/reviews/');
     const related=q('.help-more button span').textContent;

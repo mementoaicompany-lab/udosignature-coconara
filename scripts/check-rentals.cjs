@@ -27,6 +27,15 @@ vm.runInNewContext(read('assets/rental.js'), {
   document:{getElementById(){return {textContent:data};},addEventListener(){}}
 });
 assert.equal(api.kstDate(),'2026-10-31');
+for (const mode of ['ferry','closed']) {
+  const day='2027-01-10';
+  api.modes.set(day,mode);
+  assert.equal(api.dayMode(day),mode);
+  assert.equal(api.validDay(day),false);
+  assert.equal(api.quote({day,quantities:{open:1}}),null);
+  api.modes.clear();
+  assert.equal(api.validDay(day),true);
+}
 for(const [day,cocoPrice] of [
   ['2026-10-31',30000],['2026-11-01',20000],['2027-02-28',20000],['2027-03-01',30000]
 ]) {

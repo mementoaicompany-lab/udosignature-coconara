@@ -47,6 +47,12 @@ for route,m in meta.items():
     orders=f'href="https://account.udosignature.com/orders/?returnTo={destination}"'
     check(local.count(orders)==1, route+': missing or invalid history link')
     local=local.replace(orders,'')
+ if route=='refund/':
+  member_history='href="https://account.udosignature.com/orders/?returnTo=https%3A%2F%2Fcoconara.udosignature.com%2F"'
+  check(local.count(member_history)==1,'Member cancellation link')
+  local=local.replace(member_history,'')
+ for marker in ('id="guest-booking"','/assets/guest-booking.js?'):
+  check(s.count(marker)==int(route=='refund/'),route+': guest lookup isolation '+marker)
  if route=='privacy/':
   account_notice='href="https://account.udosignature.com/privacy/"'
   check(local.count(account_notice)==1,'Member privacy notice')
@@ -79,11 +85,11 @@ for route,m in meta.items():
  # Only explicit first-party requests and reviews. No native form actions or checkout.
  forms=[a for t,a in p.tags if t=='form']
  submits=[a.get('id') for t,a in p.tags if t in ('button','input') and a.get('type','').lower()=='submit']
- form_id={'reviews/':'coco-review-form','reservation/':'booking-request'}.get(route)
+ form_id={'reviews/':'coco-review-form','reservation/':'booking-request','refund/':'guest-lookup'}.get(route)
  allowed={'id':form_id,'method':'dialog','autocomplete':'off'}
- if route=='reservation/':allowed['hidden']=None
+ if route in ('reservation/','refund/'):allowed['hidden']=None
  check(forms==([allowed] if form_id else []),route+': unexpected form')
- check(submits==(['visitor-send'] if route=='reviews/' else []),route+': unexpected submit button')
+ check(submits=={'reviews/':['visitor-send'],'refund/':['guest-find']}.get(route,[]),route+': unexpected submit button')
  for review_url in (PLACE_REVIEW,STORE_REVIEW):
   links=[a for t,a in p.tags if t=='a' and a.get('href')==review_url]
   check(len(links)==int(route=='reviews/') and all(a.get('target')=='_blank' and 'noopener' in a.get('rel','').split() for a in links),route+': check external review source '+review_url)
@@ -197,7 +203,7 @@ for policy in (refund,booking,(D/'faq/index.html').read_text()):
  check(all(v not in policy for v in ('환불 불가','환불이 불가','환불받을 수 없어요','시에만 환불','재배정이 불가능')), 'Outdated denial of refund')
  check('당일 취소·미방문' in policy and '청약철회' in policy and '전액 환불' in policy,'Missing cancellation rights')
 check('name="refundConsent" value="coco-20270101-v1" disabled' in booking and 'id="refund-deadline"' in booking, 'Prepayment policy acknowledgement')
-check(all(item in refund for item in ('이용일 0시 전','3영업일','제17조','제18조','약관규제법','카카오톡으로 요청','네이버 톡톡으로 요청')), 'Cancellation methods and rules')
+check(all(item in refund for item in ('이용일 0시 전','3영업일','제17조','제18조','약관규제법','카카오톡 상담','네이버 톡톡 상담')), 'Cancellation methods and rules')
 for stale in ('class="booking-hints"','배시간 자세히 보기','변경·환불 문의','class="stop-route"','class="return-months"','id="languages"','id="safety"','장바구니에만 담은 일정','날짜나 차종을 바꾸려면','href="#reviews"'):
  check(stale not in booking,'Removed reservation detail: '+stale)
 location=(D/'location/index.html').read_text()
@@ -262,13 +268,19 @@ for f in (D/'assets').glob('*.js'):
    check(not re.search(r'fetch\(|XMLHttpRequest|sendBeacon|WebSocket', text),'No basket network writes')
    continue
   if token=="method:'POST'" and f.name=='booking.js':
-   check(music.count(token)==3 and music.count("await fetch(")==4 and
+   check(music.count(token)==3 and music.count("await fetch(")==5 and
          "https://account.udosignature.com/api/booking-profile" in music and
          "profileButton.onclick = async" in music and "JSON.stringify({consent:true})" in music and
          "https://account.udosignature.com/api/checkout" in music and "JSON.stringify({request:payload.token})" in music and
-         all(item in music for item in ("https://ops.udosignature.com/desk/", "endpoint+'availability?day='", "endpoint+'booking'", "credentials:'omit'", "send.onclick = async", "window.crypto.randomUUID()", "JSON.stringify(payload)")),
+         all(item in music for item in ("https://ops.udosignature.com/desk/", "endpoint+'day-modes'", "endpoint+'availability?day='", "endpoint+'booking'", "credentials:'omit'", "send.onclick = async", "window.crypto.randomUUID()", "JSON.stringify(payload)")),
          'Only day lookup, opt-in profile load and explicit booking request')
    check(not re.search(r'localStorage|sessionStorage|sendBeacon|WebSocket|XMLHttpRequest|requestSubmit|\.submit\s*\(',music),'No booking persistence or other submissions')
+   continue
+  if token=="method:'POST'" and f.name=='guest-booking.js':
+   check(music.count(token)==1 and music.count('await fetch(')==1 and
+         all(item in music for item in ("https://ops.udosignature.com/desk/guest-booking", "credentials:'omit'", "referrerPolicy:'no-referrer'", "JSON.stringify({ref,phone,action})", "submit('lookup')", "submit('request')")),
+         'Only explicit guest lookup and cancellation requests')
+   check(not re.search(r'localStorage|sessionStorage|sendBeacon|WebSocket|XMLHttpRequest|requestSubmit|\.submit\s*\(|innerHTML|location[.]|history[.]',music),'No guest data persistence or other submissions')
    continue
   if token=="method:'POST'" and f.name=='reviews.js':
    check(music.count(token)==1 and "https://feedback.udosignature.com/reviews" in music and "await request(endpoint, {" in music and "JSON.stringify(input)" in music,'Review submissions only')

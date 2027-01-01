@@ -17,7 +17,7 @@
     const [,day,coco,fami,open] = match;
     return {day,remaining:{coco:Number(coco),fami:Number(fami),open:Number(open)}};
   }
-  function calendar({kstDate,closed,validDay,label},choose,lockedDay) {
+  function calendar({kstDate,closed,dayMode,validDay,label},choose,lockedDay) {
     const grid = el('booking-grid'), prev = el('booking-prev'), next = el('booking-next');
     let shown, selected, drawnOn, lock;
     function draw(day,focusDay) {
@@ -39,7 +39,9 @@
         b.disabled = value < today || value > last || closed(value) || (!!lock && value !== lock);
         b.className = ['sunday','','','','','','saturday'][new Date(value).getUTCDay()];
         b.setAttribute('aria-pressed',String(!b.disabled && value === selected));
-        const tag = closed(value) ? '휴무' : value === today ? '오늘' : '';
+        const mode = dayMode(value);
+        const tag = mode === 'ferry' ? '결항' : mode ? '휴무' : value === today ? '오늘' : '';
+        if (mode) b.dataset.dayMode = mode;
         if (value === today) b.setAttribute('aria-current','date');
         b.setAttribute('aria-label',label(value)+(tag?' '+tag:''));
         if (tag) {
@@ -72,8 +74,13 @@
     prev.onclick = () => draw(dateAt(shown,-1));
     next.onclick = () => draw(dateAt(shown,31));
     el('booking-reset').onclick = () => draw(kstDate());
-    return day => {
+    return (day,redraw=false) => {
       selected = day;
+      if (redraw && shown && lock === lockedDay() && drawnOn === kstDate()) {
+        // A background status update should not jump to a different month.
+        draw(shown,grid.contains(document.activeElement) ? document.activeElement.dataset.day : null);
+        return;
+      }
       if (!shown || !day || lock !== lockedDay() || drawnOn !== kstDate() || !day.startsWith(shown.slice(0,7))) {
         draw(lockedDay() || (day && day <= dateAt(kstDate(),365) ? day : kstDate()));
         return;
@@ -135,9 +142,8 @@
     } else fromLink();
   }
 
-  // The quote and basket are local. Only the date lookup and the explicit
-  // final action below talk to the desk. A preview never reaches either API.
-  function setupRequests(api,basket,controls,isPreview) {
+  // The quote and basket are local. Never issue desk requests in a training preview.
+  function setupRequests(api,basket,controls,isPreview,onModesChanged) {
     const endpoint = 'https://ops.udosignature.com/desk/';
     const form = el('booking-request'), fields = form.querySelector('fieldset');
     const review = el('booking-review'), close = review.querySelector('.sheet-close');
@@ -176,6 +182,40 @@
     const tripKey = trip => trip.link+'|'+trip.ferryTime;
     const eligible = day => api.validDay(day) && day <= dateAt(api.kstDate(),365);
     const options = {credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'};
+    let modeLookup, calendarActive = false;
+    const corrections = new Map();
+    const isMode = mode => mode === 'ferry' || mode === 'closed';
+    function blockDay(day,mode) {
+      // A day-specific response takes precedence over an older calendar request.
+      if (modeLookup) corrections.set(day,mode);
+      api.modes.set(day,mode);
+      if (!sending) onModesChanged();
+    }
+    async function refreshModes() {
+      if (!window.fetch || !window.AbortController || isPreview() || sending || modeLookup) return;
+      corrections.clear();
+      const controller = modeLookup = new AbortController();
+      const timeout = setTimeout(()=>controller.abort(),8000);
+      try {
+        const response = await fetch(endpoint+'day-modes',{...options,signal:controller.signal});
+        if (!response.ok) return;
+        const {days} = await response.json();
+        if (isPreview() || sending || controller.signal.aborted || !days || typeof days !== 'object' || Array.isArray(days)) return;
+        for (const [day,mode] of corrections) days[day] = mode;
+        const entries = Object.entries(days);
+        if (entries.some(([day,mode]) => !api.isDate(day) || !isMode(mode))) return;
+        if (entries.length === api.modes.size && entries.every(([day,mode])=>api.modes.get(day)===mode)) return;
+        api.modes.clear();
+        for (const [day,mode] of entries) api.modes.set(day,mode);
+        onModesChanged();
+      } catch {
+        // Retain known closures if offline. The desk also validates each selected date.
+      } finally {
+        clearTimeout(timeout);
+        if (modeLookup === controller) modeLookup = null;
+      }
+    }
+    const modeTimer = window.setInterval(()=>{ if (!document.hidden) refreshModes(); },60000);
     const profileButton = el('request-fill'), profileStatus = el('request-profile-status');
     const copied = new Set();
     let profileRequest, member = false, choice;
@@ -339,11 +379,17 @@
         const response = await fetch(endpoint+'availability?day='+day, {...options,signal:request.signal});
         if (!response.ok) throw Error();
         const data = await response.json();
-        if (request.signal.aborted || data?.day !== day || typeof data.enabled !== 'boolean' ||
+        if (request !== lookup) return;
+        if (request.signal.aborted) throw Error();
+        if (data?.day === day && isMode(data.dayMode)) {
+          if (typeof data.paused === 'boolean') paused = data.paused;
+          blockDay(day,data.dayMode);
+          return;
+        }
+        if (data?.day !== day || typeof data.enabled !== 'boolean' ||
             ('paused' in data && typeof data.paused !== 'boolean') ||
             ('payment' in data && data.payment !== 'toss') ||
             !api.models.every(id => typeof data.available?.[id] === 'boolean')) throw Error();
-        if (request !== lookup) return;
         paused = data.paused === true;
         snapshot = data;
         state = 'ready';
@@ -356,6 +402,7 @@
     }
     for (const notice of [pauseNotice,...notices]) notice.querySelector('button').onclick = refresh;
     document.addEventListener('visibilitychange',()=>{
+      if (!document.hidden) refreshModes();
       if (!document.hidden && paused && !sending && !isPreview() && selectedDay && state !== 'loading') refresh();
     },api.events);
     function clear() {
@@ -474,6 +521,10 @@
         if (!review.isConnected || !review.open || isPreview() || controller.signal.aborted) return;
         if (response.status >= 400 && response.status < 500 && response.status!==408) {
           tokens.delete(key);
+          if (response.status === 409 && typeof result?.error === 'string' && /결항|휴무/.test(result.error)) {
+            blockDay(trip.day,result.error.includes('결항') ? 'ferry' : 'closed');
+            return;
+          }
           if (response.status === 409 && result?.paused === true) {
             paused = true;
             snapshot = null;
@@ -513,7 +564,11 @@
         clearTimeout(timeout);
         if (!departing) {
           sending = false;
-          if (review.isConnected) { syncAccount(); display(); }
+          if (review.isConnected) {
+            if (api.closed(trip.day)) onModesChanged();
+            syncAccount();
+            display();
+          }
         }
       }
     };
@@ -522,17 +577,33 @@
     el('request-done').onclick = () => review.close();
     window.addEventListener('pagehide', clear, api.events);
     window.addEventListener('pageshow',event=>{
+      if (event.persisted && !departing) refreshModes();
       if (!event.persisted || !departing) return;
       departing = sending = false;
       review.close();
       syncAccount();
+      refreshModes();
       refresh();
     },api.events);
-    window.udoPage?.dispose(()=>{lookup?.abort();lookup = null;clear();});
+    window.udoPage?.dispose(()=>{
+      clearInterval(modeTimer);
+      modeLookup?.abort();
+      lookup?.abort();
+      lookup = null;
+      clear();
+    });
     return {
       update(day,selection,previewOnly) {
         plan = selection;
-        if (isPreview() || previewOnly) {
+        if (isPreview()) {
+          modeLookup?.abort();
+          modeLookup = null;
+          calendarActive = false;
+        } else if (!calendarActive && !previewOnly) {
+          calendarActive = true;
+          refreshModes();
+        }
+        if (isPreview() || previewOnly || api.closed(day)) {
           lookup?.abort();
           lookup = snapshot = null;
           selectedDay = '';
@@ -600,7 +671,11 @@
       controls[id] = {tick,field,minus,plus,stock:row.querySelector('.desk-stock'),normal:row.querySelector('s'),actual:row.querySelector('strong')};
       el(id).append(row);
     }
-    const requests = setupRequests(api,basket,controls,isPreview);
+    const requests = setupRequests(api,basket,controls,isPreview,()=>{
+      setDay(day,true);
+      basket?.refreshModes();
+      render();
+    });
     const coco = el('coco'), offer = el('coco-offer');
     coco.querySelector('.booking-option').prepend(offer);
     const through = offer.querySelector('time');
@@ -677,7 +752,7 @@
       if (!(counts[previewModel] > 0)) previewModel = models.find(id => counts[id] > 0);
       page.dataset.preview = previewModel || '';
       const q = invalid || (desk && desk.day !== day) ? null : quote({day,quantities:counts});
-      const changed = review.open && q?.link !== active?.link;
+      const changed = review.open && q?.link !== active?.link && el('request-receipt').hidden;
       if (changed) closeReview();
       active = q;
       requests.update(day,q && {...q,ferryTime:boarding.value()},previewOnly===true);
@@ -689,10 +764,14 @@
       reserve.disabled = !q;
       add.disabled = !!desk || !q;
       el('booking-estimate').hidden = !q;
+      const mode = api.dayMode(day);
+      const notice = el('booking-day-notice');
+      notice.hidden = !mode || !!desk;
+      notice.textContent = notice.hidden ? '' : label(day)+' · '+(mode === 'ferry' ? '우도행 배 결항' : '매장 휴무')+'으로 예약할 수 없어요. 다른 날을 선택해 주세요.';
       const error = el('booking-error');
       error.hidden = !!q;
       if (!q) {
-        error.textContent = unavailable ? '휴무일이거나 지난 날짜여서 차량을 선택할 수 없어요.'
+        error.textContent = !notice.hidden ? notice.textContent : unavailable ? '휴무일이거나 지난 날짜여서 차량을 선택할 수 없어요.'
           : desk && !Object.values(desk.remaining).some(Boolean) ? '선택한 날짜의 모든 차종이 매진됐어요.'
           : !validDay(day) ? '이용할 수 없는 날짜예요. 달력에서 다른 날을 골라 주세요.'
           : invalid ? '차종별로 0~'+maxUnits+' 사이의 정수를 입력해 주세요.' : '차량을 한 대 이상 선택해 주세요.';
@@ -711,6 +790,7 @@
         normalSelection = {day,counts:Object.fromEntries(models.map(id => [id,controls[id].field.value]))};
       }
       desk = next;
+      if (desk) api.modes.clear();
       boarding.field.remove();
       if (enabled) {
         if (el('rental-basket').open) el('rental-basket').close();
@@ -741,7 +821,7 @@
         for (const input of [tick,field,minus,plus])
           input.setAttribute('aria-describedby','limits-'+id+(enabled ? ' '+stock.id : ''));
       }
-      setDay(validDay(day) ? day : '');
+      setDay(day >= kstDate() ? day : '');
       render();
     }
     function restore() {
@@ -769,7 +849,7 @@
         day = when; shared = true;
         fill(counts);
       } else return;
-      setDay(validDay(day) ? day : '');
+      setDay(day >= kstDate() ? day : '');
       render();
     }
     function choosePlan(plan) {
@@ -780,7 +860,7 @@
       day = plan.day;
       fill(plan.quantities);
       boarding.field.querySelector('select').value = plan.ferryTime || '';
-      setDay(validDay(day) ? day : '');
+      setDay(day >= kstDate() ? day : '');
       render();
       if (active && api.validBoarding(plan.ferryTime)) reserve.click();
       else if (active) boarding.validate();
@@ -851,7 +931,7 @@
         return active;
       }
     });
-    return {refresh(){ setDay(validDay(day) ? day : ''); render(); }};
+    return {refresh(){ setDay(day >= kstDate() ? day : ''); render(); }};
   };
   window.udoPage?.dispose(() => { delete window.cocoBooking; });
 })();
